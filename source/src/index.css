@@ -184,7 +184,7 @@ html.lenis body {
    Everything inside is sized in em from this one font size; --fit (set by
    InvitationCard) shrinks the whole card so it fits on one screen. */
 .inv-card {
-  --inv-base: 15px;
+  --inv-base: 13px;
   font-size: calc(var(--inv-base) * var(--fit, 1));
 }
 /* Portrait default: stack everything vertically, centred */
@@ -192,6 +192,16 @@ html.lenis body {
   display: flex;
   flex-direction: column;
   align-items: center;
+}
+@media (min-width: 390px) {
+  .inv-card {
+    --inv-base: 14px;
+  }
+}
+@media (min-width: 480px) {
+  .inv-card {
+    --inv-base: 15px;
+  }
 }
 @media (min-width: 640px) {
   .inv-card {

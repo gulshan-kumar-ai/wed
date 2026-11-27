@@ -113,7 +113,7 @@ export default function GardenCourtyardScene({ wedding }) {
       </motion.div>
 
       {/* Scrolling content over the backdrop */}
-      <div className="relative z-10 -mt-[100svh] px-4 pb-[22svh] pt-[100svh] sm:px-6 sm:pb-[45svh] sm:pt-[122svh]">
+      <div className="relative z-10 -mt-[100svh] px-3 pb-[22svh] pt-[100svh] sm:px-6 sm:pb-[45svh] sm:pt-[122svh]">
         <div id="invitation">
           <InvitationCard wedding={wedding} />
         </div>

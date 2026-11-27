@@ -85,16 +85,18 @@ function Tassel() {
 
 /* ── Top rod ─────────────────────────────────────────────────────── */
 function TopRod() {
-  /* Cap common style */
+  /* Cap scales with viewport so it looks proportional on any phone */
+  const capSize = 'clamp(28px, 9vw, 44px)';
+  const rodHeight = 'clamp(14px, 3.5vw, 20px)';
   const capStyle = {
-    width: '44px', height: '44px',
+    width: capSize, height: capSize,
     borderRadius: '50%',
     background: 'radial-gradient(circle at 32% 32%, #FFF5A0, #C9960E 52%, #6B4D00 88%)',
     boxShadow: '2px 3px 10px rgba(0,0,0,0.55), inset -1px -1px 4px rgba(0,0,0,0.25)',
     flexShrink: 0,
   };
   return (
-    <div className="relative flex items-center" style={{ height: '28px', marginLeft: '10px', marginRight: '10px' }}>
+    <div className="relative flex items-center" style={{ height: capSize, marginLeft: '6px', marginRight: '6px' }}>
       {/* Left cap (tassel attaches here) */}
       <div className="relative z-20" style={capStyle}>
         <Tassel />
@@ -102,7 +104,7 @@ function TopRod() {
 
       {/* Rod body */}
       <div className="flex-1" style={{
-        height: '20px',
+        height: rodHeight,
         background: 'linear-gradient(to bottom, #FFF5A0 0%, #D4AF37 22%, #8B6914 52%, #D4AF37 80%, #FDF5B0 100%)',
         boxShadow: '0 2px 10px rgba(0,0,0,0.45), inset 0 1px 3px rgba(255,255,255,0.3)',
       }} />
@@ -125,7 +127,7 @@ export default function ScrollBanner({ children, contentClassName = '' }) {
 
   return (
     <div
-      className="relative mx-auto w-full max-w-[520px] lg:max-w-[560px]"
+      className="relative mx-auto w-full max-w-[min(520px,calc(100vw-24px))] lg:max-w-[min(560px,calc(100vw-24px))]"
       style={{ filter: 'drop-shadow(0 28px 60px rgba(80,10,10,0.55))' }}
     >
       {/* Rod fades + drops in just before the scroll unfurls */}

@@ -110,7 +110,7 @@ function AnimatedLetters({ text, className }) {
 
 function Name({ honorific, name }) {
   return (
-    <div dir="ltr" className="flex min-w-0 flex-col items-center">
+    <div dir="ltr" className="flex min-w-0 w-full flex-col items-center overflow-hidden">
       {honorific && (
         <span className="font-caps font-semibold tracking-[0.2em] text-saffron-light"
               style={{ fontSize: 'max(12px, 0.75em)' }}>
@@ -160,10 +160,10 @@ function Couples({ couples }) {
 
   return (
     <motion.div variants={reveal} className="w-full">
-      <div className="grid grid-cols-[1fr_1px_1fr] items-start gap-x-[0.6em]">
-        <CouplePair couple={a} />
+      <div className="grid grid-cols-[1fr_1px_1fr] items-start gap-x-[0.5em]">
+        <div className="min-w-0"><CouplePair couple={a} /></div>
         <div className="mt-[0.4em] self-stretch bg-gradient-to-b from-transparent via-gold/55 to-transparent" />
-        <CouplePair couple={b} />
+        <div className="min-w-0"><CouplePair couple={b} /></div>
       </div>
     </motion.div>
   );
@@ -192,7 +192,7 @@ export default function InvitationCard({ wedding }) {
   return (
     <div
       ref={cardRef}
-      className="inv-card mx-auto w-full max-w-[520px] lg:max-w-[560px] short:max-w-[820px]"
+      className="inv-card mx-auto w-full max-w-[min(520px,calc(100vw-24px))] lg:max-w-[min(560px,calc(100vw-24px))] short:max-w-[820px]"
       style={{ perspective: '1200px' }}
     >
       <motion.div
@@ -200,7 +200,7 @@ export default function InvitationCard({ wedding }) {
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
       >
-        <ScrollBanner contentClassName="px-[1.7em] py-[2em] sm:px-[2.6em] sm:py-[2.3em] short:px-[2.4em] short:py-[1.7em]">
+        <ScrollBanner contentClassName="px-[1.2em] py-[1.8em] sm:px-[2.2em] sm:py-[2.3em] short:px-[2.4em] short:py-[1.7em]">
 
           {/* Om watermark — subtly visible on the dark red */}
           <div className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden" aria-hidden="true">
