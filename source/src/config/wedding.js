@@ -176,7 +176,7 @@ export const wedding = {
     {
       id: 'mehndi',
       motif: 'dhol',
-      title: 'Mehndi Night',
+      title: 'Mehndi & Sangeet Night',
       short: 'Mehndi',
       start: '2027-01-18T00:00:00+05:00',
       end: '2027-01-18T03:00:00+05:00',
@@ -271,7 +271,7 @@ export const wedding = {
       tab: 'Pamoora House · Haldi',
       name: 'Pamoora House',
       address: 'Kunri, District Umerkot, Sindh',
-      mapQuery: 'Kunri, Umerkot, Sindh, Pakistan', // TODO: exact location of Pamoora House
+      mapQuery: '5HF8+WMG, Kunri, Pakistan',
       landmarks: [
         'The family residence of the Pamoora Pariwar in Kunri',
         'Message the family when you reach Kunri and we will guide you to the door',
@@ -285,10 +285,10 @@ export const wedding = {
       address: 'Kunri, District Umerkot, Sindh',
       mapQuery: 'Alfateh Marriage Hall, Kunri, Sindh, Pakistan', // TODO: check the pin, or use coordinates
       landmarks: [
-        'Venue for the Mehndi Night, General Dawat and Main Dawat & Musical Night',
+        'Venue for the Mehndi & Sangeet Night, General Dawat and Main Dawat & Musical Night',
         'Volunteers will guide cars to the parking area from 7:00 PM',
       ],
-      hosts: 'Mehndi Night, General Dawat & Main Dawat',
+      hosts: 'Mehndi & Sangeet Night, General Dawat & Main Dawat',
     },
   ],
 

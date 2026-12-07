@@ -12,7 +12,7 @@
 
 export const RSVP_KEY = 'double-royal-union-rsvp';
 export const RSVP_EVENT = 'rsvp:change';
-export const SECTION_IDS = ['invitation', 'events', 'venues', 'rsvp'];
+export const SECTION_IDS = ['invitation', 'events', 'venues'];
 
 const GUEST_KEY = 'pamoora-guest';
 const OPENED_KEY = 'pamoora-opened';

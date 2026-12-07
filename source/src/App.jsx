@@ -6,7 +6,7 @@ import MandapPassage from './components/mandap/MandapPassage';
 import CouplesSection from './components/couples/CouplesSection';
 import EventsSection from './components/events/EventsSection';
 import VenuesSection from './components/venues/VenuesSection';
-import RSVPSection from './components/rsvp/RSVPSection';
+
 import GuestGuide from './components/guide/GuestGuide';
 import FinaleScene from './components/finale/FinaleScene';
 import Footer from './components/layout/Footer';
@@ -90,7 +90,7 @@ function AppContent() {
           {/* Phase 3 · Timeline, venues, RSVP */}
           <EventsSection wedding={w} />
           <VenuesSection wedding={w} />
-          <RSVPSection wedding={w} guest={guest} />
+
           {/* Phase 4 · Guest guide, lotus-pond finale with countdown */}
           <GuestGuide wedding={w} />
           <FinaleScene wedding={w} />
