@@ -968,6 +968,12 @@
   width: 30%;
   height: auto;
   pointer-events: none;
+  transition: opacity 0.7s ease;
+}
+
+/* The drawn tree goes with the line-art. A real painting is a whole scene of its own: the tree would hide part of it. */
+#rk-invite .rk-img-arch[data-state='ok'] + .rk-cover-tree {
+  opacity: 0;
 }
 
 #rk-invite .rk-cover-diya {
