@@ -123,7 +123,7 @@ export default function CouplesSection({ wedding }) {
           className="mb-12 flex justify-center sm:mb-14"
         >
           <img
-            src="/photos/twins-portrait.png"
+            src="photos/twins-portrait.png"
             alt="Grouve (Gaurav) and Gulshan Kumar — the twin grooms"
             width={540}
             height={540}
