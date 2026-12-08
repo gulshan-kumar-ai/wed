@@ -122,15 +122,19 @@ export default function CouplesSection({ wedding }) {
           transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
           className="mb-12 flex justify-center sm:mb-14"
         >
-          <img
-            src="photos/twins-portrait.png"
-            alt="Grouve (Gaurav) and Gulshan Kumar — the twin grooms"
-            width={540}
-            height={540}
-            loading="lazy"
-            decoding="async"
-            className="w-full max-w-[min(380px,88vw)] rounded-2xl shadow-[0_18px_60px_rgba(80,30,10,0.18)] sm:max-w-[440px]"
-          />
+          {/* the smaller WebP copy where the browser takes it; display: contents keeps the layout as it was */}
+          <picture style={{ display: 'contents' }}>
+            <source srcSet="photos/twins-portrait.webp" type="image/webp" />
+            <img
+              src="photos/twins-portrait.png"
+              alt="Grouve (Gaurav) and Gulshan Kumar — the twin grooms"
+              width={540}
+              height={540}
+              loading="lazy"
+              decoding="async"
+              className="w-full max-w-[min(380px,88vw)] rounded-2xl shadow-[0_18px_60px_rgba(80,30,10,0.18)] sm:max-w-[440px]"
+            />
+          </picture>
         </motion.div>
 
         <CoupleToggle couples={couples} active={active} onChange={setActive} />

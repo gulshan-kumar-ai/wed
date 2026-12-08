@@ -17,6 +17,7 @@ import OpeningGate from './components/intro/OpeningGate';
 import CurtainTransition from './components/intro/CurtainTransition';
 import WelcomeBack from './components/intro/WelcomeBack';
 import { jumpToY, scrollToSection, useSmoothScroll } from './hooks/useSmoothScroll';
+import { usePauseOffscreen } from './hooks/usePauseOffscreen';
 import { wedding } from './config/wedding';
 import { localizeWedding } from './config/wedding.i18n';
 import { LanguageProvider, useLanguage } from './i18n';
@@ -55,6 +56,9 @@ function AppContent() {
     const id = whenIdle(() => startTransition(() => setBuilt((n) => Math.min(LATER_PARTS, n + 1))));
     return () => cancelIdle(id);
   }, [built]);
+
+  // The decorations of parts of the page far off-screen rest until the guest scrolls near them
+  usePauseOffscreen('main > *', [built]);
 
   // #section links start at their section, before the first paint; everything else at the top
   useLayoutEffect(() => {

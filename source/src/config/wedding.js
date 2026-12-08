@@ -156,7 +156,7 @@ export const wedding = {
       description: 'Turmeric, blessings and laughter — the grooms are showered with haldi by family and friends.',
       image: {
         fallback: 'photos/haldi.png',
-        webp: 'photos/haldi.png',
+        webp: 'photos/haldi.webp',
         width: 931,
         height: 931,
         alt: 'Grouve and Gulshan at their Haldi ceremony',
@@ -207,7 +207,7 @@ export const wedding = {
       description: 'The groom mounts the decorated horse to the sounds of the dhol — the royal baraat procession prepares to set out.',
       image: {
         fallback: 'photos/ghori.png',
-        webp: 'photos/ghori.png',
+        webp: 'photos/ghori.webp',
         width: 335,
         height: 371,
         alt: 'Grouve and Gulshan on decorated horses — the Ghore ceremony',
