@@ -1,8 +1,10 @@
 /**
- * Publishes the build to the repository root, where GitHub Pages serves it:
- *   index.html                 the live site, https://gulshan-kumar-ai.github.io/wed/
+ * Publishes the builds to the repository root, where GitHub Pages serves them:
+ *   index.html                 the main card, https://gulshan-kumar-ai.github.io/wed/
  *   Wedding Invitation.html    the same card, to open with a double-click
- *   + the files the card loads next to it (music, service worker, icons, preview image)
+ *   rk-invite/index.html       the Radha-Krishna card, a separate card on its own page,
+ *                              https://gulshan-kumar-ai.github.io/wed/rk-invite/
+ *   + the files the cards load beside them (music, service worker, icons, pictures, preview images)
  *
  *   npm run release      then commit and push to publish
  */
@@ -26,7 +28,13 @@ for (const file of assets) {
   copyFileSync(from(`public/${file}`), to(file));
   copied.push(file);
 }
+// The Radha-Krishna card's page goes in after its folder's files, so it is the one that stays
+const rkBuilt = from('dist-rk/rk-invite/index.html');
+const rkKb = Math.round(statSync(rkBuilt).size / 1024);
+mkdirSync(to('rk-invite'), { recursive: true });
+copyFileSync(rkBuilt, to('rk-invite/index.html'));
 
-console.log(`\n✓ Card (${kb} KB) copied to index.html and "Wedding Invitation.html" in the repository root,`);
+console.log(`\n✓ Main card (${kb} KB) copied to index.html and "Wedding Invitation.html" in the repository root,`);
+console.log(`  the Radha-Krishna card (${rkKb} KB) to rk-invite/index.html,`);
 console.log(`  with ${copied.join(', ')}.`);
-console.log('  Commit and push to publish it on GitHub Pages.\n');
+console.log('  Commit and push to publish them on GitHub Pages.\n');

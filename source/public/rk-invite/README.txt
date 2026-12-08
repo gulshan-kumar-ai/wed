@@ -27,10 +27,12 @@ Pictures load faster on phones when they are small: .webp is the smallest
 kind; aim for under about 200 KB each, about 900 pixels wide for rk-cover
 and 800 for the others.
 
-The share link
-  index.html       The card's own link, .../rk-invite/ (what the Share button
-                   sends). WhatsApp shows its preview: the names and
-                   rk-share.jpg. Opening it goes straight to this card.
+The card's own page and link
+  This card is separate from the main card: it has its own page, .../rk-invite/
+  (what the Share button sends). `npm run release` builds the page from
+  rk-invite/index.html (beside src/) and puts it in this folder's published
+  copy, next to these files. WhatsApp shows its preview: the names and
+  rk-share.jpg.
   rk-share.jpg     The preview picture: 1200 x 630, JPEG, under 300 KB.
 
 Names, dates, events, venues, Maps links and the RSVP number are all in

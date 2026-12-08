@@ -1,15 +1,16 @@
 /**
  * ─────────────────────────────────────────────────────────────
- *  RADHA-KRISHNA INVITATION: a second, separate card shown below the main one.
+ *  RADHA-KRISHNA INVITATION: a card of its own, separate from the main card, on its
+ *  own page and link: rk-invite/ (the page is rk-invite/index.html, beside src/).
  *  Every name, date and place it shows comes from RK_CONFIG (just below), which
- *  holds the same details as the card above. Edit them here.
+ *  holds the same details as the main card. Edit them here.
  *  Pictures and music go in public/rk-invite/ (see README.txt there).
  * ─────────────────────────────────────────────────────────────
  */
 export const RK_CONFIG = {
   mantra: '॥ Shree Radha Krishnaya Namah ॥',
 
-  // A double wedding: the twin grooms and their brides, in the same order as the card above.
+  // A double wedding: the twin grooms and their brides, in the same order as the main card.
   //   groom / bride          the names in script on the envelope, cover, families and closing pages
   //   groomFull / brideFull  full names with titles, on the families page
   couples: [
@@ -45,11 +46,11 @@ export const RK_CONFIG = {
     time: '', // no hour is set for the day as a whole: while this is '', the date block shows `place`
     place: 'Kunri',
     line: 'Your presence will make the celebrations complete.',
-    // The countdown runs to this moment (date, time and time-zone offset), the same as the card above's
+    // The countdown runs to this moment (date, time and time-zone offset), the same as the main card's
     countdownTo: '2027-01-18T12:00:00+05:00',
   },
 
-  // mapsLink: the Google Maps directions the card above opens for the same place. Each QR code encodes it.
+  // mapsLink: the Google Maps directions the main card opens for the same place. Each QR code encodes it.
   venues: [
     {
       name: 'Alfateh Marriage Hall',
@@ -76,59 +77,24 @@ export const RK_CONFIG = {
     note: 'Kindly respond by 31 December 2026',
   },
 
-  // The "Share" button on the last page sends this card's own link: the small page in
-  // public/rk-invite/index.html. WhatsApp shows the painting and the names as its preview, and opening
-  // it goes straight to this card. On the live site the button works the address out by itself; `url`
-  // is used when the card is opened from a file on disk. If the site moves to another address, change
-  // it here and the addresses in public/rk-invite/index.html.
+  // The "Share" button on the last page sends this card's own link, the page it is on. WhatsApp shows
+  // the painting and the names as its preview (the tags in rk-invite/index.html). On the live site the
+  // button works the address out by itself; `url` is used when the card is opened from a file on disk.
+  // If the site moves to another address, change it here and the addresses in rk-invite/index.html.
   share: {
     url: 'https://gulshan-kumar-ai.github.io/wed/rk-invite/',
   },
 
-  // Paths are relative (no leading /), so they also work from a sub-folder or a file on disk.
-  music: 'rk-invite/music.mp3', // the music button appears once this file exists
+  // The files in public/rk-invite/. They sit in the same folder as this card's page, so their
+  // names need no folder and no leading /, which also works from a file on disk.
+  music: 'music.mp3', // the music button appears once this file exists
   // Names without an extension: .webp, .jpg and .png are tried in that order. Until a picture
   // is there (or if it fails to load), the card shows gold line-art in its place.
   images: {
-    cover: 'rk-invite/rk-cover',
-    envelopeArt: 'rk-invite/rk-envelope-art',
-    mandap: 'rk-invite/rk-mandap',
-    lotusPond: 'rk-invite/rk-lotus-pond',
-    venue: 'rk-invite/rk-venue',
+    cover: 'rk-cover',
+    envelopeArt: 'rk-envelope-art',
+    mandap: 'rk-mandap',
+    lotusPond: 'rk-lotus-pond',
+    venue: 'rk-venue',
   },
 };
-
-/* ───────────────────────────────────────────────────────────── */
-
-import { Component, lazy, Suspense } from 'react';
-
-// The card's code and styles are a separate file that loads after the card above. This card sits far
-// down the page, so the card above loads as it did before (only this small file joins its bundle).
-// If the file can't be fetched (a dropped connection), this card is simply left out.
-const RkInviteCard = lazy(() => import('./RkInviteCard').catch(() => ({ default: () => null })));
-
-/** Whatever goes wrong inside this card stays here: the card above keeps working. */
-class RkBoundary extends Component {
-  state = { failed: false };
-
-  componentDidCatch(error) {
-    console.error('Radha-Krishna card:', error);
-  }
-
-  render() {
-    return this.state.failed ? null : this.props.children;
-  }
-}
-// Set here rather than with the class keyword for it: Tailwind reads every word in src/ and would
-// turn that keyword into a utility class in the stylesheet of the card above.
-RkBoundary.getDerivedStateFromError = () => ({ failed: true });
-
-export default function RadhaKrishnaInvite() {
-  return (
-    <RkBoundary>
-      <Suspense fallback={null}>
-        <RkInviteCard C={RK_CONFIG} />
-      </Suspense>
-    </RkBoundary>
-  );
-}

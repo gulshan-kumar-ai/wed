@@ -1,8 +1,8 @@
 /* ═══════════════════════════════════════════════════════════════════════
-   Radha-Krishna invitation (RadhaKrishnaInvite.jsx)
-   Every rule is scoped to #rk-invite and every class starts with rk-, so
-   nothing here reaches the main card. The ID also outranks the page's own
-   global styles (Tailwind's reset, the Urdu/Sindhi right-to-left rules).
+   Radha-Krishna invitation (RadhaKrishnaInvite.jsx), on its own page,
+   rk-invite/index.html. Every rule is scoped to #rk-invite and every class
+   starts with rk-, so nothing here can reach the main card, and the card
+   needs no page-wide styles.
    ═══════════════════════════════════════════════════════════════════════ */
 
 #rk-invite {
@@ -19,7 +19,7 @@
   --rk-script: 'Pinyon Script', 'Great Vibes', cursive;
   --rk-caps: 'Cinzel', 'Cormorant Garamond', Georgia, serif;
   --rk-serif: 'Cormorant Garamond', Georgia, serif;
-  /* room at the bottom of each page for the main card's floating menu */
+  /* room at the bottom of each page */
   --rk-dock: 92px;
   --rk-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 
@@ -75,6 +75,13 @@
 #rk-invite .rk-gap .rk-flute {
   width: 190px;
   margin: 0;
+}
+
+/* phones: the card fills the screen from the top, so the envelope and its button fit on it */
+@media (max-width: 599px) {
+  #rk-invite .rk-gap {
+    display: none;
+  }
 }
 
 #rk-invite .rk-card {
@@ -347,10 +354,10 @@
   animation: rk-music-glow 2.4s ease-in-out infinite;
 }
 
-/* phones: stay below the main card's own top-right buttons */
+/* phones: clear of a notch */
 @media (max-width: 599px) {
   #rk-invite .rk-music {
-    top: calc(env(safe-area-inset-top, 0px) + 70px);
+    top: calc(env(safe-area-inset-top, 0px) + 16px);
     right: 14px;
   }
 }

@@ -3,8 +3,6 @@
  * above, and passes RK_CONFIG in as C: every name, date and place shown here comes from there.
  */
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
-import { useAudio } from '../audio';
-import { scrollToY } from '../hooks/useSmoothScroll';
 import { qrMatrix, qrPath } from './rk-qr';
 import {
   ARCH_BOX,
@@ -36,9 +34,7 @@ import {
 } from './rk-art';
 import './rk-invite.css';
 
-// Cinzel and Cormorant Garamond are also used by the card above, which loads its own faces of them.
-// Ask only for faces it already has (Cinzel 500/600, a subset of its Cormorant set): any other weight
-// would become the closest match for its text and change how the card above looks.
+// The faces this card uses: script names, engraved capitals, and the serif for everything else.
 const FONTS_HREF =
   'https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Cinzel:wght@500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&display=swap';
 
@@ -64,13 +60,13 @@ function rsvpHref(rsvp, C) {
 }
 
 /**
- * The link the Share button sends: this card's own page, rk-invite/ next to the site, whose preview
- * shows the painting. Worked out from the address the guest is on (any host), without their personal
- * ?to= details; from a file on disk, the live address in RK_CONFIG.
+ * The link the Share button sends: the address of this card's page, whose preview shows the painting.
+ * Worked out from the address the guest is on (any host), without anything after it (?… or #…); from
+ * a file on disk, the live address in RK_CONFIG.
  */
 function shareLink(C) {
   const { protocol, origin, pathname } = window.location;
-  if (protocol === 'http:' || protocol === 'https:') return new URL('rk-invite/', origin + pathname).href;
+  if (protocol === 'http:' || protocol === 'https:') return origin + pathname.replace(/index\.html$/, '');
   return C.share?.url || '';
 }
 
@@ -155,12 +151,8 @@ function useOffscreenPause(rootRef) {
   }, [rootRef]);
 }
 
-/**
- * This card's own music. It starts only from a tap on the music button, and it
- * steps aside for the page's other music (the top-bar toggle), so the two never play together.
- */
+/** This card's own music. It starts only from a tap on the music button. */
 function useRkMusic(src) {
-  const ambient = useAudio();
   const audioRef = useRef(null);
   const wantRef = useRef(false);
   const [available, setAvailable] = useState(false);
@@ -208,7 +200,6 @@ function useRkMusic(src) {
       });
       audioRef.current = audio;
     }
-    if (ambient.playing) ambient.pause();
     wantRef.current = true;
     setPlaying(true);
     Promise.resolve(audio.play()).catch((err) => {
@@ -217,11 +208,6 @@ function useRkMusic(src) {
       setPlaying(false);
     });
   };
-
-  // The guest turned on the page's other music: this one goes quiet
-  useEffect(() => {
-    if (ambient.playing && wantRef.current) stop();
-  }, [ambient.playing]);
 
   // Quiet while the guest is in another app or tab; carry on when they return
   useEffect(() => {
@@ -835,31 +821,6 @@ export default function RkInviteCard({ C }) {
 
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
-  // Opened from the share link (rk-invite/ goes on to #rk-invite): start at this card, not at the top.
-  // The browser's own scroll, not the smooth scrolling: on computers that one measures the page only
-  // once it has stopped growing, so its jump could stop short of this card (it follows a native
-  // scroll by itself). Settle again a few times while the page above still grows (its fonts), each
-  // time only if the page is still where the last try left it (the guest hasn't scrolled).
-  useEffect(() => {
-    if (window.location.hash !== '#rk-invite') return undefined;
-    let alive = true;
-    let stoppedAt = null;
-    const land = () => {
-      const card = cardRef.current;
-      if (!alive || !card) return;
-      if (stoppedAt !== null && Math.abs(window.scrollY - stoppedAt) > 4) return;
-      window.scrollTo({ top: Math.max(0, Math.round(card.getBoundingClientRect().top + window.scrollY)), behavior: 'instant' });
-      stoppedAt = window.scrollY;
-    };
-    land();
-    const tries = [400, 1000, 1800].map((ms) => setTimeout(land, ms));
-    document.fonts?.ready.then(() => setTimeout(land, 50));
-    return () => {
-      alive = false;
-      tries.forEach(clearTimeout);
-    };
-  }, []);
-
   const openEnvelope = () => {
     if (step > 0) return;
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -872,18 +833,13 @@ export default function RkInviteCard({ C }) {
     });
   };
 
-  // Once open, bring the cover page into view. A moment later: on computers the smooth scrolling
-  // measures the page about a quarter of a second after it grows, and on a tall screen the closed
-  // envelope ended the page, so gliding at once would stop short of the cover.
+  // Once open, bring the cover page into view
   useEffect(() => {
-    if (!opened || !cardRef.current) return undefined;
+    if (!opened || !cardRef.current) return;
     document.getElementById('rk-cover-title')?.focus({ preventScroll: true });
-    const glide = setTimeout(() => {
-      if (!cardRef.current) return;
-      const y = cardRef.current.getBoundingClientRect().top + window.scrollY;
-      if (Math.abs(window.scrollY - y) > 2) scrollToY(y, 1.2);
-    }, 300);
-    return () => clearTimeout(glide);
+    const y = cardRef.current.getBoundingClientRect().top + window.scrollY;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (Math.abs(window.scrollY - y) > 2) window.scrollTo({ top: y, behavior: reduce ? 'auto' : 'smooth' });
   }, [opened]);
 
   return (

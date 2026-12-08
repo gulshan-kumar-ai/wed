@@ -1,5 +1,6 @@
 source/node_modules/
 source/dist/
 source/dist-standalone/
+source/dist-rk/
 *.log
 .DS_Store

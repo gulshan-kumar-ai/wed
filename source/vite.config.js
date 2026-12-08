@@ -60,5 +60,15 @@ export default defineConfig(({ mode }) => {
       build: { outDir: 'dist-standalone', assetsInlineLimit: 100000000 },
     };
   }
+  // `vite build --mode rk`: the Radha-Krishna card's own page (rk-invite/index.html), also as one
+  // self-contained file. Its pictures are copied beside it by scripts/release.mjs.
+  if (mode === 'rk') {
+    return {
+      base: './',
+      publicDir: false,
+      plugins: [react(), viteSingleFile()],
+      build: { outDir: 'dist-rk', assetsInlineLimit: 100000000, rollupOptions: { input: 'rk-invite/index.html' } },
+    };
+  }
   return { plugins: [react(), socialMeta(mode)] };
 });

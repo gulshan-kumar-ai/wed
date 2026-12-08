@@ -15,7 +15,6 @@ import QuickNav from './components/ui/QuickNav';
 import OpeningGate from './components/intro/OpeningGate';
 import CurtainTransition from './components/intro/CurtainTransition';
 import WelcomeBack from './components/intro/WelcomeBack';
-import RadhaKrishnaInvite from './rk-invite/RadhaKrishnaInvite';
 import { jumpToY, scrollToSection, useSmoothScroll } from './hooks/useSmoothScroll';
 import { wedding } from './config/wedding';
 import { localizeWedding } from './config/wedding.i18n';
@@ -97,7 +96,6 @@ function AppContent() {
           <FinaleScene wedding={w} />
         </main>
         <Footer wedding={w} />
-        <RadhaKrishnaInvite />
         {!gate && <QuickNav />}
         {welcome && !gate && <WelcomeBack guest={guest} onReplay={replay} />}
         <AnimatePresence>
