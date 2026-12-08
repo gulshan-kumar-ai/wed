@@ -39,10 +39,10 @@ function AppContent() {
   const [welcome, setWelcome] = useState(boot.returning);
   const pendingHash = useRef(boot.hash);
 
-  // Returning guests (or #section links) start where they need to be, before the first paint
+  // #section links start at their section, before the first paint; everything else at the top
   useLayoutEffect(() => {
     if (boot.showGate) return;
-    const target = pendingHash.current ?? (boot.returning ? 'invitation' : null);
+    const target = pendingHash.current;
     pendingHash.current = null;
     if (target) scrollToSection(target, { immediate: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -56,6 +56,7 @@ function AppContent() {
 
   const openInvitation = (withMusic) => {
     if (withMusic && !audio.playing) audio.play();
+    if (!withMusic) audio.pause(); // "silent" on the doors: the guest turned the music off
     markOpened(guest);
     // Behind the closed doors, so the jump is never seen
     const target = pendingHash.current;

@@ -33,7 +33,7 @@ function NoteIcon() {
   );
 }
 
-/** Ambient-music toggle for the top bar. Audio never auto-plays. */
+/** Ambient-music toggle for the top bar. The music is on by default (see useAmbientAudio); this turns it off and on. */
 export default function MusicToggle() {
   const { playing, toggle } = useAudio();
   const { t } = useLanguage();
@@ -42,6 +42,7 @@ export default function MusicToggle() {
     <button
         type="button"
         onClick={toggle}
+        data-music-toggle=""
         aria-pressed={playing}
         aria-label={playing ? t('musicPause') : t('musicPlay')}
         className="group relative flex h-12 items-center gap-2 rounded-full border border-gold/70 bg-ivory/95 pl-[14px] pr-[14px] text-crimson shadow-[0_4px_24px_rgba(169,50,38,0.18)] transition-colors md:bg-ivory/75 md:backdrop-blur-md hover:bg-ivory focus:outline-none focus-visible:ring-2 focus-visible:ring-saffron focus-visible:ring-offset-2 focus-visible:ring-offset-ivory"

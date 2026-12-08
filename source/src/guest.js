@@ -78,10 +78,14 @@ export function getBoot(maxGuests) {
   const hashId = window.location.hash.slice(1);
   const showGate = force; // gate shown only when ?intro is in the URL
 
+  // Every opening of the link, and every reload, starts at the top of the card: the browser does not
+  // put the guest back where they were.
+  if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual';
+
   boot = {
     guest,
     showGate,
-    // A returning guest opening the link again: skip the walk-in and start at the card
+    // A returning guest opening the link again: a "Welcome back" (by name), still at the top
     returning: !showGate && firstLoadThisSession,
     hash: SECTION_IDS.includes(hashId) ? hashId : null,
   };

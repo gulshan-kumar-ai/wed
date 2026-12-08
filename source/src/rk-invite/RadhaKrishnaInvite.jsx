@@ -87,7 +87,19 @@ export const RK_CONFIG = {
 
   // The files in public/rk-invite/. They sit in the same folder as this card's page, so their
   // names need no folder and no leading /, which also works from a file on disk.
-  music: 'music.mp3', // the music button appears once this file exists
+  // The music plays by default (from the guest's first tap: browsers allow sound only after one)
+  // until they turn it off with the music button. This card's own track, once it is there:
+  music: 'music.mp3',
+  // Until then, the main card's raga plays, and the last page shows its credit (its licence asks for
+  // it). Set musicFallback to null to have no music until music.mp3 is there.
+  musicFallback: {
+    src: '../audio/ambient.mp3',
+    title: 'Raga Kaushi Kanra',
+    artist: 'Ranjit Makkuni (sitar) & Akram Khan (tabla)',
+    license: 'CC BY-SA 3.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0/',
+    source: 'https://commons.wikimedia.org/wiki/File:RanjitMakkuniRagaKaushiKanra.ogg',
+  },
   // Names without an extension: .webp, .jpg and .png are tried in that order. Until a picture
   // is there (or if it fails to load), the card shows gold line-art in its place.
   images: {

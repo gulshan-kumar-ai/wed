@@ -2,13 +2,35 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 const FADE_MS = 1200;
 const DRONE_VOLUME = 0.32;
+// Set when the guest turns the music off; kept for the rest of the visit (this tab), reloads included
+const MUSIC_OFF_KEY = 'pamoora-music-off';
+
+const musicOff = {
+  get() {
+    try {
+      return sessionStorage.getItem(MUSIC_OFF_KEY) === '1';
+    } catch {
+      return false;
+    }
+  },
+  set(off) {
+    try {
+      if (off) sessionStorage.setItem(MUSIC_OFF_KEY, '1');
+      else sessionStorage.removeItem(MUSIC_OFF_KEY);
+    } catch {
+      /* storage disabled: the choice just isn't remembered */
+    }
+  },
+};
 
 /**
  * Background music that behaves on phones.
  *
- * · Music only starts from a tap (the opening doors or the music button), and
- *   everything that makes sound is started synchronously inside that tap,
- *   because iPhones refuse sound that starts later.
+ * · Music is on by default, until the guest turns it off. Browsers allow sound
+ *   only after the guest's first tap, click or key press on the page, so it
+ *   starts then (at once, where a browser allows it). Everything that makes
+ *   sound is started synchronously inside that tap, because iPhones refuse
+ *   sound that starts later.
  * · The recording at `src` plays through an <audio> element, which iPhones play
  *   even with the ring/silent switch on. The file itself is mastered soft,
  *   because iPhones ignore volume changes from web pages; elsewhere it fades.
@@ -26,6 +48,7 @@ export function useAmbientAudio({ src, volume = 0.8, title, artist }) {
   const wantRef = useRef(false); // the guest has asked for music
   const fadeRef = useRef(null);
   const volumeWorks = useRef(null);
+  const offRef = useRef(musicOff.get()); // the guest turned the music off
 
   /** iPhones always report volume 1 and ignore changes; there we skip fades. */
   const canSetVolume = (audio) => {
@@ -74,9 +97,15 @@ export function useAmbientAudio({ src, volume = 0.8, title, artist }) {
     return true;
   };
 
-  /** Call straight from a tap handler (no await before it). */
-  const play = useCallback(() => {
+  /**
+   * Call straight from a tap handler (no await before it). `quiet`: an attempt of the music's own
+   * (on by default), which shows as playing only once the browser has really let it play.
+   */
+  const play = useCallback((options) => {
+    const quiet = options?.quiet === true;
     wantRef.current = true;
+    offRef.current = false;
+    musicOff.set(false);
     try {
       // iOS 16.4+: treat this as media playback, so the silent switch doesn't mute it
       if (navigator.audioSession) navigator.audioSession.type = 'playback';
@@ -94,9 +123,11 @@ export function useAmbientAudio({ src, volume = 0.8, title, artist }) {
       const audio = audioRef.current;
       const ctx = unlockContext(); // kept ready in case the file cannot play
       if (canSetVolume(audio)) audio.volume = 0;
-      setPlaying(true);
+      if (!quiet) setPlaying(true);
       Promise.resolve(audio.play())
         .then(() => {
+          if (!wantRef.current) return; // turned off while it was starting: the fade-out carries on
+          setPlaying(true);
           fadeTo(audio, volume);
           if (ctx && !droneRef.current) ctx.suspend().catch(() => {});
         })
@@ -109,7 +140,8 @@ export function useAmbientAudio({ src, volume = 0.8, title, artist }) {
           }
           // Missing or unsupported file: use the drone from now on
           audioRef.current = null;
-          if (!startDrone()) {
+          if (startDrone()) setPlaying(true);
+          else {
             wantRef.current = false;
             setPlaying(false);
           }
@@ -123,6 +155,8 @@ export function useAmbientAudio({ src, volume = 0.8, title, artist }) {
 
   const pause = useCallback(() => {
     wantRef.current = false;
+    offRef.current = true;
+    musicOff.set(true);
     setPlaying(false);
     const audio = audioRef.current;
     if (audio && !audio.paused) fadeTo(audio, 0, () => audio.pause());
@@ -131,6 +165,22 @@ export function useAmbientAudio({ src, volume = 0.8, title, artist }) {
   }, []);
 
   const toggle = useCallback(() => (playing ? pause() : play()), [playing, play, pause]);
+
+  // On by default: try at once (a browser may allow it), then at each tap, click or key press until
+  // the music plays, unless the guest has turned it off. Not on the music button: it does its own.
+  const playRef = useRef(play);
+  playRef.current = play;
+  useEffect(() => {
+    const start = (event) => {
+      if (offRef.current || wantRef.current) return;
+      if (event?.target?.closest?.('[data-music-toggle]')) return;
+      playRef.current({ quiet: true });
+    };
+    if (modeRef.current === 'file') start();
+    const events = ['click', 'touchend', 'keydown'];
+    events.forEach((type) => window.addEventListener(type, start, true));
+    return () => events.forEach((type) => window.removeEventListener(type, start, true));
+  }, []);
 
   // Quiet while the guest is in another app or tab; carry on when they return
   useEffect(() => {

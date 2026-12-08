@@ -1584,6 +1584,25 @@
   margin-top: 8px;
 }
 
+/* the credit of the music playing (the main card's raga, while this card has no music of its own) */
+#rk-invite .rk-music-credit {
+  position: relative;
+  z-index: 4;
+  max-width: 300px;
+  margin: 12px auto 0;
+  font-family: var(--rk-serif);
+  font-size: 13px;
+  line-height: 1.45;
+  color: rgba(251, 245, 236, 0.72);
+}
+
+#rk-invite .rk-music-credit a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: rgba(235, 211, 142, 0.5);
+  text-underline-offset: 2px;
+}
+
 /* ── Scroll reveal ───────────────────────────────────────────────────── */
 
 #rk-invite .rk-reveal {

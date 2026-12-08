@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { useLanguage } from '../../i18n';
 
 /**
- * Small note for a returning guest, who now lands on the invitation card:
+ * Small note for a returning guest, who starts at the top of the card like everyone:
  * it greets them and offers to replay the doors and the walk-in.
  */
 export default function WelcomeBack({ guest, onReplay }) {

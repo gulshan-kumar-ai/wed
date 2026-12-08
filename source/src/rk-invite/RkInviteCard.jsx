@@ -151,62 +151,143 @@ function useOffscreenPause(rootRef) {
   }, [rootRef]);
 }
 
-/** This card's own music. It starts only from a tap on the music button. */
-function useRkMusic(src) {
+// Set when the guest turns this card's music off; kept for the rest of the visit (this tab), reloads included
+const MUSIC_OFF_KEY = 'rk-music-off';
+
+const musicOff = {
+  get() {
+    try {
+      return sessionStorage.getItem(MUSIC_OFF_KEY) === '1';
+    } catch {
+      return false;
+    }
+  },
+  set(off) {
+    try {
+      if (off) sessionStorage.setItem(MUSIC_OFF_KEY, '1');
+      else sessionStorage.removeItem(MUSIC_OFF_KEY);
+    } catch {
+      /* storage disabled: the choice just isn't remembered */
+    }
+  },
+};
+
+/**
+ * This card's music, on by default until the guest turns it off with the music button. Browsers allow
+ * sound only after the guest's first tap, click or key press on the page (on the envelope, "Click to
+ * open"), so it starts then, or at once where a browser allows it. The track is the first of `tracks`
+ * that is there (RK_CONFIG music, then musicFallback); `track` says which one plays (-1: none).
+ */
+function useRkMusic(tracks) {
   const audioRef = useRef(null);
   const wantRef = useRef(false);
-  const [available, setAvailable] = useState(false);
+  const offRef = useRef(musicOff.get());
+  const trackRef = useRef(null);
+  const [track, setTrackState] = useState(null);
   const [playing, setPlaying] = useState(false);
-
-  // Show the button only once the file is really there
-  useEffect(() => {
-    let alive = true;
-    if (window.location.protocol === 'file:') {
-      setAvailable(true);
-      return undefined;
-    }
-    fetch(src, { method: 'HEAD' })
-      .then((res) => {
-        const type = res.headers.get('content-type') || '';
-        if (alive) setAvailable(res.ok && !type.includes('text/html'));
-      })
-      .catch(() => alive && setAvailable(false));
-    return () => {
-      alive = false;
-    };
-  }, [src]);
-
-  const stop = () => {
-    wantRef.current = false;
-    audioRef.current?.pause();
-    setPlaying(false);
+  const setTrack = (i) => {
+    trackRef.current = i;
+    setTrackState(i);
   };
 
-  // Called straight from the tap, so phones allow the sound
-  const toggle = () => {
-    if (playing) {
-      stop();
-      return;
-    }
+  // Called straight from a tap, so phones allow the sound. `quiet`: an attempt of the music's own,
+  // which shows as playing only once the browser has really let it play.
+  const play = (quiet = false) => {
+    const i = trackRef.current;
+    if (i === null || i < 0) return;
     let audio = audioRef.current;
     if (!audio) {
-      audio = new Audio(src);
+      audio = new Audio(tracks[i]);
       audio.loop = true;
       audio.preload = 'auto';
       audio.addEventListener('error', () => {
+        // Missing or unplayable: on to the next track (playing it may then need another tap)
+        if (audioRef.current !== audio) return;
+        audioRef.current = null;
+        const wanted = wantRef.current;
         wantRef.current = false;
         setPlaying(false);
-        setAvailable(false);
+        setTrack(i + 1 < tracks.length ? i + 1 : -1);
+        if (wanted) play(true);
       });
       audioRef.current = audio;
     }
     wantRef.current = true;
-    setPlaying(true);
-    Promise.resolve(audio.play()).catch((err) => {
-      if (err?.name === 'AbortError') return;
+    if (!quiet) setPlaying(true);
+    Promise.resolve(audio.play())
+      .then(() => {
+        if (wantRef.current) setPlaying(true);
+      })
+      .catch((err) => {
+        if (err?.name === 'AbortError' || audioRef.current !== audio) return;
+        wantRef.current = false;
+        setPlaying(false);
+      });
+  };
+  const playRef = useRef(play);
+  playRef.current = play;
+
+  // On by default: at each tap, click or key press until the music plays, unless the guest has turned
+  // it off. Not on the music button: it does its own.
+  const start = (event) => {
+    if (offRef.current || wantRef.current) return;
+    if (event?.target?.closest?.('.rk-music')) return;
+    playRef.current(true);
+  };
+  const startRef = useRef(start);
+  startRef.current = start;
+  useEffect(() => {
+    const onGesture = (event) => startRef.current(event);
+    const events = ['click', 'touchend', 'keydown'];
+    events.forEach((type) => window.addEventListener(type, onGesture, true));
+    return () => events.forEach((type) => window.removeEventListener(type, onGesture, true));
+  }, []);
+
+  // Which track is there (the music button shows once one is), then a first try at playing it
+  useEffect(() => {
+    let alive = true;
+    if (window.location.protocol === 'file:') {
+      // A file on disk can't be asked: a missing track fails to play, and the next is tried
+      setTrack(tracks.length ? 0 : -1);
+      startRef.current();
+      return undefined;
+    }
+    (async () => {
+      for (let i = 0; i < tracks.length; i++) {
+        try {
+          const res = await fetch(tracks[i], { method: 'HEAD' });
+          const type = res.headers.get('content-type') || '';
+          if (res.ok && !type.includes('text/html')) {
+            if (!alive) return;
+            setTrack(i);
+            startRef.current();
+            return;
+          }
+        } catch {
+          /* on to the next */
+        }
+      }
+      if (alive) setTrack(-1);
+    })();
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tracks.join('\n')]);
+
+  // The music button
+  const toggle = () => {
+    if (wantRef.current) {
+      offRef.current = true;
+      musicOff.set(true);
       wantRef.current = false;
+      audioRef.current?.pause();
       setPlaying(false);
-    });
+      return;
+    }
+    offRef.current = false;
+    musicOff.set(false);
+    play();
   };
 
   // Quiet while the guest is in another app or tab; carry on when they return
@@ -224,7 +305,7 @@ function useRkMusic(src) {
     };
   }, []);
 
-  return { available, playing, toggle };
+  return { available: track !== null && track >= 0, track, playing, toggle };
 }
 
 /* ── Building blocks ─────────────────────────────────────────────────── */
@@ -756,7 +837,7 @@ function ShareButton({ C }) {
   );
 }
 
-function ClosingPage({ C }) {
+function ClosingPage({ C, credit }) {
   const href = rsvpHref(C.rsvp, C);
   const showRsvp = String(C.rsvp?.link || '').trim() !== '';
   const whatsapp = !!href && href.startsWith('https://wa.me/');
@@ -801,6 +882,18 @@ function ClosingPage({ C }) {
         <LotusRow />
         <PeacockFeather className="rk-final-feather" />
       </div>
+      {credit && (
+        <p className="rk-music-credit">
+          Music:{' '}
+          <a href={credit.source} target="_blank" rel="noopener noreferrer">
+            {credit.title}
+          </a>
+          , {credit.artist} ·{' '}
+          <a href={credit.licenseUrl} target="_blank" rel="noopener noreferrer">
+            {credit.license}
+          </a>
+        </p>
+      )}
     </article>
   );
 }
@@ -817,7 +910,11 @@ export default function RkInviteCard({ C }) {
   useRkFonts();
   useOffscreenPause(rootRef);
   useReveal(rootRef, opened);
-  const music = useRkMusic(C.music);
+  const fallback = C.musicFallback;
+  const tracks = useMemo(() => [C.music, fallback?.src].filter(Boolean), [C.music, fallback?.src]);
+  const music = useRkMusic(tracks);
+  // The fallback track's credit (its licence asks for it), shown on the last page while it is the one
+  const credit = fallback?.src && music.track === tracks.indexOf(fallback.src) ? fallback : null;
 
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
@@ -870,7 +967,7 @@ export default function RkInviteCard({ C }) {
               <FestivitiesPage C={C} />
               <InvitationPage C={C} />
               <VenuePage C={C} />
-              <ClosingPage C={C} />
+              <ClosingPage C={C} credit={credit} />
             </>
           ) : (
             <EnvelopePage C={C} step={step} onOpen={openEnvelope} />

@@ -20,8 +20,11 @@ complete.
                    (landscape, about 1200 x 400). Top of "Our Families".
   rk-venue         A dreamy garden pavilion at dusk with lamps
                    (landscape, about 1200 x 750). Bottom of the Venues page.
-  music.mp3        Optional. The gold music button appears once this file is
-                   here; music plays only when a guest taps it.
+  music.mp3        This card's music. It plays by default, from the guest's
+                   first tap (browsers allow sound only after one), until they
+                   turn it off with the gold music button. Until this file is
+                   here, the main card's raga plays instead (musicFallback in
+                   RK_CONFIG), with its credit on the last page.
 
 Pictures load faster on phones when they are small: .webp is the smallest
 kind; aim for under about 200 KB each, about 900 pixels wide for rk-cover
