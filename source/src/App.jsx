@@ -25,6 +25,7 @@ import { AudioProvider, useAudio } from './audio';
 import { IntroContext } from './intro';
 import { getBoot, markOpened } from './guest';
 import { logVisit } from './analytics';
+import { TWINS_PORTRAIT, preloadPhotos } from './photos';
 
 // The parts of the page after the hero: the garden, mandap, couples, events, venues, guest guide, finale
 // and the footer. Behind the opening doors they are built one at a time, so the doors appear sooner and
@@ -60,20 +61,13 @@ function AppContent() {
   // The decorations of parts of the page far off-screen rest until the guest scrolls near them
   usePauseOffscreen('main > *', [built]);
 
-  // The photos download in the background while the guest is still on the doors, and are made ready to
-  // show, so each one is already there when the guest scrolls to it, even on slow mobile data, instead
-  // of starting only as the guest gets near it (and then sharing the connection with the music). The
-  // browser still fetches the page's fonts first: they come before pictures that are not on screen.
+  // The photos download in the background from the moment the doors are up, and are made ready to show,
+  // so each one is already there when the guest scrolls to it, even on slow mobile data, instead of
+  // starting only as the guest gets near it (and then sharing the connection with the music).
   useEffect(() => {
-    if (built < LATER_PARTS) return undefined;
-    const id = whenIdle(() => {
-      document.querySelectorAll('main img[loading="lazy"]').forEach((img) => {
-        img.loading = 'eager';
-        img.decode?.().catch(() => {});
-      });
-    });
+    const id = whenIdle(() => preloadPhotos([TWINS_PORTRAIT, ...wedding.events.map((e) => e.image)]));
     return () => cancelIdle(id);
-  }, [built]);
+  }, []);
 
   // #section links start at their section, before the first paint; everything else at the top
   useLayoutEffect(() => {

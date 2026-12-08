@@ -5,6 +5,7 @@ import GalleryCarousel from './GalleryCarousel';
 import Ornament from '../ui/Ornament';
 import { brideFormal, brideFull, groomFull } from '../ui/names';
 import { useLanguage } from '../../i18n';
+import { TWINS_PORTRAIT } from '../../photos';
 
 function CoupleToggle({ couples, active, onChange }) {
   const { t } = useLanguage();
@@ -124,9 +125,9 @@ export default function CouplesSection({ wedding }) {
         >
           {/* the smaller WebP copy where the browser takes it; display: contents keeps the layout as it was */}
           <picture style={{ display: 'contents' }}>
-            <source srcSet="photos/twins-portrait.webp" type="image/webp" />
+            <source srcSet={TWINS_PORTRAIT.webp} type="image/webp" />
             <img
-              src="photos/twins-portrait.png"
+              src={TWINS_PORTRAIT.fallback}
               alt="Grouve (Gaurav) and Gulshan Kumar — the twin grooms"
               width={540}
               height={540}
