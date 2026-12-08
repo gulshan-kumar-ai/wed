@@ -3,7 +3,7 @@
  *
  *   ?to=Sharma+Family   greets the guest by name on the opening doors and pre-fills the RSVP
  *   &n=4                pre-fills the number of guests
- *   ?intro              always shows the opening doors (handy for previewing)
+ *   ?intro              no longer needed: the opening doors show on every visit
  *   #events #venues #rsvp #invitation   open straight at that section
  *
  * The guest details are remembered on the device, then removed from the address
@@ -70,13 +70,14 @@ export function getBoot(maxGuests) {
   if (boot) return boot;
   const params = new URLSearchParams(window.location.search);
   const guest = readGuest(maxGuests);
-  const force = params.has('intro');
   const seen = store.get(openedKey(guest)) === '1';
   const firstLoadThisSession = !store.get(SESSION_KEY, sessionStorage);
   store.set(SESSION_KEY, '1', sessionStorage);
 
   const hashId = window.location.hash.slice(1);
-  const showGate = force; // gate shown only when ?intro is in the URL
+  // The opening doors on every visit and every reload: they greet the guest (by name, on a personal
+  // link), and "Open the Invitation" is the tap that lets the music play
+  const showGate = true;
 
   // Every opening of the link, and every reload, starts at the top of the card: the browser does not
   // put the guest back where they were.
@@ -85,7 +86,8 @@ export function getBoot(maxGuests) {
   boot = {
     guest,
     showGate,
-    // A returning guest opening the link again: a "Welcome back" (by name), still at the top
+    // A returning guest opening the link again: a "Welcome back" (by name), still at the top; only
+    // when the doors are off, as they greet the guest themselves
     returning: !showGate && firstLoadThisSession,
     hash: SECTION_IDS.includes(hashId) ? hashId : null,
   };
