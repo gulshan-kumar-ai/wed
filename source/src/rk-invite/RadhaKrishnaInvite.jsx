@@ -76,6 +76,15 @@ export const RK_CONFIG = {
     note: 'Kindly respond by 31 December 2026',
   },
 
+  // The "Share" button on the last page sends this card's own link: the small page in
+  // public/rk-invite/index.html. WhatsApp shows the painting and the names as its preview, and opening
+  // it goes straight to this card. On the live site the button works the address out by itself; `url`
+  // is used when the card is opened from a file on disk. If the site moves to another address, change
+  // it here and the addresses in public/rk-invite/index.html.
+  share: {
+    url: 'https://gulshan-kumar-ai.github.io/wed/rk-invite/',
+  },
+
   // Paths are relative (no leading /), so they also work from a sub-folder or a file on disk.
   music: 'rk-invite/music.mp3', // the music button appears once this file exists
   // Names without an extension: .webp, .jpg and .png are tried in that order. Until a picture

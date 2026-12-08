@@ -63,6 +63,46 @@ function rsvpHref(rsvp, C) {
   return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
 }
 
+/**
+ * The link the Share button sends: this card's own page, rk-invite/ next to the site, whose preview
+ * shows the painting. Worked out from the address the guest is on (any host), without their personal
+ * ?to= details; from a file on disk, the live address in RK_CONFIG.
+ */
+function shareLink(C) {
+  const { protocol, origin, pathname } = window.location;
+  if (protocol === 'http:' || protocol === 'https:') return new URL('rk-invite/', origin + pathname).href;
+  return C.share?.url || '';
+}
+
+/** Copies text to the clipboard; false if the browser would not allow it. */
+async function copyText(text, host) {
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch {
+    // fall through to the older way
+  }
+  // Older browsers, and a card opened from a file: a hidden text box and the copy command
+  const box = document.createElement('textarea');
+  box.value = text;
+  box.setAttribute('readonly', '');
+  box.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;padding:0;border:0;opacity:0;font-size:16px;';
+  host.appendChild(box);
+  box.focus({ preventScroll: true });
+  box.select();
+  box.setSelectionRange(0, text.length);
+  let ok = false;
+  try {
+    ok = document.execCommand('copy');
+  } catch {
+    ok = false;
+  }
+  box.remove();
+  return ok;
+}
+
 /* ── Hooks ───────────────────────────────────────────────────────────── */
 
 function useRkFonts() {
@@ -468,7 +508,7 @@ function CoverPage({ C }) {
           <FluteDivider />
         </div>
         <div {...rv(C.couples.length * 2 + 1, 'rk-cover-art')}>
-          <RkImage src={C.images.cover} alt="Radha and Krishna" Fallback={CoverScene} className="rk-img-arch" loading="eager" />
+          <RkImage src={C.images.cover} alt="Radha and Krishna" Fallback={CoverScene} className="rk-img-arch" />
           <FloweringTree className="rk-cover-tree" />
           <Diya className="rk-cover-diya" />
         </div>
@@ -667,6 +707,69 @@ function VenuePage({ C }) {
 
 /* ── 6.7 Closing ─────────────────────────────────────────────────────── */
 
+function ShareIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <g fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        <circle cx="18" cy="5" r="2.6" />
+        <circle cx="6" cy="12" r="2.6" />
+        <circle cx="18" cy="19" r="2.6" />
+        <path d="M8.3 10.8 15.7 6.4M8.3 13.2l7.4 4.4" />
+      </g>
+    </svg>
+  );
+}
+
+/** Shares the card's link through the phone's own share sheet, or copies it where there is none. */
+function ShareButton({ C }) {
+  const boxRef = useRef(null);
+  const timer = useRef(null);
+  const [status, setStatus] = useState(null); // after a copy: { ok, link }
+  const link = shareLink(C);
+
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  if (!link) return null;
+
+  const share = async () => {
+    const names = coupleList(C);
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: `${names} – Wedding Invitation`,
+          text: `Radhe Radhe! You are warmly invited to the weddings of ${names}.`,
+          url: link,
+        });
+        return;
+      } catch (err) {
+        if (err?.name === 'AbortError') return; // the guest closed the share sheet
+      }
+    }
+    const ok = await copyText(link, boxRef.current);
+    clearTimeout(timer.current);
+    setStatus({ ok, link });
+    if (ok) timer.current = setTimeout(() => setStatus(null), 5000);
+  };
+
+  return (
+    <div {...rv(4, 'rk-share')} ref={boxRef}>
+      <button type="button" className="rk-btn rk-btn-gold" onClick={share} aria-label="Share this invitation">
+        <ShareIcon />
+        Share
+      </button>
+      <p className="rk-share-status" role="status">
+        {status?.ok && 'Link copied. Paste it into a message to send it.'}
+        {status && !status.ok && (
+          <>
+            Copy this link to send it:
+            <span className="rk-share-link">{status.link}</span>
+          </>
+        )}
+      </p>
+    </div>
+  );
+}
+
 function ClosingPage({ C }) {
   const href = rsvpHref(C.rsvp, C);
   const showRsvp = String(C.rsvp?.link || '').trim() !== '';
@@ -705,6 +808,7 @@ function ClosingPage({ C }) {
               {C.rsvp.note && <p className="rk-rsvp-note">{C.rsvp.note}</p>}
             </div>
           )}
+          <ShareButton C={C} />
         </div>
       </Arch>
       <div {...rv(5, 'rk-closing-foot')}>
@@ -731,6 +835,31 @@ export default function RkInviteCard({ C }) {
 
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
+  // Opened from the share link (rk-invite/ goes on to #rk-invite): start at this card, not at the top.
+  // The browser's own scroll, not the smooth scrolling: on computers that one measures the page only
+  // once it has stopped growing, so its jump could stop short of this card (it follows a native
+  // scroll by itself). Settle again a few times while the page above still grows (its fonts), each
+  // time only if the page is still where the last try left it (the guest hasn't scrolled).
+  useEffect(() => {
+    if (window.location.hash !== '#rk-invite') return undefined;
+    let alive = true;
+    let stoppedAt = null;
+    const land = () => {
+      const card = cardRef.current;
+      if (!alive || !card) return;
+      if (stoppedAt !== null && Math.abs(window.scrollY - stoppedAt) > 4) return;
+      window.scrollTo({ top: Math.max(0, Math.round(card.getBoundingClientRect().top + window.scrollY)), behavior: 'instant' });
+      stoppedAt = window.scrollY;
+    };
+    land();
+    const tries = [400, 1000, 1800].map((ms) => setTimeout(land, ms));
+    document.fonts?.ready.then(() => setTimeout(land, 50));
+    return () => {
+      alive = false;
+      tries.forEach(clearTimeout);
+    };
+  }, []);
+
   const openEnvelope = () => {
     if (step > 0) return;
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -743,12 +872,18 @@ export default function RkInviteCard({ C }) {
     });
   };
 
-  // Once open, bring the cover page into view
+  // Once open, bring the cover page into view. A moment later: on computers the smooth scrolling
+  // measures the page about a quarter of a second after it grows, and on a tall screen the closed
+  // envelope ended the page, so gliding at once would stop short of the cover.
   useEffect(() => {
-    if (!opened || !cardRef.current) return;
-    const y = cardRef.current.getBoundingClientRect().top + window.scrollY;
-    if (Math.abs(window.scrollY - y) > 2) scrollToY(y, 1.2);
+    if (!opened || !cardRef.current) return undefined;
     document.getElementById('rk-cover-title')?.focus({ preventScroll: true });
+    const glide = setTimeout(() => {
+      if (!cardRef.current) return;
+      const y = cardRef.current.getBoundingClientRect().top + window.scrollY;
+      if (Math.abs(window.scrollY - y) > 2) scrollToY(y, 1.2);
+    }, 300);
+    return () => clearTimeout(glide);
   }, [opened]);
 
   return (

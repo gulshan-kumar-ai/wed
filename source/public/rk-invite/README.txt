@@ -23,6 +23,16 @@ complete.
   music.mp3        Optional. The gold music button appears once this file is
                    here; music plays only when a guest taps it.
 
+Pictures load faster on phones when they are small: .webp is the smallest
+kind; aim for under about 200 KB each, about 900 pixels wide for rk-cover
+and 800 for the others.
+
+The share link
+  index.html       The card's own link, .../rk-invite/ (what the Share button
+                   sends). WhatsApp shows its preview: the names and
+                   rk-share.jpg. Opening it goes straight to this card.
+  rk-share.jpg     The preview picture: 1200 x 630, JPEG, under 300 KB.
+
 Names, dates, events, venues, Maps links and the RSVP number are all in
 RK_CONFIG at the top of src/rk-invite/RadhaKrishnaInvite.jsx. The QR codes are
 made from each venue's mapsLink there, so changing a link changes its QR code.
