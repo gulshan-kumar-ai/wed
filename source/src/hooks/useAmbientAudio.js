@@ -28,7 +28,7 @@ const musicOff = {
  *
  * · Music is on by default, until the guest turns it off. Browsers allow sound
  *   only after the guest's first tap, click or key press on the page, so it
- *   starts then (at once, where a browser allows it). Everything that makes
+ *   starts then. Everything that makes
  *   sound is started synchronously inside that tap, because iPhones refuse
  *   sound that starts later.
  * · The recording at `src` plays through an <audio> element, which iPhones play
@@ -166,8 +166,9 @@ export function useAmbientAudio({ src, volume = 0.8, title, artist }) {
 
   const toggle = useCallback(() => (playing ? pause() : play()), [playing, play, pause]);
 
-  // On by default: try at once (a browser may allow it), then at each tap, click or key press until
-  // the music plays, unless the guest has turned it off. Not on the music button: it does its own.
+  // On by default: it starts at the guest's first tap, click or key press (and at each one after, until
+  // it plays), unless they have turned it off. Not on the music button: it does its own. Nothing is
+  // tried before that first tap, so the recording is not downloaded while the page itself is loading.
   const playRef = useRef(play);
   playRef.current = play;
   useEffect(() => {
@@ -176,7 +177,6 @@ export function useAmbientAudio({ src, volume = 0.8, title, artist }) {
       if (event?.target?.closest?.('[data-music-toggle]')) return;
       playRef.current({ quiet: true });
     };
-    if (modeRef.current === 'file') start();
     const events = ['click', 'touchend', 'keydown'];
     events.forEach((type) => window.addEventListener(type, start, true));
     return () => events.forEach((type) => window.removeEventListener(type, start, true));

@@ -1,4 +1,5 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { startTransition, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { AnimatePresence, MotionConfig } from 'framer-motion';
 import HeroScene from './components/hero/HeroScene';
 import GardenCourtyardScene from './components/garden/GardenCourtyardScene';
@@ -24,6 +25,14 @@ import { IntroContext } from './intro';
 import { getBoot, markOpened } from './guest';
 import { logVisit } from './analytics';
 
+// The parts of the page after the hero: the garden, mandap, couples, events, venues, guest guide, finale
+// and the footer. Behind the opening doors they are built one at a time, so the doors appear sooner and
+// stay quick to answer while the rest of the page is being prepared.
+const LATER_PARTS = 8;
+const whenIdle = (fn) =>
+  window.requestIdleCallback ? window.requestIdleCallback(fn, { timeout: 400 }) : window.setTimeout(fn, 40);
+const cancelIdle = (id) => (window.cancelIdleCallback ? window.cancelIdleCallback(id) : window.clearTimeout(id));
+
 function AppContent() {
   useSmoothScroll();
   const { t, language } = useLanguage();
@@ -38,6 +47,14 @@ function AppContent() {
   const [opened, setOpened] = useState(!boot.showGate);
   const [welcome, setWelcome] = useState(boot.returning);
   const pendingHash = useRef(boot.hash);
+  const [built, setBuilt] = useState(boot.showGate ? 0 : LATER_PARTS);
+
+  // Behind the doors: the next part of the page each time the browser is free
+  useEffect(() => {
+    if (built >= LATER_PARTS) return undefined;
+    const id = whenIdle(() => startTransition(() => setBuilt((n) => Math.min(LATER_PARTS, n + 1))));
+    return () => cancelIdle(id);
+  }, [built]);
 
   // #section links start at their section, before the first paint; everything else at the top
   useLayoutEffect(() => {
@@ -61,8 +78,10 @@ function AppContent() {
     // Behind the closed doors, so the jump is never seen
     const target = pendingHash.current;
     pendingHash.current = null;
-    if (target) scrollToSection(target, { immediate: true });
-    else jumpToY(0);
+    if (target) {
+      flushSync(() => setBuilt(LATER_PARTS)); // the section must be there to jump to it
+      scrollToSection(target, { immediate: true });
+    } else jumpToY(0);
     setOpened(true);
   };
 
@@ -72,31 +91,46 @@ function AppContent() {
     setGate(true);
   };
 
-  return (
-    <MotionConfig reducedMotion="user">
-      <IntroContext.Provider value={{ opened, guest }}>
+  const intro = useMemo(() => ({ opened, guest }), [opened, guest]);
+
+  // The page itself is rebuilt only when the language changes or the next part is added: the music
+  // button and the hero's title follow the music and the doors on their own, so taps answer at once.
+  const page = useMemo(() => {
+    const later = [
+      /* Phase 2 · Garden courtyard + formal invitation, mandap passage (with the twins' story), couples */
+      <GardenCourtyardScene key="garden" wedding={w} />,
+      <MandapPassage
+        key="mandap"
+        eyebrow={t('meetEyebrow')}
+        title={t('meetTitle')}
+        story={w.twinStory}
+        storyBy={`${t('twins')} · ${w.couples[0].groom} & ${w.couples[1].groom}`}
+      />,
+      <CouplesSection key="couples" wedding={w} />,
+      /* Phase 3 · Timeline, venues, RSVP */
+      <EventsSection key="events" wedding={w} />,
+      <VenuesSection key="venues" wedding={w} />,
+      /* Phase 4 · Guest guide, lotus-pond finale with countdown */
+      <GuestGuide key="guide" wedding={w} />,
+      <FinaleScene key="finale" wedding={w} />,
+    ];
+    return (
+      <>
         <TopBar wedding={w} />
         <main className="overflow-x-clip">
           {/* Phase 1 · Temple courtyard → doorway light */}
           <HeroScene wedding={w} />
-          {/* Phase 2 · Garden courtyard + formal invitation, mandap passage (with the twins' story), couples */}
-          <GardenCourtyardScene wedding={w} />
-          <MandapPassage
-            eyebrow={t('meetEyebrow')}
-            title={t('meetTitle')}
-            story={w.twinStory}
-            storyBy={`${t('twins')} · ${w.couples[0].groom} & ${w.couples[1].groom}`}
-          />
-          <CouplesSection wedding={w} />
-          {/* Phase 3 · Timeline, venues, RSVP */}
-          <EventsSection wedding={w} />
-          <VenuesSection wedding={w} />
-
-          {/* Phase 4 · Guest guide, lotus-pond finale with countdown */}
-          <GuestGuide wedding={w} />
-          <FinaleScene wedding={w} />
+          {later.slice(0, built)}
         </main>
-        <Footer wedding={w} />
+        {built >= LATER_PARTS && <Footer wedding={w} />}
+      </>
+    );
+  }, [w, t, built]);
+
+  return (
+    <MotionConfig reducedMotion="user">
+      <IntroContext.Provider value={intro}>
+        {page}
         {!gate && <QuickNav />}
         {welcome && !gate && <WelcomeBack guest={guest} onReplay={replay} />}
         <AnimatePresence>

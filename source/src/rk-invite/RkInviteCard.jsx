@@ -175,7 +175,7 @@ const musicOff = {
 /**
  * This card's music, on by default until the guest turns it off with the music button. Browsers allow
  * sound only after the guest's first tap, click or key press on the page (on the envelope, "Click to
- * open"), so it starts then, or at once where a browser allows it. The track is the first of `tracks`
+ * open"), so it starts then; nothing is downloaded before that tap. The track is the first of `tracks`
  * that is there (RK_CONFIG music, then musicFallback); `track` says which one plays (-1: none).
  */
 function useRkMusic(tracks) {
@@ -243,13 +243,17 @@ function useRkMusic(tracks) {
     return () => events.forEach((type) => window.removeEventListener(type, onGesture, true));
   }, []);
 
-  // Which track is there (the music button shows once one is), then a first try at playing it
+  // Which track is there (the music button shows once one is). If the guest has already tapped by
+  // then, it starts now; otherwise at their first tap, so the page loads without the music.
+  const startIfTapped = () => {
+    if (navigator.userActivation?.hasBeenActive) startRef.current();
+  };
   useEffect(() => {
     let alive = true;
     if (window.location.protocol === 'file:') {
       // A file on disk can't be asked: a missing track fails to play, and the next is tried
       setTrack(tracks.length ? 0 : -1);
-      startRef.current();
+      startIfTapped();
       return undefined;
     }
     (async () => {
@@ -260,7 +264,7 @@ function useRkMusic(tracks) {
           if (res.ok && !type.includes('text/html')) {
             if (!alive) return;
             setTrack(i);
-            startRef.current();
+            startIfTapped();
             return;
           }
         } catch {
@@ -939,11 +943,39 @@ export default function RkInviteCard({ C }) {
     if (Math.abs(window.scrollY - y) > 2) window.scrollTo({ top: y, behavior: reduce ? 'auto' : 'smooth' });
   }, [opened]);
 
+  // The card's art and pages are rebuilt only when the envelope moves on or the card's details change,
+  // not when the music starts or stops: a tap on the music button then answers at once.
+  const art = useMemo(
+    () => ({
+      divider: <FluteDivider />,
+      petals: <Petals />,
+    }),
+    [],
+  );
+  const pages = useMemo(
+    () =>
+      opened ? (
+        <>
+          <CoverPage C={C} />
+          <FamiliesPage C={C} />
+          <FestivitiesPage C={C} />
+          <InvitationPage C={C} />
+          <VenuePage C={C} />
+          <ClosingPage C={C} credit={credit} />
+        </>
+      ) : (
+        <EnvelopePage C={C} step={step} onOpen={openEnvelope} />
+      ),
+    // openEnvelope reads only `step`, which is listed
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [opened, step, C, credit],
+  );
+
   return (
     <section id="rk-invite" ref={rootRef} dir="ltr" lang="en" aria-label="Radha Krishna wedding invitation">
       <div className="rk-stage">
         <div className="rk-gap" aria-hidden="true">
-          <FluteDivider />
+          {art.divider}
         </div>
         <div className="rk-card" ref={cardRef}>
           {music.available && (
@@ -959,19 +991,8 @@ export default function RkInviteCard({ C }) {
               </button>
             </div>
           )}
-          <Petals />
-          {opened ? (
-            <>
-              <CoverPage C={C} />
-              <FamiliesPage C={C} />
-              <FestivitiesPage C={C} />
-              <InvitationPage C={C} />
-              <VenuePage C={C} />
-              <ClosingPage C={C} credit={credit} />
-            </>
-          ) : (
-            <EnvelopePage C={C} step={step} onOpen={openEnvelope} />
-          )}
+          {art.petals}
+          {pages}
         </div>
       </div>
     </section>
