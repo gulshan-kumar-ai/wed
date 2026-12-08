@@ -1,0 +1,28 @@
+RADHA-KRISHNA INVITATION: PICTURES AND MUSIC
+============================================
+
+Put these files in this folder, with exactly these names. Each picture can be
+.webp, .jpg or .png (for example rk-cover.jpg). Until a picture is here, or if
+it fails to load, the card shows gold line-art in its place, so it always looks
+complete.
+
+  rk-cover         Radha & Krishna standing: Krishna with his flute and
+                   peacock-feather crown, Radha in a mauve-pink lehenga
+                   (portrait, about 900 x 1200). Shown in the arch on the cover.
+  rk-envelope-art  Krishna playing the flute, Radha leaning on his shoulder,
+                   lotuses around them. Shown in the round gold frame on the
+                   envelope flap, and in the window under the pink drapes on
+                   "The Wedding" page. Keep the couple near the middle: both
+                   spots crop the edges.
+  rk-mandap        The couple under a floral mandap on a lake of floating diyas
+                   (landscape, about 1200 x 700). Top of the Venues page.
+  rk-lotus-pond    A glowing lotus pond with diyas: a wide header strip
+                   (landscape, about 1200 x 400). Top of "Our Families".
+  rk-venue         A dreamy garden pavilion at dusk with lamps
+                   (landscape, about 1200 x 750). Bottom of the Venues page.
+  music.mp3        Optional. The gold music button appears once this file is
+                   here; music plays only when a guest taps it.
+
+Names, dates, events, venues, Maps links and the RSVP number are all in
+RK_CONFIG at the top of src/rk-invite/RadhaKrishnaInvite.jsx. The QR codes are
+made from each venue's mapsLink there, so changing a link changes its QR code.
