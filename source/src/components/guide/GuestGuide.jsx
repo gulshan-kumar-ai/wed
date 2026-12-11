@@ -103,8 +103,8 @@ function Coordinator({ c }) {
 function Column({ icon, title, children, index }) {
   return (
     <motion.article
-      initial={{ opacity: 0, y: 28 }}
-      whileInView={{ opacity: 1, y: 0 }}
+      initial={{ y: 28 }}
+      whileInView={{ y: 0 }}
       viewport={{ once: true, amount: 0.3 }}
       transition={{ duration: 0.8, delay: index * 0.1, ease: [0.22, 1, 0.36, 1] }}
       className="flex flex-col items-center rounded-[1.75rem] border border-gold/60 bg-white/55 px-6 py-7 text-center shadow-[0_16px_40px_rgba(80,30,10,0.08)] sm:px-8"

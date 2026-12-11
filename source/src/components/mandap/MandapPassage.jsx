@@ -114,7 +114,9 @@ export default function MandapPassage({ eyebrow, title, story, storyBy }) {
   const tile = useMemo(() => (artwork.floralWall ? `url("${artwork.floralWall}")` : floralTileUrl()), []);
   const mask = useMemo(() => archMaskUrl(), []);
 
-  const { scrollYProgress: p } = useScroll({ target: ref, offset: ['start start', 'end end'] });
+  // Computers: the screen holds while the wall opens. Phones: the wall opens while the chapter scrolls
+  // in, so heading and story are there, full screen, as it reaches the top (no extra screen of scrolling).
+  const { scrollYProgress: p } = useScroll({ target: ref, offset: small ? ['start end', 'start start'] : ['start start', 'end end'] });
   const wallScale = useTransform(p, [0, 0.8], [1, 7]);
   const wallOpacity = useTransform(p, [0.55, 0.8], [1, 0]);
   const headScale = useTransform(p, [0, 0.7], [0.72, 1]);
@@ -124,7 +126,7 @@ export default function MandapPassage({ eyebrow, title, story, storyBy }) {
     const k = Math.min(1, Math.max(0, (v - 0.55) / 0.3));
     return -(h / 2) * k * k * (3 - 2 * k);
   });
-  const storyOpacity = useTransform(p, [0.62, 0.86], [0, 1]);
+  const storyOpacity = useTransform(p, [0.62, 0.86], [0.85, 1]); // readable from the start
   const storyY = useTransform(p, [0.62, 0.86], [24, 0]);
 
   const holeSize = {
@@ -133,7 +135,7 @@ export default function MandapPassage({ eyebrow, title, story, storyBy }) {
   const maskLayers = `${mask} center / calc(var(--aw) * 1.2) calc(var(--aw) * 1.74) no-repeat, linear-gradient(#000 0 0)`;
 
   return (
-    <section ref={ref} className="cv-auto relative h-[165svh] bg-ivory-deep sm:h-[240svh]" aria-label={title}>
+    <section ref={ref} className="cv-auto relative h-[100svh] bg-ivory-deep md:h-[240svh]" aria-label={title}>
       <div className="sticky top-0 flex h-[100svh] w-full items-center justify-center overflow-hidden bg-ivory-deep" style={holeSize}>
         {/* Cream chapter waiting beyond the arch */}
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,#FFF8EA_0%,#F6EBDA_60%)]" aria-hidden="true" />

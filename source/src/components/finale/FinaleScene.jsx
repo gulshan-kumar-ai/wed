@@ -42,7 +42,8 @@ export default function FinaleScene({ wedding }) {
   const leftX = useTransform(p, [0.2, 1], ['-35%', '0%']);
   const rightX = useTransform(p, [0.2, 1], ['35%', '0%']);
   const textY = useTransform(p, [0.3, 1], [40, 0]);
-  const textOpacity = useTransform(p, [0.35, 0.75], [0, 1]);
+  // Readable from the first moment it is on screen (at least 0.85), clearing as the scene settles
+  const textOpacity = useTransform(p, [0.35, 0.75], [0.85, 1]);
 
   return (
     <section

@@ -9,7 +9,7 @@ import { brideFull, groomFull } from '../ui/names';
 import { useLanguage } from '../../i18n';
 
 const reveal = {
-  hidden: { opacity: 0, y: 10 },
+  hidden: { y: 10 }, // moves in; never faded, so it reads even if the reveal never runs
   show: { opacity: 1, y: 0, transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] } },
 };
 
@@ -93,7 +93,7 @@ function AnimatedLetters({ text, className }) {
               <motion.span
                 key={wordStart + ci}
                 variants={{
-                  hidden: { opacity: 0, y: 7 },
+                  hidden: { y: 7 },
                   show: { opacity: 1, y: 0, transition: { duration: 0.38, ease: [0.22, 1, 0.36, 1] } },
                 }}
                 style={{ display: 'inline-block' }}

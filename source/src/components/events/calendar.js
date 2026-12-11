@@ -98,8 +98,8 @@ function dayRange(from, to, lang) {
 const NIGHT_ENDS_HOUR = 4;
 const NIGHT_OF = { ur: (w) => `${w} کی رات`, sd: (w) => `${w} جي رات` };
 const startsAfterMidnight = (iso, timeZone) => !/^\d{4}-\d{2}-\d{2}$/.test(iso) && parts(iso, timeZone).hour < NIGHT_ENDS_HOUR;
-/** YYYY-MM-DD of the day a guest would name for this start. */
-function guestDate(iso, timeZone) {
+/** YYYY-MM-DD of the day a guest would name for this start (or for a bare YYYY-MM-DD date). */
+export function guestDate(iso, timeZone) {
   const at = startsAfterMidnight(iso, timeZone) ? new Date(Date.parse(iso) - 6 * 3600 * 1000).toISOString() : iso;
   const d = parts(at, timeZone);
   return `${d.year}-${String(d.month + 1).padStart(2, '0')}-${String(d.day).padStart(2, '0')}`;

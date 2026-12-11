@@ -5,8 +5,8 @@ import Ornament from './Ornament';
 export default function SectionHeading({ id, eyebrow, title, intro }) {
   return (
     <motion.header
-      initial={{ opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
+      initial={{ y: 24 }}
+      whileInView={{ y: 0 }}
       viewport={{ once: true, amount: 0.6 }}
       transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
       className="mx-auto max-w-2xl text-center"

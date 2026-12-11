@@ -305,11 +305,11 @@ export default function RSVPSection({ wedding, guest }) {
   const submitLabel = status === 'sending' ? t('sending') : !rsvp.endpoint ? t('submitWa') : yes || !values.attending ? t('submit') : t('submitDecline');
 
   return (
-    <section id="rsvp" className="relative overflow-hidden bg-ivory px-5 py-24 sm:px-8 sm:py-28" aria-labelledby="rsvp-heading">
+    <section id="rsvp" className="relative overflow-hidden bg-ivory px-5 py-14 sm:px-8 sm:py-28" aria-labelledby="rsvp-heading">
       <div className="relative mx-auto max-w-6xl">
         <SectionHeading id="rsvp-heading" eyebrow={t('rsvpEyebrow')} title={t('rsvpTitle')} intro={rsvp.deadline} />
 
-        <div className="mt-10 flex justify-center">
+        <div className="mt-8 flex justify-center sm:mt-10">
           <button
             type="button"
             onClick={() => setOpen((o) => !o)}
@@ -335,7 +335,7 @@ export default function RSVPSection({ wedding, guest }) {
           transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
           style={{ overflow: 'hidden' }}
         >
-        <RoyalScroll className="mt-14">
+        <RoyalScroll className="mt-10 sm:mt-14">
           <AnimatePresence mode="wait" initial={false}>
             {status === 'done' ? (
               <Confirmation

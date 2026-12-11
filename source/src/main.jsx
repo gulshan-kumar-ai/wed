@@ -9,10 +9,15 @@ ReactDOM.createRoot(document.getElementById('root')).render(
   </React.StrictMode>,
 );
 
-if ('serviceWorker' in navigator && import.meta.env.PROD) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch(() => {
-      // Installation remains optional if service-worker registration is unavailable.
-    });
-  });
+// No service worker any more: on a weak connection the browser's checks for a newer one failed with
+// "An unknown error occurred when fetching the script." in the console, and the card is one file that
+// loads from the network anyway. A guest who still has the old one loses it here (public/sw.js now
+// removes itself too). The card can still be added to the home screen (manifest.webmanifest).
+try {
+  navigator.serviceWorker
+    ?.getRegistrations()
+    .then((registrations) => registrations.forEach((registration) => registration.unregister()))
+    .catch(() => {});
+} catch {
+  /* service workers unavailable here (a file opened from disk, a private window) */
 }

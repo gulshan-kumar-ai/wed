@@ -59,7 +59,7 @@ function CouplePanel({ couple, index }) {
       exit={{ opacity: 0, y: -16 }}
       transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
     >
-      <div className="grid items-center gap-10 lg:grid-cols-[1fr_1.15fr_1fr] lg:gap-12">
+      <div className="grid items-center gap-7 sm:gap-10 lg:grid-cols-[1fr_1.15fr_1fr] lg:gap-12">
         <div className="mx-auto grid w-full max-w-md grid-cols-2 gap-5 lg:contents">
           <ArchPortrait
             name={groomFull(couple)}
@@ -93,7 +93,7 @@ function CouplePanel({ couple, index }) {
 
       {/* The gallery appears once real photos are added in wedding.js */}
       {photos.length > 0 && (
-        <div className="mt-16">
+        <div className="mt-10 sm:mt-16">
           <p className="mb-6 text-center font-sans text-xs font-semibold uppercase tracking-[0.26em] text-saffron-dark">{t('moments')}</p>
           <GalleryCarousel items={photos} label={t('galleryLabel', { couple: pair })} />
         </div>
@@ -109,7 +109,7 @@ export default function CouplesSection({ wedding }) {
   const { t } = useLanguage();
 
   return (
-    <section className="relative bg-ivory-deep px-5 pb-24 pt-10 sm:px-8 sm:pb-28 sm:pt-14" aria-labelledby="couples-heading">
+    <section className="relative bg-ivory-deep px-5 pb-14 pt-8 sm:px-8 sm:pb-28 sm:pt-14" aria-labelledby="couples-heading">
       <h2 id="couples-heading" className="sr-only">
         {t('meetTitle')}
       </h2>
@@ -117,11 +117,11 @@ export default function CouplesSection({ wedding }) {
 
         {/* Twin grooms portrait — centred, introduced before the per-couple toggle */}
         <motion.div
-          initial={{ opacity: 0, y: 28 }}
-          whileInView={{ opacity: 1, y: 0 }}
+          initial={{ y: 28 }}
+          whileInView={{ y: 0 }}
           viewport={{ once: true, amount: 0.3 }}
           transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-          className="mb-12 flex justify-center sm:mb-14"
+          className="mb-8 flex justify-center sm:mb-14"
         >
           {/* the smaller WebP copy where the browser takes it; display: contents keeps the layout as it was */}
           <picture style={{ display: 'contents' }}>
@@ -140,7 +140,7 @@ export default function CouplesSection({ wedding }) {
 
         <CoupleToggle couples={couples} active={active} onChange={setActive} />
 
-        <div className="mt-12">
+        <div className="mt-8 sm:mt-12">
           <AnimatePresence mode="wait" initial={false}>
             <CouplePanel key={active} couple={couples[active]} index={active} />
           </AnimatePresence>

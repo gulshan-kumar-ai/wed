@@ -1,15 +1,16 @@
-import { motion } from 'framer-motion';
+import { useEffect, useRef, useState } from 'react';
+import { useReducedMotion } from 'framer-motion';
 import { useLanguage } from '../../i18n';
 import ScallopedFrame from '../ui/ScallopedFrame';
 import SectionHeading from '../ui/SectionHeading';
 import { MOTIFS } from '../ui/MotifIcons';
 import CalendarMenu from './CalendarMenu';
-import { formatEventDay, formatEventShortDay, formatTime, formatTimeRange } from './calendar';
+import { formatDayRange, formatEventDay, formatEventShortDay, formatTime, formatTimeRange, guestDate } from './calendar';
 
 function Detail({ label, children }) {
   return (
-    <div className="grid grid-cols-[6.5rem_1fr] gap-3 border-t border-gold/35 py-2.5 text-start first:border-t-0 sm:grid-cols-[7.5rem_1fr]">
-      <dt className="pt-0.5 font-sans text-xs font-semibold uppercase tracking-[0.14em] text-crimson">{label}</dt>
+    <div className="grid gap-x-3 gap-y-0.5 border-t border-gold/35 py-2 text-start first:border-t-0 sm:grid-cols-[7.5rem_1fr] sm:py-2.5">
+      <dt className="font-sans text-xs font-semibold uppercase tracking-[0.14em] text-crimson sm:pt-0.5">{label}</dt>
       <dd className="font-sans text-[15px] font-medium leading-snug text-charcoal">{children}</dd>
     </div>
   );
@@ -73,89 +74,191 @@ function EventCard({ event, venue, timeZone, index, confirmed }) {
     );
 
   return (
-    <motion.li
-      initial={{ opacity: 0, y: 32 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.25 }}
-      transition={{ duration: 0.8, delay: (index % 2) * 0.12, ease: [0.22, 1, 0.36, 1] }}
-      className="h-full"
-    >
-      <ScallopedFrame className="h-full" contentClassName="flex h-full flex-col items-center px-7 pb-10 pt-11 text-center sm:px-10">
-        <span className="font-sans text-xs font-semibold uppercase tracking-[0.28em] text-saffron-dark">
-          {t('ceremony')} {String(index + 1).padStart(2, '0')}
-        </span>
-        <Icon className="mt-4 h-16 w-16" />
-        <h3 className="mt-4 font-display text-[1.9rem] font-semibold leading-tight text-crimson sm:text-[2.1rem]">{event.title}</h3>
-        {event.subtitle && <p className="font-display text-xl italic text-saffron-dark">({event.subtitle})</p>}
-        <p className="mt-3 max-w-sm font-sans text-[15px] leading-relaxed text-charcoal">{event.description}</p>
+    <ScallopedFrame className="h-full" contentClassName="flex h-full flex-col items-center px-6 pb-7 pt-8 text-center sm:px-8">
+      <span className="font-sans text-xs font-semibold uppercase tracking-[0.28em] text-saffron-dark">
+        {t('ceremony')} {String(index + 1).padStart(2, '0')}
+      </span>
+      <Icon className="mt-2 h-12 w-12" />
+      <h3 className="mt-2 font-display text-[1.5rem] font-semibold leading-tight text-crimson sm:text-[1.8rem]">{event.title}</h3>
+      {event.subtitle && <p className="font-display text-lg italic text-saffron-dark">({event.subtitle})</p>}
+      <p className="mt-2 max-w-sm font-sans text-[15px] leading-normal text-charcoal">{event.description}</p>
 
-        {event.image && (
-          <picture className="mt-5 block w-full max-w-sm">
-            <source srcSet={event.image.webp} type="image/webp" />
-            {/* multiply blends the illustration's white background into the ivory card */}
-            <img
-              src={event.image.fallback}
-              width={event.image.width}
-              height={event.image.height}
-              alt={event.image.alt}
-              loading="lazy"
-              decoding="async"
-              className="h-auto w-full mix-blend-multiply"
-            />
-          </picture>
-        )}
+      {event.image && (
+        <picture className="mt-3 block">
+          <source srcSet={event.image.webp} type="image/webp" />
+          {/* multiply blends the illustration's white background into the ivory card */}
+          <img
+            src={event.image.fallback}
+            width={event.image.width}
+            height={event.image.height}
+            alt={event.image.alt}
+            loading="lazy"
+            decoding="async"
+            className="mx-auto h-28 w-auto max-w-full object-contain mix-blend-multiply sm:h-36"
+          />
+        </picture>
+      )}
 
-        <dl className="mt-6 w-full max-w-sm">
-          <Detail label={t('date')}>{formatEventDay(dayOf(event), timeZone, language)}</Detail>
-          {event.route ? (
-            // A procession: when it leaves and when it arrives, as a drive can take hours
-            <>
-              <Detail label={t('departs', { place: event.route.from })}>{at(event.start)}</Detail>
-              <Detail label={t('arrives', { place: event.route.to })}>{at(event.end)}</Detail>
-            </>
-          ) : (
-            <>
-              {/* For the Vivah the time is the shubh muhurat of the phere */}
-              <Detail label={event.phere ? t('muhurat') : t('time')}>
-                {event.phere && `${t('phere')} · `}
-                {isTimed(event) ? (
-                  <>
-                    {formatTimeRange(event.start, event.end, timeZone, language)}
-                    {!confirmed && <ProvisionalTag />}
-                  </>
-                ) : (
-                  t('timeTba')
-                )}
-              </Detail>
-              {venue && (
-                <Detail label={t('venue')}>
-                  {venue.name ?? t('venueTba')}
-                  {t('comma')}
-                  {venue.town ?? t('kunri')}
-                </Detail>
+      <dl className="mt-3 w-full max-w-sm">
+        <Detail label={t('date')}>{formatEventDay(dayOf(event), timeZone, language)}</Detail>
+        {event.route ? (
+          // A procession: when it leaves and when it arrives, as a drive can take hours
+          <>
+            <Detail label={t('departs', { place: event.route.from })}>{at(event.start)}</Detail>
+            <Detail label={t('arrives', { place: event.route.to })}>{at(event.end)}</Detail>
+          </>
+        ) : (
+          <>
+            {/* For the Vivah the time is the shubh muhurat of the phere */}
+            <Detail label={event.phere ? t('muhurat') : t('time')}>
+              {event.phere && `${t('phere')} · `}
+              {isTimed(event) ? (
+                <>
+                  {formatTimeRange(event.start, event.end, timeZone, language)}
+                  {!confirmed && <ProvisionalTag />}
+                </>
+              ) : (
+                t('timeTba')
               )}
-            </>
-          )}
-          {event.hostedBy && <Detail label={t('hostedBy')}>{event.hostedBy}</Detail>}
-          {muhurat && (
-            <Detail label={t('muhurat')}>
-              {t('phere')} · {muhurat}
-              {!confirmed && <ProvisionalTag />}
             </Detail>
-          )}
-          {event.dressCode && <Detail label={t('dressCode')}>{event.dressCode}</Detail>}
-        </dl>
-      </ScallopedFrame>
-    </motion.li>
+            {venue && (
+              <Detail label={t('venue')}>
+                {venue.name ?? t('venueTba')}
+                {t('comma')}
+                {venue.town ?? t('kunri')}
+              </Detail>
+            )}
+          </>
+        )}
+        {event.hostedBy && <Detail label={t('hostedBy')}>{event.hostedBy}</Detail>}
+        {muhurat && (
+          <Detail label={t('muhurat')}>
+            {t('phere')} · {muhurat}
+            {!confirmed && <ProvisionalTag />}
+          </Detail>
+        )}
+        {event.dressCode && <Detail label={t('dressCode')}>{event.dressCode}</Detail>}
+      </dl>
+    </ScallopedFrame>
+  );
+}
+
+const Chevron = ({ back }) => (
+  <svg viewBox="0 0 24 24" className={`h-5 w-5 ${back ? 'rotate-180' : ''} rtl:-scale-x-100`} aria-hidden="true">
+    <path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
+
+/**
+ * One wedding's ceremonies in a row that is swiped sideways, or moved with the arrows and dots: one card
+ * at a time on a phone (with the next one peeking in), two on a tablet, three on a computer. The cards
+ * keep their numbers from the whole list.
+ */
+function Carousel({ labelledBy, numbers, children }) {
+  const { t } = useLanguage();
+  const reduce = useReducedMotion();
+  const listRef = useRef(null);
+  const [active, setActive] = useState(0);
+  const [edges, setEdges] = useState({ start: true, end: false, fits: false });
+  const count = numbers.length;
+
+  useEffect(() => {
+    const list = listRef.current;
+    if (!list) return undefined;
+    let frame = 0;
+    // The current card is the one nearest the middle; the arrows rest at either end
+    const measure = () => {
+      frame = 0;
+      const box = list.getBoundingClientRect();
+      const middle = box.left + box.width / 2;
+      let nearest = 0;
+      let distance = Infinity;
+      Array.from(list.children).forEach((item, i) => {
+        const r = item.getBoundingClientRect();
+        const d = Math.abs(r.left + r.width / 2 - middle);
+        if (d < distance) {
+          distance = d;
+          nearest = i;
+        }
+      });
+      setActive(nearest);
+      const room = list.scrollWidth - list.clientWidth;
+      const at = Math.abs(list.scrollLeft); // scrollLeft runs negative right-to-left
+      setEdges({ start: at < 4, end: at > room - 4, fits: room < 4 });
+    };
+    const later = () => {
+      if (!frame) frame = requestAnimationFrame(measure);
+    };
+    measure();
+    list.addEventListener('scroll', later, { passive: true });
+    const resize = new ResizeObserver(later);
+    resize.observe(list);
+    return () => {
+      list.removeEventListener('scroll', later);
+      resize.disconnect();
+      cancelAnimationFrame(frame);
+    };
+  }, []);
+
+  // Brings card i to the middle (in either reading direction: the move is measured on screen)
+  const show = (i) => {
+    const list = listRef.current;
+    const item = list?.children[Math.max(0, Math.min(count - 1, i))];
+    if (!item) return;
+    const box = list.getBoundingClientRect();
+    const r = item.getBoundingClientRect();
+    list.scrollBy({ left: r.left + r.width / 2 - (box.left + box.width / 2), behavior: reduce ? 'auto' : 'smooth' });
+  };
+
+  const arrow = 'grid h-11 w-11 shrink-0 place-items-center rounded-full border border-gold/70 bg-ivory text-crimson shadow-sm transition hover:bg-gold-pale focus:outline-none focus-visible:ring-2 focus-visible:ring-saffron disabled:opacity-35';
+
+  return (
+    <div>
+      <ol
+        ref={listRef}
+        aria-labelledby={labelledBy}
+        tabIndex={0}
+        className="-mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain px-5 pb-3 pt-1 [scrollbar-width:none] focus:outline-none focus-visible:ring-2 focus-visible:ring-saffron sm:-mx-8 sm:px-8 md:gap-6 [&::-webkit-scrollbar]:hidden"
+      >
+        {children}
+      </ol>
+      {!edges.fits && (
+        <div className="mt-3 flex items-center justify-center gap-2">
+          <button type="button" className={arrow} onClick={() => show(active - 1)} disabled={edges.start} aria-label={t('prevCeremony')}>
+            <Chevron back />
+          </button>
+          <div className="flex items-center">
+            {numbers.map((n, i) => (
+              <button
+                key={n}
+                type="button"
+                onClick={() => show(i)}
+                aria-label={`${t('ceremony')} ${String(n).padStart(2, '0')}`}
+                aria-current={i === active ? 'true' : undefined}
+                className="group grid h-11 w-6 place-items-center focus:outline-none"
+              >
+                <span
+                  className={`block h-2 rounded-full transition-all group-focus-visible:ring-2 group-focus-visible:ring-saffron ${i === active ? 'w-5 bg-crimson' : 'w-2 bg-gold/70'}`}
+                />
+              </button>
+            ))}
+          </div>
+          <button type="button" className={arrow} onClick={() => show(active + 1)} disabled={edges.end} aria-label={t('nextCeremony')}>
+            <Chevron />
+          </button>
+        </div>
+      )}
+    </div>
   );
 }
 
 /**
- * The ceremonies in order, two to a row (one on mobile), numbered from the list, with one calendar
- * button below them that counts them from the list too.
+ * The ceremonies under their wedding (rsvp.weddings in wedding.js), "Grouve & Payal's wedding (16–19 Jan)"
+ * and "Gulshan & Prena's wedding (30–31 Jan)": each wedding takes the ceremonies up to its last day.
+ * They are numbered from the whole list, and one calendar button below adds them all.
  */
 export default function EventsSection({ wedding }) {
-  const { events, venues, timeZone, timingsConfirmed } = wedding;
+  const { events, venues, timeZone, timingsConfirmed, couples, rsvp } = wedding;
   const { t, language } = useLanguage();
   const venueById = Object.fromEntries(venues.map((v) => [v.id, v]));
   const confirmed = !!timingsConfirmed;
@@ -167,8 +270,19 @@ export default function EventsSection({ wedding }) {
     day: formatEventShortDay(dayOf(e), timeZone, language),
   }));
 
+  const groups = rsvp.weddings.map((w) => ({
+    id: w.id,
+    title: t('weddingOf', { couple: `${couples[w.couple].groom} & ${couples[w.couple].bride}`, dates: formatDayRange(w.from, w.to, language) }),
+    items: [],
+  }));
+  events.forEach((event, index) => {
+    const day = guestDate(dayOf(event), timeZone);
+    const group = groups.find((g, i) => day <= rsvp.weddings[i].to) ?? groups[groups.length - 1];
+    group.items.push({ event, index });
+  });
+
   return (
-    <section id="events" className="relative bg-ivory px-5 py-24 sm:px-8 sm:py-28" aria-labelledby="events-heading">
+    <section id="events" className="relative bg-ivory px-5 py-14 sm:px-8 sm:py-24" aria-labelledby="events-heading">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 opacity-[0.35] [background-image:radial-gradient(rgba(212,175,55,0.35)_1px,transparent_1px)] [background-size:22px_22px]"
@@ -184,20 +298,28 @@ export default function EventsSection({ wedding }) {
             {t('provisionalNote')}
           </p>
         )}
-        <ol className="mt-14 grid gap-8 md:grid-cols-2 md:gap-10">
-          {events.map((event, i) => (
-            <EventCard
-              key={event.id}
-              event={event}
-              venue={venueById[event.venueId]}
-              timeZone={timeZone}
-              index={i}
-              confirmed={confirmed}
-              />
-          ))}
-        </ol>
 
-        <div className="mt-12 flex flex-col items-center gap-3 text-center">
+        {groups
+          .filter((g) => g.items.length)
+          .map((g) => (
+            <div key={g.id} className="mt-10 sm:mt-14">
+              <h3 id={`events-${g.id}`} className="mb-4 text-center font-display text-[1.6rem] font-semibold leading-tight text-crimson sm:text-[1.9rem]">
+                {g.title}
+              </h3>
+              <Carousel labelledBy={`events-${g.id}`} numbers={g.items.map(({ index }) => index + 1)}>
+                {g.items.map(({ event, index }) => (
+                  <li
+                    key={event.id}
+                    className="w-[calc(100%-2.5rem)] max-w-[25rem] shrink-0 snap-center md:w-[calc((100%-1.5rem)/2)] md:max-w-none lg:w-[calc((100%-3rem)/3)]"
+                  >
+                    <EventCard event={event} venue={venueById[event.venueId]} timeZone={timeZone} index={index} confirmed={confirmed} />
+                  </li>
+                ))}
+              </Carousel>
+            </div>
+          ))}
+
+        <div className="mt-10 flex flex-col items-center gap-3 text-center">
           <CalendarMenu
             events={calendarEvents}
             label={t('allToCalendar', { n: events.length })}

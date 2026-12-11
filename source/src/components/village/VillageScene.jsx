@@ -3,6 +3,8 @@ import { motion, useMotionValueEvent, useReducedMotion, useScroll, useTransform 
 import Toran from '../hero/art/Toran';
 import { OmMedallion } from '../ui/SacredEmblem';
 import { useAmbient } from '../../hooks/useAmbient';
+import { useMediaQuery } from '../../hooks/useMediaQuery';
+import { useLanguage } from '../../i18n';
 
 /* Two pictures of the chowk in public/art/village/ (relative paths, so the card also works from disk) */
 const TOP = { webp: 'art/village/om-chowk-top.webp', fallback: 'art/village/om-chowk-top.png', width: 1240, height: 1122 };
@@ -208,12 +210,16 @@ function ChowkName({ village, style }) {
  * once round the chowk, and back to the front, where its name comes up above it.
  * The chowk is drawn in 3D where the device can (see src/village3d/); elsewhere the two pictures
  * tell the same story, and with reduced motion the front picture simply stands with its name.
+ * On phones (held either way) the front picture stands once, centred and whole, with its caption
+ * under it: a short page there, and nothing extra to download.
  */
 export default function VillageScene({ wedding }) {
   const { village } = wedding;
   const ref = useRef(null);
   const animate = useAmbient(ref);
   const reduce = useReducedMotion();
+  const { t } = useLanguage();
+  const phone = useMediaQuery('(max-width: 767px), (orientation: landscape) and (max-height: 500px)');
   // 'fly' (3D) or 'pictures'
   const [mode, setMode] = useState(() => (canFly() ? 'fly' : 'pictures'));
   const [ready, setReady] = useState(false);
@@ -221,7 +227,7 @@ export default function VillageScene({ wedding }) {
   const { scrollYProgress: enter } = useScroll({ target: ref, offset: ['start end', 'start start'] });
   const { scrollYProgress: p } = useScroll({ target: ref, offset: ['start start', 'end end'] });
   const glowScale = useTransform(p, [0, 0.5, 1], [0.75, 1.1, 1]);
-  const nameIn = useTransform(p, [0.92, 0.99], [0, 1]);
+  const nameIn = useTransform(p, [0.92, 0.99], [0.85, 1]); // readable all the way
   const nameY = useTransform(p, [0.92, 0.99], [18, 0]);
 
   if (!village) return null;
@@ -236,6 +242,30 @@ export default function VillageScene({ wedding }) {
     </div>
   );
   const sky = 'bg-[linear-gradient(180deg,#FFF6E8_0%,#FBE3BF_48%,#F2C48F_100%)]';
+
+  // Phones: "Om Chowk, Chelhar: Our native village" under the picture
+  if (phone) {
+    return (
+      <section
+        ref={ref}
+        id="village"
+        className={`relative overflow-hidden px-4 pb-14 pt-[calc(clamp(70px,10vw,140px)+1.5rem)] ${sky}`}
+        aria-labelledby="village-heading"
+      >
+        {heading}
+        {toran}
+        <figure className="mx-auto flex w-full max-w-[30rem] flex-col items-center short:max-w-[24rem]">
+          <div className="relative w-full">
+            <GroundShadow />
+            <View image={FRONT} alt={village.alt} />
+          </div>
+          <figcaption className="mt-5 text-balance text-center font-display text-[clamp(1.3rem,5.6vw,1.65rem)] font-semibold italic leading-snug text-crimson-dark">
+            {t('villageCaption', { name: village.title, place: village.place, what: village.eyebrow })}
+          </figcaption>
+        </figure>
+      </section>
+    );
+  }
 
   // Reduced motion: the front picture, standing still, with its name
   if (reduce) {

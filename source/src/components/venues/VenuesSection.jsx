@@ -32,7 +32,7 @@ function VenuePanel({ venue }) {
       transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
       className="grid overflow-hidden rounded-[1.75rem] border border-gold/70 bg-ivory shadow-[0_24px_60px_rgba(80,30,10,0.14)] lg:grid-cols-[0.9fr_1.1fr]"
     >
-      <div className="flex flex-col p-8 sm:p-10">
+      <div className="flex flex-col p-6 sm:p-10">
         <p className="font-sans text-xs font-semibold uppercase tracking-[0.26em] text-saffron-dark">{venue.tab}</p>
         <h3 className="mt-3 font-display text-[2.1rem] font-semibold leading-tight text-crimson">{name}</h3>
 
@@ -41,7 +41,7 @@ function VenuePanel({ venue }) {
           {venue.address}
         </p>
 
-        <div className="mt-8 flex flex-wrap gap-3 lg:mt-auto lg:pt-8">
+        <div className="mt-6 flex flex-wrap gap-3 lg:mt-auto lg:pt-8">
           {directions ? (
             <a
               href={directions}
@@ -62,7 +62,7 @@ function VenuePanel({ venue }) {
         </div>
       </div>
 
-      <div className="relative min-h-[320px] border-t border-gold/50 lg:min-h-[480px] lg:border-s lg:border-t-0">
+      <div className="relative min-h-[260px] border-t border-gold/50 sm:min-h-[320px] lg:min-h-[480px] lg:border-s lg:border-t-0">
         {venue.mapQuery ? (
           <iframe
             title={t('mapOf', { name })}
@@ -103,7 +103,7 @@ export default function VenuesSection({ wedding }) {
   };
 
   return (
-    <section id="venues" className="relative bg-ivory-deep px-5 py-24 sm:px-8 sm:py-28" aria-labelledby="venues-heading">
+    <section id="venues" className="relative bg-ivory-deep px-5 py-14 sm:px-8 sm:py-28" aria-labelledby="venues-heading">
       <div className="mx-auto max-w-6xl">
         <SectionHeading id="venues-heading" eyebrow={t('travelling')} title={t('venuesTitle')} intro={t('venuesIntro')} />
 
@@ -112,7 +112,7 @@ export default function VenuesSection({ wedding }) {
           role="tablist"
           aria-label={t('locationsAria')}
           onKeyDown={onKeyDown}
-          className="mx-auto mt-12 grid max-w-3xl gap-2 rounded-3xl border border-gold/70 bg-ivory p-2 sm:grid-cols-2 sm:rounded-[2rem] lg:flex lg:max-w-5xl lg:rounded-full"
+          className="mx-auto mt-8 grid max-w-3xl gap-1.5 rounded-3xl border border-gold/70 bg-ivory p-2 sm:grid-cols-2 sm:rounded-[2rem] lg:flex lg:max-w-5xl lg:rounded-full"
         >
           {venues.map((v, i) => {
             const selected = i === active;
@@ -127,7 +127,7 @@ export default function VenuesSection({ wedding }) {
                 aria-controls={`venue-panel-${v.id}`}
                 tabIndex={selected ? 0 : -1}
                 onClick={() => setActive(i)}
-                className={`relative flex-1 rounded-full px-4 py-3 font-sans text-sm font-semibold tracking-wide transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-saffron ${
+                className={`relative flex-1 rounded-full px-4 py-2.5 font-sans text-sm font-semibold tracking-wide transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-saffron ${
                   selected ? 'text-white' : 'text-charcoal hover:text-crimson'
                 }`}
               >
@@ -144,7 +144,7 @@ export default function VenuesSection({ wedding }) {
           })}
         </div>
 
-        <div className="mt-10">
+        <div className="mt-6 sm:mt-10">
           <AnimatePresence mode="wait" initial={false}>
             <VenuePanel key={venues[active].id} venue={venues[active]} />
           </AnimatePresence>

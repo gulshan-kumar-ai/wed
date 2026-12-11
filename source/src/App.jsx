@@ -96,7 +96,8 @@ function AppContent() {
       flushSync(() => setBuilt(LATER_PARTS)); // the section must be there to jump to it
       scrollToSection(target, { immediate: true });
     } else jumpToY(0);
-    setOpened(true);
+    // The page wakes behind the doors (the hero's title rises) without holding up the doors' first frames
+    startTransition(() => setOpened(true));
   };
 
   const replay = () => {

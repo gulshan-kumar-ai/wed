@@ -132,8 +132,8 @@ export default function ScrollBanner({ children, contentClassName = '' }) {
     >
       {/* Rod fades + drops in just before the scroll unfurls */}
       <motion.div
-        initial={{ opacity: 0, y: -8 }}
-        whileInView={{ opacity: 1, y: 0 }}
+        initial={{ y: -8 }}
+        whileInView={{ y: 0 }}
         viewport={{ once: true, amount: 0.1 }}
         transition={{ duration: 0.5, ease: 'easeOut' }}
       >

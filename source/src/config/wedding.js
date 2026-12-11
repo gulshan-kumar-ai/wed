@@ -391,7 +391,9 @@ export const wedding = {
     // With an endpoint, also count how often the invitation is opened (Summary and Visits tabs)
     countVisits: true,
     maxGuests: 10,
-    // "Which celebrations?": one choice per couple (couples[0], couples[1]), shown with its dates
+    // "Which celebrations?": one choice per couple (couples[0], couples[1]), shown with its dates. The
+    // ceremonies on the page are grouped the same way, "Grouve & Payal's wedding (16–19 Jan)" and so on:
+    // each wedding takes the ceremonies up to its `to` day.
     weddings: [
       { id: 'grouve-payal', couple: 0, from: '2027-01-16', to: '2027-01-19' },
       { id: 'gulshan-prena', couple: 1, from: '2027-01-30', to: '2027-01-31' },
