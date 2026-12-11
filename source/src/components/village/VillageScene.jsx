@@ -265,16 +265,18 @@ function ChowkCheck({ mode, ready, why, reduce, phone }) {
   });
   if (!open) return null;
   const nav = window.navigator;
-  const shown = reduce
-    ? 'the still picture'
-    : mode !== 'fly'
-      ? 'the two pictures, moving with the scroll'
-      : ready
-        ? '3D, flying with the scroll'
-        : '3D, getting ready (it starts as you scroll near the chowk)';
+  const shown =
+    reduce && !phone
+      ? 'the still picture'
+      : mode !== 'fly'
+        ? 'the two pictures, moving with the scroll'
+        : ready
+          ? '3D, flying with the scroll'
+          : '3D, getting ready (it starts as you scroll near the chowk)';
   const lines = [
     `Om Chowk on this device: ${shown}`,
-    reduce && 'Why: "Remove animations" (reduce motion) is on in the phone\'s settings',
+    reduce && phone && 'Note: "Remove animations" is on in your phone\'s settings. The chowk still flies, because its flight is the point of this page. Turn the setting off to soften motion elsewhere on the card too: Settings → Accessibility → Remove animations (Android) or Settings → Accessibility → Motion → Reduce Motion (iPhone).',
+    reduce && !phone && 'Why: "Remove animations" (reduce motion) is on in the settings',
     !reduce && why && `Why not 3D: ${why}`,
     `WebGL2 ${gl2 ? 'yes' : 'no'} · cores ${nav.hardwareConcurrency ?? '?'} · memory ${nav.deviceMemory ?? '?'} GB · Data Saver ${nav.connection?.saveData ? 'on' : 'off'}`,
     `Screen ${window.innerWidth}×${window.innerHeight} · ${phone ? 'phone' : 'computer'} layout`,
@@ -303,12 +305,12 @@ function ChowkCheck({ mode, ready, why, reduce, phone }) {
  * the camera: from close above the canopy, down through the arches to the Oms, out to the front,
  * once round the chowk, and back to the front.
  * The chowk is drawn in 3D where the device can (see src/village3d/); elsewhere the two pictures
- * tell the same story, and with reduced motion the front picture simply stands.
+ * tell the same story. On a desktop with reduced motion on, the front picture stands still.
  * Phones and small windows fly the same way in a shorter run of scroll (300svh), framed for a tall
  * screen, and end on the whole chowk with "Om Chowk, Chelhar: Our native village" rising in under it.
  * Where 3D can't run there, the two pictures make the same journey in the same held screen
- * (PhonePictures); only with reduced motion does the front picture stand still, once, centred and
- * whole, with the caption under it: a short page.
+ * (PhonePictures). Phones fly the chowk even with "Remove animations" on in the phone's settings:
+ * the flight is the point of this page, not a decoration (desktops still respect the setting).
  */
 export default function VillageScene({ wedding }) {
   const { village } = wedding;
@@ -383,7 +385,7 @@ export default function VillageScene({ wedding }) {
   // sideways flies as a computer does, standing a little further back: see chowk3d.js), otherwise
   // with the two pictures, which also fly until the 3D is ready and fade out as it fades in; the same
   // length of page either way.
-  if (phone && !reduce) {
+  if (phone) {
     const in3D = fly && ready;
     return (
       // The section's own colour is the sky's foot, so when the browser's bars slide away and the
@@ -427,30 +429,6 @@ export default function VillageScene({ wedding }) {
             </>
           )}
         </div>
-      </section>
-    );
-  }
-
-  // Phones and small windows with reduced motion: the picture once, standing still, whole and
-  // centred, with "Om Chowk, Chelhar: Our native village" under it
-  if (phone) {
-    return (
-      <section
-        ref={ref}
-        id="village"
-        className={`relative overflow-hidden px-4 pb-10 pt-[calc(clamp(70px,10vw,140px)+1.5rem)] ${sky}`}
-        aria-labelledby="village-heading"
-      >
-        {heading}
-        {checkNote}
-        {toran}
-        <figure className="mx-auto flex w-full max-w-[30rem] flex-col items-center short:max-w-[24rem]">
-          <div className="relative w-full">
-            <GroundShadow />
-            <View image={FRONT} alt={village.alt} />
-          </div>
-          <figcaption className={`mt-5 ${captionCls}`}>{caption}</figcaption>
-        </figure>
       </section>
     );
   }
