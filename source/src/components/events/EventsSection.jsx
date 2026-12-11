@@ -306,9 +306,29 @@ function Carousel({ labelledBy, numbers, children }) {
  * and "Gulshan & Prena's wedding (30–31 Jan)": each wedding takes the ceremonies up to its last day.
  * They are numbered from the whole list, and one calendar button below adds them all.
  */
+/** Tells the guest what is happening today, or what is next: a small banner above the carousel.
+ *  Returns the event to point at, and the text, or null when nothing is near. */
+function useTodayPointer(events, timeZone, t, language) {
+  const today = guestDate(new Date().toISOString(), timeZone);
+  const items = events.map((e) => ({ e, day: guestDate(dayOf(e), timeZone) }));
+  const now = items.find((i) => i.day === today);
+  if (now) return { event: now.e, text: t('happeningNow') };
+  // The nearest future event (in days). All event days are YYYY-MM-DD, so lexical order works.
+  const next = items.filter((i) => i.day > today).sort((a, b) => a.day.localeCompare(b.day))[0];
+  if (!next) return null;
+  // Day-to-day difference, ignoring the clock, in the Pakistan time zone
+  const [y1, m1, d1] = today.split('-').map(Number);
+  const [y2, m2, d2] = next.day.split('-').map(Number);
+  const n = Math.round((Date.UTC(y2, m2 - 1, d2) - Date.UTC(y1, m1 - 1, d1)) / 86_400_000);
+  if (n < 1 || n > 365) return null; // only show once the celebrations are within a year
+  const when = t('inNDays', { n });
+  return { event: next.e, text: t('nextUp') + ' · ' + when };
+}
+
 export default function EventsSection({ wedding }) {
   const { events, venues, timeZone, timingsConfirmed, couples, rsvp } = wedding;
   const { t, language } = useLanguage();
+  const pointer = useTodayPointer(events, timeZone, t, language);
   const venueById = Object.fromEntries(venues.map((v) => [v.id, v]));
   const confirmed = !!timingsConfirmed;
   // Facebook/Instagram/Android app web views often can't save files; tell those guests what to do
@@ -339,6 +359,15 @@ export default function EventsSection({ wedding }) {
       />
       <div className="relative mx-auto max-w-6xl">
         <SectionHeading id="events-heading" eyebrow={t('celebrationsEyebrow')} title={t('celebrationsTitle')} />
+        {pointer && (
+          <a
+            href={`#event-${pointer.event.id}`}
+            className="mx-auto mt-6 flex max-w-xl items-center justify-center gap-2 rounded-full border border-gold bg-sindoor px-5 py-2.5 text-center font-sans text-[14px] font-semibold text-ivory shadow-[0_8px_20px_rgba(158,27,50,0.3)] transition hover:brightness-110"
+          >
+            <span className="inline-block h-2 w-2 animate-pulse rounded-full bg-marigold" aria-hidden="true" />
+            <span>{pointer.text} · {pointer.event.short}</span>
+          </a>
+        )}
         {!confirmed && (
           <p className="mx-auto mt-6 flex max-w-xl items-start justify-center gap-2 rounded-2xl border border-saffron/40 bg-saffron/10 px-5 py-3 text-center font-sans text-[15px] font-medium leading-relaxed text-charcoal">
             <svg viewBox="0 0 24 24" className="mt-0.5 h-5 w-5 shrink-0 text-saffron-dark" aria-hidden="true">
@@ -365,7 +394,8 @@ export default function EventsSection({ wedding }) {
                 {g.items.map(({ event, index }) => (
                   <li
                     key={event.id}
-                    className="w-[calc(100%-1.75rem)] max-w-[25rem] shrink-0 snap-center md:w-[calc((100%-1.5rem)/2)] md:max-w-none lg:w-[calc((100%-3rem)/3)]"
+                    id={`event-${event.id}`}
+                    className="scroll-mt-24 w-[calc(100%-1.75rem)] max-w-[25rem] shrink-0 snap-center md:w-[calc((100%-1.5rem)/2)] md:max-w-none lg:w-[calc((100%-3rem)/3)]"
                   >
                     <EventCard event={event} venue={venueById[event.venueId]} timeZone={timeZone} index={index} confirmed={confirmed} />
                   </li>

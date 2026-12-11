@@ -63,6 +63,12 @@ export const strings = {
     directionsTba: 'Directions to be announced', mapTba: 'Map pin to be announced',
     locationsAria: 'Wedding locations', mapOf: 'Map showing {name}',
 
+    happeningNow: 'Happening now', nextUp: 'Next up', inNDays: 'in {n} days',
+    baraatRoutesEyebrow: 'The two baraats', baraatRoutesTitle: 'From Kunri to the brides',
+    baraatRoutesIntro: 'One home town, two brides, two baraat journeys: one east to Mithi, one west to Karachi, each on its own auspicious day.',
+    baraatRoutesAlt: 'Map with Kunri at the centre, a dotted route east to Mithi for Grouve & Payal and west to Karachi for Gulshan & Prena.',
+    baraatRoutesCaption: 'A horse trots along each route as the wedding day draws near.',
+
     rsvpEyebrow: 'RSVP', rsvpTitle: 'Confirm Your Presence',
     rsvpIntro: 'Kindly grace us with your reply for the double wedding of {c1} and {c2}.',
     fullName: 'Full name', namePh: 'Your full name', optional: 'optional',
@@ -168,6 +174,12 @@ export const strings = {
     directionsTba: 'راستے کی تفصیل کا اعلان بعد میں ہو گا', mapTba: 'نقشے کا پن بعد میں دیا جائے گا',
     locationsAria: 'شادی کے مقامات', mapOf: '{name} کا نقشہ',
 
+    happeningNow: 'آج کی تقریب', nextUp: 'اگلی تقریب', inNDays: '{n} دن میں',
+    baraatRoutesEyebrow: 'دو باراتیں', baraatRoutesTitle: 'کنری سے دلہنوں کی طرف',
+    baraatRoutesIntro: 'ایک گاؤں، دو دلہنیں، دو باراتیں: ایک مشرق میں مِٹھی کی طرف، دوسری مغرب میں کراچی کی طرف — ہر ایک اپنے مبارک دن پر۔',
+    baraatRoutesAlt: 'نقشہ جس کے بیچ میں کنری ہے اور دو نقطہ دار راستے — ایک مشرق میں مِٹھی کی طرف (Grouve & Payal کے لیے) اور دوسرا مغرب میں کراچی کی طرف (Gulshan & Prena کے لیے)۔',
+    baraatRoutesCaption: 'جیسے جیسے شادی کا دن قریب آتا ہے، ہر راستے پر ایک گھوڑا چلتا نظر آتا ہے۔',
+
     rsvpEyebrow: 'جواب', rsvpTitle: 'اپنی شرکت کی تصدیق کریں',
     rsvpIntro: '{c1} اور {c2} کی دوہری شادی کے لیے براہ کرم اپنے جواب سے نوازیں۔',
     fullName: 'مہمان کا پورا نام', namePh: 'آپ کا پورا نام', optional: 'اختیاری',
@@ -272,6 +284,12 @@ export const strings = {
     hosting: 'ميزباني', findingWay: 'رستي جي رهنمائي', directions: 'رستو ڏسو', openMaps: 'نقشي ۾ کوليو',
     directionsTba: 'رستي جي تفصيل جو اعلان پوءِ ٿيندو', mapTba: 'نقشي جو پن پوءِ ڏنو ويندو',
     locationsAria: 'شاديءَ جا هنڌ', mapOf: '{name} جو نقشو',
+
+    happeningNow: 'اڄ جي تقريب', nextUp: 'اڳين تقريب', inNDays: '{n} ڏينهن ۾',
+    baraatRoutesEyebrow: 'ٻه ڄڃون', baraatRoutesTitle: 'ڪنري کان ڪنوارن ڏانهن',
+    baraatRoutesIntro: 'هڪ ڳوٺ، ٻه ڪنوارون، ٻه ڄڃون: هڪ اڀرندي ۾ مِٺي ڏانهن، ٻي اولهه ۾ ڪراچيءَ ڏانهن — هر هڪ پنهنجي سُڀ ڏينهن تي.',
+    baraatRoutesAlt: 'نقشو جنهن جي وچ ۾ ڪنري آهي ۽ ٻه نقطا پيل رستا — هڪ اڀرندي ۾ مِٺي ڏانهن (Grouve & Payal لاءِ) ۽ ٻيو اولهه ۾ ڪراچي ڏانهن (Gulshan & Prena لاءِ).',
+    baraatRoutesCaption: 'جيئن شاديءَ جو ڏينهن ويجهو اچي ٿو، هر رستي تي هڪ گهوڙو هلندي نظر اچي ٿو.',
 
     rsvpEyebrow: 'جواب', rsvpTitle: 'پنهنجي شرڪت جي تصديق ڪريو',
     rsvpIntro: '{c1} ۽ {c2} جي ٻٽي شاديءَ لاءِ مهرباني ڪري پنهنجو جواب ڏيو.',
