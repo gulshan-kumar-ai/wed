@@ -24,7 +24,9 @@ function canFly() {
   if (typeof window === 'undefined' || window.location.protocol === 'file:') return false;
   const nav = window.navigator;
   if (nav.connection?.saveData) return false;
-  if (nav.hardwareConcurrency && nav.hardwareConcurrency <= 2) return false;
+  // Only a single core is too weak. Not "2 or fewer": Safari on every iPhone and iPad reports 2,
+  // whatever the device has (WebKit caps it there against fingerprinting), which ruled them all out.
+  if (nav.hardwareConcurrency && nav.hardwareConcurrency < 2) return false;
   if (nav.deviceMemory && nav.deviceMemory < 2) return false;
   return typeof window.WebGLRenderingContext !== 'undefined';
 }
