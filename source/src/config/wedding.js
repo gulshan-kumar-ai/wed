@@ -408,17 +408,9 @@ export const wedding = {
 
   /* ── Guest guide ─────────────────────────────────────────── */
 
-  // Travel times are approximate; check them before sharing.
+  // "Things to Know" shows who to contact (`hospitality`). A `travel: { title, points }` block,
+  // here and in wedding.i18n.js, would add a travel column beside it.
   guide: {
-    travel: {
-      title: 'Travel & Arrival',
-      points: [
-        'Flying in? Land at Jinnah International, Karachi. Kunri is roughly 5–6 hours by road via Hyderabad and Mirpurkhas.',
-        'From Hyderabad, allow about 3 hours by road via Mirpurkhas.',
-        'By rail, travel to Mirpur Khas, then continue about 1½ hours by road to Kunri.',
-        'Share your arrival details in the RSVP and we will arrange a pick-up from Mirpurkhas or Hyderabad.',
-      ],
-    },
     attire: {
       title: 'Dress Code & Weather',
       points: [

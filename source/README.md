@@ -120,7 +120,7 @@ over through an AudioContext unlocked in the same tap.
    from `events`): a single `pamoora-wedding.ics` with every ceremony (Apple Calendar, Outlook, Samsung
    and most phones), plus a Google Calendar link per ceremony (Google Calendar adds one event per link).
 7. **Venues & Directions** (`components/venues`): tabbed locations with Google Maps embed and directions.
-8. **Things to Know** (`components/guide`): travel & arrival, and who to contact.
+8. **Things to Know** (`components/guide`): who to contact.
 9. **Confirm Your Presence** (`components/rsvp`): RSVP on a royal scroll, sent on WhatsApp (or to a
    Google Sheet), with a festive confirmation.
 10. **Grand finale** (`components/finale`): lit pavilion over a lotus pond at dusk, floating diyas,

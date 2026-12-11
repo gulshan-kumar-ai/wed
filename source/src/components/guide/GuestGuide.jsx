@@ -166,7 +166,7 @@ function Contacts({ hospitality, familyWhatsApp }) {
   );
 }
 
-/** "Things to Know": travel and arrival for out-of-town guests, then who to contact. */
+/** "Things to Know": who to contact, with travel and arrival beside it when the guide has a `travel` block. */
 export default function GuestGuide({ wedding }) {
   const { travel, hospitality } = wedding.guide;
   const { t } = useLanguage();
