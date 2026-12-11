@@ -1,13 +1,13 @@
-import { useId, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useLanguage } from '../../i18n';
 import RoyalScroll from './RoyalScroll';
 import SectionHeading from '../ui/SectionHeading';
 import { OmMedallion } from '../ui/SacredEmblem';
 import Ornament from '../ui/Ornament';
-import { readRsvp, saveRsvp } from '../../guest';
-import { emptyValues, newId, normalizeSaved, postToEndpoint, sheetPayload, sideLabel, validate, whatsAppLink, whatsAppText } from '../../rsvp';
-import { formatShortDay } from '../events/calendar';
+import { RSVP_OPEN, readRsvp, saveRsvp } from '../../guest';
+import { emptyValues, newId, normalizeSaved, postToEndpoint, sheetPayload, validate, weddingNames, whatsAppLink, whatsAppText } from '../../rsvp';
+import { formatDayRange, formatShortDay } from '../events/calendar';
 
 const labelCls = 'block font-sans text-xs font-semibold uppercase tracking-[0.18em] text-crimson sm:text-[13px]';
 const inputCls =
@@ -37,6 +37,30 @@ function Choice({ name, checked, onChange, children, strong = false }) {
       }`}
     >
       <input type="radio" name={name} checked={checked} onChange={onChange} className="sr-only" />
+      {children}
+    </label>
+  );
+}
+
+/** A checkbox drawn as a tappable card. */
+function Check({ checked, onChange, children }) {
+  return (
+    <label
+      className={`flex min-h-[3rem] cursor-pointer items-center gap-3 rounded-xl border px-4 py-3 font-sans text-[15px] font-medium leading-snug transition has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-saffron ${
+        checked ? 'border-saffron bg-saffron/10 text-charcoal' : 'border-gold/60 bg-white/60 text-charcoal hover:border-saffron'
+      }`}
+    >
+      <input type="checkbox" className="sr-only" checked={checked} onChange={onChange} />
+      <span
+        className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border-2 transition ${checked ? 'border-saffron bg-saffron text-white' : 'border-gold'}`}
+        aria-hidden="true"
+      >
+        {checked && (
+          <svg viewBox="0 0 16 16" className="h-3 w-3">
+            <path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        )}
+      </span>
       {children}
     </label>
   );
@@ -97,18 +121,15 @@ function Confirmation({ values, delivered, justSent, popupBlocked, waLink, famil
   const full = values.name.trim().replace(/\s+/g, ' ');
   // "Sharma Family" reads better in full; long personal names just use the first word
   const name = full.length <= 24 ? full : full.split(' ')[0];
-  const side = sideLabel(values.side, wedding.couples, t);
   const pickup = wedding.rsvp.pickupFrom.find((p) => p.id === values.pickup);
   const rows = yes
     ? [
+        [t('sumWeddings'), weddingNames(values.weddings, wedding).join(t('comma'))],
         [t('sumGuests'), values.guests],
-        [t('sumEvents'), wedding.events.filter((e) => values.events.includes(e.id)).map((e) => e.short).join(' · ')],
-        side && [t('sumSide'), side],
-        values.outstation && [t('sumArrival'), `${formatShortDay(values.arrivalDate, language)}${values.arrivalTime ? ` · ${values.arrivalTime}` : ''}`],
-        values.outstation && [t('sumPickup'), pickup ? t('pickupFrom', { city: pickup.label }) : t('pickupNone')],
-        values.outstation && [t('sumRoom'), values.room ? t('yes') : t('no')],
+        values.arrivalDate && [t('sumArrival'), formatShortDay(values.arrivalDate, language)],
+        [t('sumPickup'), pickup ? t('pickupFrom', { city: pickup.label }) : t('pickupNoneShort')],
       ].filter(Boolean)
-    : [[t('sumAttending'), t('decline')], side && [t('sumSide'), side]].filter(Boolean);
+    : [[t('sumAttending'), t('decline')]];
 
   return (
     <motion.div
@@ -191,16 +212,20 @@ function Confirmation({ values, delivered, justSent, popupBlocked, waLink, famil
   );
 }
 
-/** "Confirm Your Presence": accept or decline, travel details, delivered to the family's Sheet or WhatsApp. */
+/**
+ * "Confirm Your Presence": name, accept or decline, which weddings, guests and travel, then the
+ * reply goes to the family's WhatsApp (or, once rsvp.endpoint is set, to their Google Sheet).
+ * The form opens from its button, from the dock's RSVP button and on #rsvp links.
+ */
 export default function RSVPSection({ wedding, guest }) {
-  const { events, couples, rsvp } = wedding;
+  const { couples, rsvp } = wedding;
   const { t, language } = useLanguage();
   const uid = useId();
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const initial = useMemo(() => normalizeSaved(readRsvp(), guest), []);
   const idRef = useRef(initial?.id ?? newId());
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(() => window.location.hash === '#rsvp');
   const [values, setValues] = useState(initial?.values ?? emptyValues(guest));
   const [delivered, setDelivered] = useState(initial?.delivered ?? null);
   const [status, setStatus] = useState(initial?.delivered ? 'done' : 'idle'); // idle | sending | error | done
@@ -211,20 +236,34 @@ export default function RSVPSection({ wedding, guest }) {
   const undelivered = !!initial && !initial.delivered && status !== 'done';
 
   const yes = values.attending === 'yes';
-  const set = (key) => (e) => setValues((v) => ({ ...v, [key]: e.target.value }));
-  const setValue = (key, value) => setValues((v) => ({ ...v, [key]: value }));
-  const toggleEvent = (id) =>
-    setValues((v) => ({ ...v, events: v.events.includes(id) ? v.events.filter((x) => x !== id) : [...v.events, id] }));
+  // A field's error goes as soon as the guest changes that field
+  const settle = (key) =>
+    setErrors((e) => {
+      if (!e[key]) return e;
+      const { [key]: _settled, ...rest } = e;
+      return rest;
+    });
+  const setValue = (key, value) => {
+    settle(key);
+    setValues((v) => ({ ...v, [key]: value }));
+  };
+  const set = (key) => (e) => setValue(key, e.target.value);
+  const toggleWedding = (id) => {
+    settle('weddings');
+    setValues((v) => ({ ...v, weddings: v.weddings.includes(id) ? v.weddings.filter((x) => x !== id) : [...v.weddings, id] }));
+  };
   const setGuests = (n) => setValue('guests', Math.max(1, Math.min(rsvp.maxGuests, n)));
+
+  // The dock's RSVP button opens the form as it scrolls here
+  useEffect(() => {
+    const show = () => setOpen(true);
+    window.addEventListener(RSVP_OPEN, show);
+    return () => window.removeEventListener(RSVP_OPEN, show);
+  }, []);
 
   const waLink = whatsAppLink(rsvp.whatsapp, whatsAppText({ values, wedding, t, language }));
   const c1 = `${couples[0].groom} & ${couples[0].bride}`;
   const c2 = `${couples[1].groom} & ${couples[1].bride}`;
-  const sides = [
-    ['groom1', sideLabel('groom1', couples, t)],
-    ['groom2', sideLabel('groom2', couples, t)],
-    ['both', sideLabel('both', couples, t)],
-  ];
 
   const finish = (how, blocked = false) => {
     saveRsvp({ id: idRef.current, values, delivered: how, submittedAt: new Date().toISOString() });
@@ -323,15 +362,6 @@ export default function RSVPSection({ wedding, guest }) {
                   </p>
                 )}
 
-                <ChoiceGroup id={`${uid}-attending`} legend={t('attendingQ')} error={errors.attending} className="sm:grid-cols-2">
-                  <Choice name={`${uid}-attending-radio`} checked={values.attending === 'yes'} onChange={() => setValue('attending', 'yes')} strong>
-                    {t('accept')}
-                  </Choice>
-                  <Choice name={`${uid}-attending-radio`} checked={values.attending === 'no'} onChange={() => setValue('attending', 'no')} strong>
-                    {t('decline')}
-                  </Choice>
-                </ChoiceGroup>
-
                 <div>
                   <label htmlFor={`${uid}-name`} className={labelCls}>
                     {t('fullName')}
@@ -350,138 +380,87 @@ export default function RSVPSection({ wedding, guest }) {
                   <FieldError id={`${uid}-name-error`}>{errors.name}</FieldError>
                 </div>
 
-                <div className={`grid gap-7 ${yes ? 'sm:grid-cols-[1.4fr_1fr]' : ''}`}>
-                  <div>
-                    <label htmlFor={`${uid}-phone`} className={labelCls}>
-                      {t('phone')}
-                      {values.attending === 'no' && <Optional />}
-                    </label>
-                    <input
-                      id={`${uid}-phone`}
-                      type="tel"
-                      inputMode="tel"
-                      dir="ltr"
-                      className={`${inputCls} text-start`}
-                      value={values.phone}
-                      onChange={set('phone')}
-                      autoComplete="tel"
-                      placeholder="+92 3XX XXXXXXX"
-                      aria-invalid={!!errors.phone}
-                      aria-describedby={describedBy('phone')}
-                    />
-                    <FieldError id={`${uid}-phone-error`}>{errors.phone}</FieldError>
-                  </div>
-                  {yes && (
-                    <div>
-                      <span id={`${uid}-guests-label`} className={labelCls}>
-                        {t('guests')}
-                      </span>
-                      <div className="mt-2 flex items-center justify-between rounded-xl border border-gold/70 bg-white/70 p-1.5" role="group" aria-labelledby={`${uid}-guests-label`}>
-                        <button
-                          type="button"
-                          onClick={() => setGuests(values.guests - 1)}
-                          disabled={values.guests <= 1}
-                          aria-label={t('fewer')}
-                          className="h-11 w-11 rounded-lg font-display text-2xl text-crimson transition hover:bg-gold-pale disabled:opacity-30"
-                        >
-                          −
-                        </button>
-                        <output aria-live="polite" className="font-sans text-xl font-semibold tabular-nums text-charcoal">
-                          {values.guests}
-                        </output>
-                        <button
-                          type="button"
-                          onClick={() => setGuests(values.guests + 1)}
-                          disabled={values.guests >= rsvp.maxGuests}
-                          aria-label={t('more')}
-                          className="h-11 w-11 rounded-lg font-display text-2xl text-crimson transition hover:bg-gold-pale disabled:opacity-30"
-                        >
-                          +
-                        </button>
-                      </div>
-                    </div>
-                  )}
-                </div>
-
-                {yes && (
-                  <fieldset aria-describedby={describedBy('events')}>
-                    <legend className={labelCls}>{t('eventsQ')}</legend>
-                    <div className="mt-3 grid gap-3 focus:outline-none sm:grid-cols-2" id={`${uid}-events`} tabIndex={-1}>
-                      {events.map((ev) => {
-                        const checked = values.events.includes(ev.id);
-                        return (
-                          <label
-                            key={ev.id}
-                            className={`flex cursor-pointer items-center gap-3 rounded-xl border px-4 py-3 font-sans text-[15px] font-medium transition has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-saffron ${
-                              checked ? 'border-saffron bg-saffron/10 text-charcoal' : 'border-gold/60 bg-white/60 text-charcoal hover:border-saffron'
-                            }`}
-                          >
-                            <input type="checkbox" className="sr-only" checked={checked} onChange={() => toggleEvent(ev.id)} />
-                            <span
-                              className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border-2 transition ${checked ? 'border-saffron bg-saffron text-white' : 'border-gold'}`}
-                              aria-hidden="true"
-                            >
-                              {checked && (
-                                <svg viewBox="0 0 16 16" className="h-3 w-3">
-                                  <path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-                                </svg>
-                              )}
-                            </span>
-                            {ev.short}
-                          </label>
-                        );
-                      })}
-                    </div>
-                    <FieldError id={`${uid}-events-error`}>{errors.events}</FieldError>
-                  </fieldset>
-                )}
-
-                <ChoiceGroup id={`${uid}-side`} legend={t('sideQ')} error={errors.side} className="sm:grid-cols-3">
-                  {sides.map(([value, label]) => (
-                    <Choice key={value} name={`${uid}-side-radio`} checked={values.side === value} onChange={() => setValue('side', value)}>
-                      {label}
-                    </Choice>
-                  ))}
+                <ChoiceGroup id={`${uid}-attending`} legend={t('attendingQ')} error={errors.attending} className="sm:grid-cols-2">
+                  <Choice name={`${uid}-attending-radio`} checked={values.attending === 'yes'} onChange={() => setValue('attending', 'yes')} strong>
+                    {t('accept')}
+                  </Choice>
+                  <Choice name={`${uid}-attending-radio`} checked={values.attending === 'no'} onChange={() => setValue('attending', 'no')} strong>
+                    {t('decline')}
+                  </Choice>
                 </ChoiceGroup>
 
+                {/* The rest is for guests who are coming */}
                 {yes && (
-                  <ChoiceGroup id={`${uid}-outstation`} legend={t('travelQ')} hint={t('travelHint')} className="grid-cols-2">
-                    <Choice name={`${uid}-outstation-radio`} checked={values.outstation === true} onChange={() => setValue('outstation', true)}>
-                      {t('yes')}
-                    </Choice>
-                    <Choice name={`${uid}-outstation-radio`} checked={values.outstation === false} onChange={() => setValue('outstation', false)}>
-                      {t('no')}
-                    </Choice>
-                  </ChoiceGroup>
-                )}
+                  <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} className="space-y-7">
+                    <fieldset aria-describedby={describedBy('weddings')}>
+                      <legend className={labelCls}>{t('weddingsQ')}</legend>
+                      <div id={`${uid}-weddings`} tabIndex={-1} className="mt-3 grid gap-3 focus:outline-none sm:grid-cols-2">
+                        {rsvp.weddings.map((w) => (
+                          <Check key={w.id} checked={values.weddings.includes(w.id)} onChange={() => toggleWedding(w.id)}>
+                            {t('weddingOf', {
+                              couple: `${couples[w.couple].groom} & ${couples[w.couple].bride}`,
+                              dates: formatDayRange(w.from, w.to, language),
+                            })}
+                          </Check>
+                        ))}
+                      </div>
+                      <FieldError id={`${uid}-weddings-error`}>{errors.weddings}</FieldError>
+                    </fieldset>
 
-                {yes && values.outstation === true && (
-                  <motion.div
-                    initial={{ opacity: 0, y: -8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="space-y-7 rounded-2xl border border-gold/50 bg-gold-pale/30 p-4 sm:p-6"
-                  >
-                    <ChoiceGroup id={`${uid}-arrivalDate`} legend={t('arrivalDate')} error={errors.arrivalDate} className="grid-cols-2 sm:grid-cols-4">
-                      {rsvp.arrivalDates.map((d) => (
-                        <Choice key={d} name={`${uid}-arrival-radio`} checked={values.arrivalDate === d} onChange={() => setValue('arrivalDate', d)}>
-                          {formatShortDay(d, language)}
-                        </Choice>
-                      ))}
-                    </ChoiceGroup>
+                    <div className="grid gap-7 sm:grid-cols-2">
+                      <div>
+                        <span id={`${uid}-guests-label`} className={labelCls}>
+                          {t('guests')}
+                        </span>
+                        <div className="mt-2 flex items-center justify-between rounded-xl border border-gold/70 bg-white/70 p-1.5" role="group" aria-labelledby={`${uid}-guests-label`}>
+                          <button
+                            type="button"
+                            onClick={() => setGuests(values.guests - 1)}
+                            disabled={values.guests <= 1}
+                            aria-label={t('fewer')}
+                            className="h-11 w-11 rounded-lg font-display text-2xl text-crimson transition hover:bg-gold-pale disabled:opacity-30"
+                          >
+                            −
+                          </button>
+                          <output aria-live="polite" className="font-sans text-xl font-semibold tabular-nums text-charcoal">
+                            {values.guests}
+                          </output>
+                          <button
+                            type="button"
+                            onClick={() => setGuests(values.guests + 1)}
+                            disabled={values.guests >= rsvp.maxGuests}
+                            aria-label={t('more')}
+                            className="h-11 w-11 rounded-lg font-display text-2xl text-crimson transition hover:bg-gold-pale disabled:opacity-30"
+                          >
+                            +
+                          </button>
+                        </div>
+                      </div>
 
-                    <div>
-                      <label htmlFor={`${uid}-arrivalTime`} className={labelCls}>
-                        {t('arrivalTime')}
-                        <Optional />
-                      </label>
-                      <input
-                        id={`${uid}-arrivalTime`}
-                        type="time"
-                        dir="ltr"
-                        className={`${inputCls} max-w-[12rem] text-start`}
-                        value={values.arrivalTime}
-                        onChange={set('arrivalTime')}
-                      />
+                      <div>
+                        <label htmlFor={`${uid}-arrivalDate`} className={labelCls}>
+                          {t('arrivalDate')}
+                          <Optional />
+                        </label>
+                        <div className="relative mt-2">
+                          <select
+                            id={`${uid}-arrivalDate`}
+                            className={`${inputCls} !mt-0 cursor-pointer appearance-none pe-11`}
+                            value={values.arrivalDate}
+                            onChange={set('arrivalDate')}
+                          >
+                            <option value="">{t('arrivalChoose')}</option>
+                            {rsvp.arrivalDates.map((d) => (
+                              <option key={d} value={d}>
+                                {formatShortDay(d, language)}
+                              </option>
+                            ))}
+                          </select>
+                          <svg viewBox="0 0 16 16" className="pointer-events-none absolute end-4 top-1/2 h-4 w-4 -translate-y-1/2 text-crimson" aria-hidden="true">
+                            <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                          </svg>
+                        </div>
+                      </div>
                     </div>
 
                     <ChoiceGroup id={`${uid}-pickup`} legend={t('pickupQ')} className="sm:grid-cols-3">
@@ -493,15 +472,6 @@ export default function RSVPSection({ wedding, guest }) {
                           {t('pickupFrom', { city: p.label })}
                         </Choice>
                       ))}
-                    </ChoiceGroup>
-
-                    <ChoiceGroup id={`${uid}-room`} legend={t('roomQ')} className="grid-cols-2">
-                      <Choice name={`${uid}-room-radio`} checked={values.room === true} onChange={() => setValue('room', true)}>
-                        {t('yes')}
-                      </Choice>
-                      <Choice name={`${uid}-room-radio`} checked={values.room === false} onChange={() => setValue('room', false)}>
-                        {t('no')}
-                      </Choice>
                     </ChoiceGroup>
                   </motion.div>
                 )}

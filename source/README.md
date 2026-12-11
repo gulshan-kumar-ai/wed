@@ -104,15 +104,22 @@ over through an AudioContext unlocked in the same tap.
 3. **Floral mandap passage** (`components/mandap`): a flower wall with a scalloped arch you zoom through;
    the twins' story rises in beneath the heading as the wall clears.
 4. **Meet the Couples** (`components/couples`): couple toggle, arch portraits, story, swipeable gallery.
-5. **Wedding Festivities** (`components/events`): 2 × 2 scalloped cards, then one calendar button,
-   "Add all 4 events to my calendar" (`CalendarMenu`): a single `pamoora-wedding.ics` with every
-   ceremony (Apple Calendar, Outlook, Samsung and most phones), plus a Google Calendar link per
-   ceremony (Google Calendar adds one event per link).
+5. **Wedding Festivities** (`components/events`): one scalloped card per ceremony (numbered in the order
+   of `events`), then one calendar button, "Add all N events to my calendar" (`CalendarMenu`, N counted
+   from `events`): a single `pamoora-wedding.ics` with every ceremony (Apple Calendar, Outlook, Samsung
+   and most phones), plus a Google Calendar link per ceremony (Google Calendar adds one event per link).
 6. **Venues & Directions** (`components/venues`): tabbed locations with Google Maps embed and directions.
-7. **Confirm Your Presence** (`components/rsvp`): RSVP on a royal scroll, with a festive confirmation.
-8. **Things to Know** (`components/guide`): travel, dress code & weather, coordinator contacts.
+7. **Things to Know** (`components/guide`): travel & arrival, and who to contact.
+8. **Confirm Your Presence** (`components/rsvp`): RSVP on a royal scroll, sent on WhatsApp (or to a
+   Google Sheet), with a festive confirmation.
 9. **Grand finale** (`components/finale`): lit pavilion over a lotus pond at dusk, floating diyas,
    elephants, a live countdown to `finale.countdownTo` and the family blessing.
+
+**Ceremonies whose details are not final** (`events` in `wedding.js`): leave `start`/`end` as `null` and
+give the `date` instead. The card then says "Time to be announced" and the calendars get an all-day,
+tentative entry. A ceremony with a `route` (the baraats) shows "Departs Kunri" and "Arrives …" instead
+of one time: `start` is the departure and `end` the arrival. `phere: true` shows the time as the phere
+muhurat ("Muhurat: Phere · …"), and `hostedBy` adds a "Hosted by" line.
 
 ## Photos
 
@@ -131,20 +138,38 @@ once `rsvp.whatsapp` is set).
 
 ## Maps
 
-Each venue's `mapQuery` drives both the embedded map and the Get Directions button. Use exact
-coordinates (`'25.1780,69.5660'`) once you have them; the sample entries all point at Kunri town.
+Each venue's `mapQuery` drives both the embedded map and the Get Directions button. Use a Plus Code
+(`'5HF8+WMG, Kunri, Pakistan'`) or exact coordinates (`'25.1780,69.5660'`). A Google Maps pin link
+(`maps.app.goo.gl/…`) can go in `mapUrl`: Get Directions then opens that pin. A venue whose `name` is
+still `null` shows "Venue to be announced"; with no `mapQuery` (and no `mapUrl`) it shows "Directions to
+be announced" and a placeholder instead of the map.
 
 ## RSVP delivery
 
-Guests accept or decline, choose events and say whose side they are on; guests coming from outside
-Kunri add their arrival date and time and whether they need a pick-up (Mirpurkhas / Hyderabad, from
-`rsvp.pickupFrom`) or a room. Every reply reaches the family by one of three routes:
+Guests give their name and accept or decline. Guests who are coming also choose which wedding(s) they
+will attend (`rsvp.weddings`), the number of guests (up to `rsvp.maxGuests`), their arrival date
+(`rsvp.arrivalDates`, optional) and whether they need a pick-up (`rsvp.pickupFrom`); everyone can add a
+message. The deadline (`rsvp.deadline`) is shown above the form. Every reply reaches the family by one
+of three routes:
 
 | `rsvp.endpoint` | `rsvp.whatsapp` | What happens |
 | --- | --- | --- |
 | set | any | Posted to your Google Sheet; the guest sees "Your reply has reached the family". If the Sheet can't be reached, the guest is offered WhatsApp instead. |
-| `null` | set | The reply opens in WhatsApp, addressed to that number, ready to send. |
+| `null` | set | The reply opens in WhatsApp, addressed to that number, ready to send (see the message below). |
 | `null` | `null` | The reply opens in WhatsApp and the guest picks whom to send it to (whoever invited them). |
+
+The WhatsApp message is written in the guest's language, for example:
+
+```
+🙏 RSVP — #JudwaaKiShaadi
+Name: Sharma Family
+Attending: Yes
+Weddings: Grouve & Payal, Gulshan & Prena
+Guests: 3
+Arriving: Sat 16 Jan
+Pickup: Hyderabad
+Message: …
+```
 
 **Google Sheet setup:** follow the steps at the top of `rsvp/google-apps-script.gs` (create a Sheet →
 Extensions → Apps Script → paste → run `setup` once → Deploy as a web app with access "Anyone" → copy
@@ -161,12 +186,13 @@ counted. The Sheet's tabs:
 
 | Tab | What it shows |
 | --- | --- |
-| Summary | Live counts: invitation opens, different phones, personal links opened, replies, accepted, declined, guests coming, head count per ceremony, pick-ups, rooms, last open / reply |
+| Summary | Live counts: invitation opens, different phones, personal links opened, replies, accepted, declined, guests coming, head count per wedding, pick-ups per town, last open / reply |
 | RSVPs | One row per guest reply |
 | Visits | One row per visit |
 | Invitations | Each personal link: how often it was opened, when, and whether that guest has replied |
 
-The ceremony names in the script (`EVENTS`) must match `events[].short` in `wedding.js`.
+The couple names in the script (`WEDDINGS`) and the pick-up towns (`PICKUPS`) must match `wedding.js`
+(`couples[].groom & couples[].bride`, and `rsvp.pickupFrom[].label`).
 
 A hidden form field catches spam bots. A reply saved by an older version of the page (which only
 stored it on the guest's phone) is detected and the guest is asked to send it again.

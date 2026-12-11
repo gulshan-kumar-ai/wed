@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useLanguage } from '../../i18n';
 import { scrollToSection } from '../../hooks/useSmoothScroll';
+import { RSVP_EVENT, RSVP_OPEN, hasReplied } from '../../guest';
 import { useHideOnScroll } from '../../hooks/useHideOnScroll';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
 
@@ -10,6 +11,21 @@ const ITEMS = [
   ['events', 'navEvents'],
   ['venues', 'navVenue'],
 ];
+
+/** True once this guest has sent an RSVP (on this device). */
+function useReplied() {
+  const [replied, setReplied] = useState(hasReplied);
+  useEffect(() => {
+    const update = () => setReplied(hasReplied());
+    window.addEventListener(RSVP_EVENT, update);
+    window.addEventListener('storage', update);
+    return () => {
+      window.removeEventListener(RSVP_EVENT, update);
+      window.removeEventListener('storage', update);
+    };
+  }, []);
+  return replied;
+}
 
 /** Which section is under the reading line, whether we are past the hero, and whether at the very end. */
 function useScrollState() {
@@ -23,7 +39,7 @@ function useScrollState() {
       // The garden section starts underneath the temple walk-in (crossfade); the dock appears once it has faded in
       const past = !!invite && invite.getBoundingClientRect().top <= -window.innerHeight * 0.25;
       let active = null;
-      for (const id of ['invitation', 'events', 'venues']) {
+      for (const id of ['invitation', 'events', 'venues', 'rsvp']) {
         const el = document.getElementById(id);
         const range = el?.closest('section') ?? el;
         if (!range) continue;
@@ -75,6 +91,7 @@ function useTyping() {
 export default function QuickNav() {
   const { t } = useLanguage();
   const { past, active, end } = useScrollState();
+  const replied = useReplied();
   const typing = useTyping();
   // A phone held sideways is only ~350 px tall: there the dock steps aside while scrolling down
   const sideways = useMediaQuery('(orientation: landscape) and (max-height: 500px)');
@@ -107,6 +124,29 @@ export default function QuickNav() {
                   {t(key)}
                 </button>
               ))}
+              <button
+                type="button"
+                onClick={() => {
+                  window.dispatchEvent(new Event(RSVP_OPEN)); // the form opens as the page scrolls to it
+                  // The opening form is measured on the next frame, and measuring puts the page back where it
+                  // was, which would stop a scroll already under way: so the scroll starts a frame later
+                  requestAnimationFrame(() => requestAnimationFrame(() => scrollToSection('rsvp')));
+                }}
+                aria-current={active === 'rsvp' ? 'location' : undefined}
+                className={
+                  replied
+                    ? `${item(active === 'rsvp')} inline-flex items-center gap-1`
+                    : 'min-h-[44px] rounded-full bg-gradient-to-r from-crimson via-crimson-light to-saffron px-4 py-2.5 font-sans text-[13px] font-semibold uppercase tracking-[0.1em] text-white shadow-[0_6px_16px_rgba(169,50,38,0.35)] transition hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-ivory sm:px-6 sm:tracking-[0.16em]'
+                }
+              >
+                {replied && (
+                  <svg viewBox="0 0 16 16" className="h-3.5 w-3.5 text-[#1F7A4D]" aria-hidden="true">
+                    <path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                )}
+                {t('navRsvp')}
+                {replied && <span className="sr-only"> ({t('navReplied')})</span>}
+              </button>
             </div>
           </motion.nav>
         )}

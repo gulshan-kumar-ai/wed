@@ -6,7 +6,7 @@
  *     updates its own row instead of adding a new one
  *   · every visit to the invitation (one row each time someone opens the link)
  * and the "Summary" tab counts them live: link opens, different phones,
- * replies, accepted, declined, head count per ceremony, pick-ups, rooms.
+ * replies, accepted, declined, head count per wedding, pick-ups.
  * The "Invitations" tab lists each personal link: how often it was opened
  * and whether that guest has replied.
  *
@@ -34,8 +34,11 @@
 
 const NOTIFY_EMAIL = ''; // e.g. 'family@example.com'
 
-// The short English names of the ceremonies, exactly as in wedding.js (events[].short)
-const EVENTS = ['Haldi', 'Mehendi & Sangeet', 'Baraat', 'Wedding & Reception'];
+// The two weddings, exactly as the website writes them in the Weddings column
+// (wedding.js: couples[].groom & couples[].bride, in the order of rsvp.weddings)
+const WEDDINGS = ['Grouve & Payal', 'Gulshan & Prena'];
+// The pick-up towns, exactly as in wedding.js (rsvp.pickupFrom[].label)
+const PICKUPS = ['Mirpurkhas', 'Hyderabad'];
 
 const SUMMARY_SHEET = 'Summary';
 const RSVP_SHEET = 'RSVPs';
@@ -47,16 +50,11 @@ const RSVP_COLUMNS = [
   ['updatedAt', 'Last updated'],
   ['attending', 'Attending'],
   ['name', 'Name'],
-  ['phone', 'Phone / WhatsApp'],
+  ['weddings', 'Weddings'],
   ['guests', 'Guests'],
-  ['events', 'Events'],
-  ['side', 'On behalf of'],
-  ['outstation', 'From outside Kunri'],
   ['arrivalDate', 'Arriving'],
-  ['arrivalTime', 'Arrival time'],
   ['pickup', 'Pick-up'],
-  ['room', 'Room needed'],
-  ['note', 'Blessing'],
+  ['note', 'Message / blessings'],
   ['invitedAs', 'Invitation name'],
   ['language', 'Language'],
   ['id', 'Reply ID'],
@@ -176,12 +174,12 @@ function buildSummary_(book) {
     ['Regretfully declined', `=COUNTIF(${attending},"No")`],
     ['Guests coming (head count)', `=SUMIF(${attending},"Yes",${guests})`],
     ['', ''],
-    ['Head count per ceremony', ''],
-    ...EVENTS.map((ev) => [`    ${ev}`, `=SUMPRODUCT((${attending}="Yes")*ISNUMBER(SEARCH("${ev}",${rsvpRange_('events')}))*${guests})`]),
+    ['Head count per wedding', ''],
+    ...WEDDINGS.map((w) => [`    ${w}`, `=SUMPRODUCT((${attending}="Yes")*ISNUMBER(SEARCH("${w}",${rsvpRange_('weddings')}))*${guests})`]),
     ['', ''],
-    ['Coming from outside Kunri', `=COUNTIF(${rsvpRange_('outstation')},"Yes")`],
-    ['Need a pick-up', `=COUNTIF(${rsvpRange_('pickup')},"From*")`],
-    ['Need a room', `=COUNTIF(${rsvpRange_('room')},"Yes")`],
+    ['Arrival date given', `=COUNTIF(${rsvpRange_('arrivalDate')},"?*")`],
+    ['Need a pick-up', ''],
+    ...PICKUPS.map((town) => [`    From ${town}`, `=COUNTIFS(${attending},"Yes",${rsvpRange_('pickup')},"${town}")`]),
     ['', ''],
     ['Last opened', `=IFERROR(1/(1/MAX(${visitRange_('at')})),"")`],
     ['Last reply', `=IFERROR(1/(1/MAX(${rsvpRange_('updatedAt')})),"")`],

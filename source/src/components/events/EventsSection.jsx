@@ -4,7 +4,7 @@ import ScallopedFrame from '../ui/ScallopedFrame';
 import SectionHeading from '../ui/SectionHeading';
 import { MOTIFS } from '../ui/MotifIcons';
 import CalendarMenu from './CalendarMenu';
-import { formatEventDay, formatEventShortDay, formatTimeRange } from './calendar';
+import { formatEventDay, formatEventShortDay, formatTime, formatTimeRange } from './calendar';
 
 function Detail({ label, children }) {
   return (
@@ -27,21 +27,28 @@ function ProvisionalTag() {
 const muhuratText = (event, timeZone, language) =>
   event.muhurat && (typeof event.muhurat === 'string' ? event.muhurat : formatTimeRange(event.muhurat.start, event.muhurat.end, timeZone, language));
 
+/* An event's time may not be announced yet (start / end null): its day then comes from `date`. */
+const dayOf = (event) => event.start ?? event.date;
+const isTimed = (event) => !!(event.start && event.end);
+
 /** The details a calendar app needs for one ceremony, in the guest's language. */
 function toCalendarEvent(event, venue, { t, language, timeZone, confirmed }) {
   const muhurat = muhuratText(event, timeZone, language);
+  const timed = isTimed(event);
   return {
     id: event.id,
     title: event.title,
-    start: event.start,
-    end: event.end,
-    location: venue ? `${venue.name}${t('comma')}${venue.address}` : '',
-    tentative: !confirmed,
+    // A route runs from its departure (start) to its arrival (end); without both, an all-day entry
+    ...(timed ? { start: event.start, end: event.end } : { date: event.date ?? event.start.slice(0, 10) }),
+    location: venue ? `${venue.name ?? t('venueTba')}${t('comma')}${venue.address}` : '',
+    tentative: !confirmed || !timed,
     details: [
       event.description,
+      event.hostedBy && t('calHosted', { v: event.hostedBy }),
       event.dressCode && t('calDress', { v: event.dressCode }),
       muhurat && t('calMuhurat', { v: muhurat }),
-      !confirmed && t('calProvisional'),
+      !timed && t('calTimeTba'),
+      timed && !confirmed && t('calProvisional'),
     ]
       .filter(Boolean)
       .join('\n'),
@@ -49,9 +56,19 @@ function toCalendarEvent(event, venue, { t, language, timeZone, confirmed }) {
 }
 
 function EventCard({ event, venue, timeZone, index, confirmed }) {
-  const { t, language, rtl } = useLanguage();
+  const { t, language } = useLanguage();
   const Icon = MOTIFS[event.motif] ?? MOTIFS.lotus;
   const muhurat = muhuratText(event, timeZone, language);
+  // One time ("Departs Kunri"), or "Time to be announced" until it is known
+  const at = (iso) =>
+    iso ? (
+      <>
+        {formatTime(iso, timeZone, language)}
+        {!confirmed && <ProvisionalTag />}
+      </>
+    ) : (
+      t('timeTba')
+    );
 
   return (
     <motion.li
@@ -87,24 +104,37 @@ function EventCard({ event, venue, timeZone, index, confirmed }) {
         )}
 
         <dl className="mt-6 w-full max-w-sm">
-          <Detail label={t('date')}>{formatEventDay(event.start, timeZone, language)}</Detail>
-          <Detail label={t('time')}>
-            {formatTimeRange(event.start, event.end, timeZone, language)}
-            {!confirmed && <ProvisionalTag />}
-          </Detail>
+          <Detail label={t('date')}>{formatEventDay(dayOf(event), timeZone, language)}</Detail>
           {event.route ? (
-            <Detail label={t('route')}>
-              {event.route.from} <span className="text-saffron-dark">{rtl ? '←' : '→'}</span> {event.route.to}
-            </Detail>
+            // A procession: when it leaves and when it arrives, as a drive can take hours
+            <>
+              <Detail label={t('departs', { place: event.route.from })}>{at(event.start)}</Detail>
+              <Detail label={t('arrives', { place: event.route.to })}>{at(event.end)}</Detail>
+            </>
           ) : (
-            venue && (
-              <Detail label={t('venue')}>
-                {venue.name}
-                {t('comma')}
-                {t('kunri')}
+            <>
+              {/* For the Vivah the time is the shubh muhurat of the phere */}
+              <Detail label={event.phere ? t('muhurat') : t('time')}>
+                {event.phere && `${t('phere')} · `}
+                {isTimed(event) ? (
+                  <>
+                    {formatTimeRange(event.start, event.end, timeZone, language)}
+                    {!confirmed && <ProvisionalTag />}
+                  </>
+                ) : (
+                  t('timeTba')
+                )}
               </Detail>
-            )
+              {venue && (
+                <Detail label={t('venue')}>
+                  {venue.name ?? t('venueTba')}
+                  {t('comma')}
+                  {venue.town ?? t('kunri')}
+                </Detail>
+              )}
+            </>
           )}
+          {event.hostedBy && <Detail label={t('hostedBy')}>{event.hostedBy}</Detail>}
           {muhurat && (
             <Detail label={t('muhurat')}>
               {t('phere')} · {muhurat}
@@ -118,7 +148,10 @@ function EventCard({ event, venue, timeZone, index, confirmed }) {
   );
 }
 
-/** Four ceremonies in a 2 × 2 grid (single column on mobile), with one calendar button below them. */
+/**
+ * The ceremonies in order, two to a row (one on mobile), numbered from the list, with one calendar
+ * button below them that counts them from the list too.
+ */
 export default function EventsSection({ wedding }) {
   const { events, venues, timeZone, timingsConfirmed } = wedding;
   const { t, language } = useLanguage();
@@ -129,7 +162,7 @@ export default function EventsSection({ wedding }) {
   const calendarEvents = events.map((e) => ({
     ...toCalendarEvent(e, venueById[e.venueId], { t, language, timeZone, confirmed }),
     short: e.short,
-    day: formatEventShortDay(e.start, timeZone, language),
+    day: formatEventShortDay(dayOf(e), timeZone, language),
   }));
 
   return (

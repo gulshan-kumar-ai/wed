@@ -62,7 +62,7 @@ export const wedding = {
   /* ── Meet the couples ────────────────────────────────────── */
 
   twinStory:
-    'Born together and raised together in Kunri, they have shared everything: a cradle, a classroom and countless dreams. One became a doctor, the other an engineer. Now, on the same auspicious day, each begins a new life beside the person who completes him.',
+    'Born together and raised together in Kunri, they have shared everything: a cradle, a classroom and countless dreams. One became a doctor, the other an engineer. Now, in the same auspicious month, each begins a new life beside the person who completes him.',
 
   /* ── Our native village (its own page, after the couples) ── */
 
@@ -141,6 +141,13 @@ export const wedding = {
   // Set to false to mark the timings "provisional" on the cards (and save calendar
   // entries as tentative) if they are ever uncertain again.
   timingsConfirmed: true,
+
+  // Each event: start / end as '2027-01-19T10:00:00+05:00'. While a time is not known yet, set
+  // start and end to null and give the day as `date`: the card then says "Time to be announced"
+  // and calendars get an all-day entry for that day.
+  //   route    a procession: the card shows "Departs <from>" (start) and "Arrives <to>" (end)
+  //   phere    the time shown is the shubh muhurat of the phere
+  //   hostedBy shown on the card as "Hosted by"
 
   events: [
     {
@@ -239,12 +246,27 @@ export const wedding = {
       motif: 'lotus',
       title: 'Royal Baraat — Dr. Grouve Kumar (Gaurav)',
       short: 'Grouve Baraat',
-      start: '2027-01-19T12:00:00+05:00',
-      end: '2027-01-19T16:00:00+05:00',
+      date: '2027-01-19',
+      start: null, // TODO: [DEPARTURE TIME] from Kunri, as '2027-01-19THH:MM:00+05:00'
+      end: null, // TODO: [ARRIVAL TIME] in Digree, as '2027-01-19THH:MM:00+05:00'
       venueId: 'residence',
       route: { from: 'Kunri', to: 'Digree' },
       dressCode: 'Royal Traditional',
       description: 'Dr. Grouve Kumar (Gaurav)\'s royal baraat procession sets out from Kunri to Digree, bringing the family\'s joy and blessings to the bride\'s home.',
+    },
+    {
+      id: 'vivah-grouve',
+      motif: 'fire',
+      title: 'Vivah Sanskar — Dr. Grouve Kumar (Gaurav) weds Dr. Payal Kumari',
+      short: 'Grouve Vivah',
+      phere: true,
+      date: '2027-01-19',
+      start: null, // TODO: [START TIME] of the phere muhurat, as '2027-01-19THH:MM:00+05:00'
+      end: null, // TODO: [END TIME] of the phere muhurat
+      venueId: 'vivah-digree',
+      hostedBy: 'Family of Seth Kelash Harani',
+      dressCode: 'Traditional',
+      description: 'The sacred pheras around the holy Agni, as Dr. Grouve and Dr. Payal take the seven vows (saat vachan) and begin their life together.',
     },
     {
       id: 'binayak-gulshan',
@@ -262,24 +284,43 @@ export const wedding = {
       motif: 'fire',
       title: 'Royal Baraat — Engr. Gulshan Kumar',
       short: 'Gulshan Baraat',
-      start: '2027-01-31T12:00:00+05:00',
-      end: '2027-01-31T16:00:00+05:00',
+      date: '2027-01-31',
+      start: null, // TODO: [DEPARTURE TIME] from Kunri (a 5–6 hour drive), as '2027-01-31THH:MM:00+05:00'
+      end: null, // TODO: [ARRIVAL TIME] in Karachi, as '2027-01-31THH:MM:00+05:00'
       venueId: 'residence',
       route: { from: 'Kunri', to: 'Karachi' },
       dressCode: 'Royal Traditional',
       description: 'Engr. Gulshan Kumar\'s royal baraat travels from Kunri to Karachi, bringing the family\'s love and blessings to celebrate with the bride\'s family.',
     },
+    {
+      id: 'vivah-gulshan',
+      motif: 'fire',
+      title: 'Vivah Sanskar — Engr. Gulshan Kumar weds Dr. Prena Kumari',
+      short: 'Gulshan Vivah',
+      phere: true,
+      date: '2027-01-31',
+      start: null, // TODO: [START TIME] of the phere muhurat, as '2027-01-31THH:MM:00+05:00'
+      end: null, // TODO: [END TIME] of the phere muhurat
+      venueId: 'vivah-karachi',
+      hostedBy: 'Family of Seth Tarachand Dedha',
+      dressCode: 'Traditional',
+      description: 'The sacred pheras around the holy Agni, as Engr. Gulshan and Dr. Prena take the seven vows (saat vachan) and begin their life together.',
+    },
   ],
 
   /* ── Venues & maps ───────────────────────────────────────── */
 
-  // `mapQuery` is what Google Maps searches for. For pin-point accuracy use
-  // coordinates, e.g. '25.1780,69.5660' (right-click the spot in Google Maps to copy them).
+  // `mapQuery` is what Google Maps shows on the map and gives directions to: best a Plus Code
+  // ('5HF8+WMG, Kunri, Pakistan') or coordinates ('25.1780,69.5660', right-click the spot in
+  // Google Maps to copy them). `mapUrl` (optional): a Google Maps pin link (https://maps.app.goo.gl/…);
+  // when set, Get Directions opens it. A venue with neither shows "Directions to be announced".
+  // `town` is shown after the venue's name on the event cards; `name: null` shows "Venue to be announced".
   venues: [
     {
       id: 'residence',
       tab: 'Pamoora House · Baraat', // the Haldi is at the hall (see its event)
       name: 'Pamoora House',
+      town: 'Kunri',
       address: 'Kunri, District Umerkot, Sindh',
       mapQuery: '5HF8+WMG, Kunri, Pakistan',
       landmarks: [
@@ -292,13 +333,32 @@ export const wedding = {
       id: 'hall',
       tab: 'Alfateh Marriage Hall · Dawat',
       name: 'Alfateh Marriage Hall',
+      town: 'Kunri',
       address: 'Kunri, District Umerkot, Sindh',
-      mapQuery: 'Alfateh Marriage Hall, Kunri, Sindh, Pakistan', // TODO: check the pin, or use coordinates
+      // TODO: [ALFATEH GOOGLE MAPS PIN LINK or PLUS CODE]: a Plus Code replaces this text search,
+      // a pin link goes in mapUrl
+      mapQuery: 'Alfateh Marriage Hall, Kunri, Sindh, Pakistan',
       landmarks: [
         'Venue for the Mehndi & Sangeet Night, General Dawat and Main Dawat & Musical Night',
         'Volunteers will guide cars to the parking area from 7:00 PM',
       ],
       hosts: 'Mehndi & Sangeet Night, General Dawat & Main Dawat',
+    },
+    {
+      id: 'vivah-digree',
+      tab: 'Digree · Vivah', // TODO: '[Digree venue name] · Vivah' once the venue is known
+      name: null, // TODO: [VENUE NAME] in Digree
+      town: 'Digree',
+      address: 'Digree',
+      mapQuery: null, // TODO: [GOOGLE MAPS PIN LINK or PLUS CODE] (a pin link goes in mapUrl)
+    },
+    {
+      id: 'vivah-karachi',
+      tab: 'Karachi · Vivah', // TODO: '[Karachi venue name] · Vivah' once the venue is known
+      name: null, // TODO: [VENUE NAME] in Karachi
+      town: 'Karachi',
+      address: 'Karachi',
+      mapQuery: null, // TODO: [GOOGLE MAPS PIN LINK or PLUS CODE] (a pin link goes in mapUrl)
     },
   ],
 
@@ -318,6 +378,11 @@ export const wedding = {
     // With an endpoint, also count how often the invitation is opened (Summary and Visits tabs)
     countVisits: true,
     maxGuests: 10,
+    // "Which celebrations?": one choice per couple (couples[0], couples[1]), shown with its dates
+    weddings: [
+      { id: 'grouve-payal', couple: 0, from: '2027-01-16', to: '2027-01-19' },
+      { id: 'gulshan-prena', couple: 1, from: '2027-01-30', to: '2027-01-31' },
+    ],
     // Travel questions for guests coming from outside Kunri
     arrivalDates: ['2027-01-15', '2027-01-16', '2027-01-17', '2027-01-18'],
     pickupFrom: [
@@ -365,8 +430,9 @@ export const wedding = {
     eyebrow: 'The auspicious hour approaches',
     title: 'Counting Down to the Shubh Vivah',
     subtitle: 'Starts 16 January, 2027',
-    // The moment the countdown runs to (with time zone offset): the Shubh Vivah start
-    countdownTo: '2027-01-18T12:00:00+05:00',
+    // The moment the countdown runs to (with time zone offset): the start of Lagan Rasam, the
+    // first event. When it has passed, the countdown gives way to arrivedMessage.
+    countdownTo: '2027-01-16T10:00:00+05:00',
     arrivedMessage: 'The celebrations have begun. Welcome to Kunri!',
     regards: 'With warm regards,',
     family: 'Pamoora & Ratnani Pariwar',

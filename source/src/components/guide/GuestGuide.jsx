@@ -1,33 +1,38 @@
+import { useId } from 'react';
 import { motion } from 'framer-motion';
 import { useLanguage } from '../../i18n';
 import SectionHeading from '../ui/SectionHeading';
 
-const iconProps = {
-  viewBox: '0 0 64 64',
-  fill: 'none',
-  stroke: 'url(#guide-gold)',
-  strokeWidth: 2.2,
-  strokeLinecap: 'round',
-  strokeLinejoin: 'round',
-  'aria-hidden': true,
-  className: 'h-14 w-14',
-};
-
-function GuideGold() {
-  return (
-    <defs>
-      <linearGradient id="guide-gold" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stopColor="#E3C25C" />
-        <stop offset="1" stopColor="#9C7A1E" />
-      </linearGradient>
-    </defs>
-  );
+/** Each icon gets its own gold gradient id, so two icons on the page never share (or lose) one. */
+function useGold() {
+  const id = `guide-gold-${useId().replace(/:/g, '')}`;
+  return {
+    props: {
+      viewBox: '0 0 64 64',
+      fill: 'none',
+      stroke: `url(#${id})`,
+      strokeWidth: 2.2,
+      strokeLinecap: 'round',
+      strokeLinejoin: 'round',
+      'aria-hidden': true,
+      className: 'h-14 w-14',
+    },
+    defs: (
+      <defs>
+        <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#E3C25C" />
+          <stop offset="1" stopColor="#9C7A1E" />
+        </linearGradient>
+      </defs>
+    ),
+  };
 }
 
 function TravelIcon() {
+  const gold = useGold();
   return (
-    <svg {...iconProps}>
-      <GuideGold />
+    <svg {...gold.props}>
+      {gold.defs}
       <path d="M8 44 H56" stroke="#BF9E3D" />
       <path d="M12 44 V30 a4 4 0 0 1 4 -4 H40 l8 8 h4 a4 4 0 0 1 4 4 V44" fill="#E67E22" fillOpacity="0.12" />
       <circle cx="20" cy="46" r="5" fill="#FDF8F0" />
@@ -39,9 +44,10 @@ function TravelIcon() {
 }
 
 function AttireIcon() {
+  const gold = useGold();
   return (
-    <svg {...iconProps}>
-      <GuideGold />
+    <svg {...gold.props}>
+      {gold.defs}
       <circle cx="48" cy="14" r="6" stroke="#E67E22" />
       <path d="M48 4 v2 M48 22 v2 M38 14 h2 M56 14 h2" stroke="#E67E22" strokeWidth="1.6" />
       <path d="M24 10 h12 l4 8 l-6 4 v32 H26 V22 l-6 -4 z" fill="#A93226" fillOpacity="0.12" />
@@ -52,9 +58,10 @@ function AttireIcon() {
 }
 
 function HospitalityIcon() {
+  const gold = useGold();
   return (
-    <svg {...iconProps}>
-      <GuideGold />
+    <svg {...gold.props}>
+      {gold.defs}
       <path d="M12 34 c0 -10 8 -18 20 -18 s20 8 20 18" fill="#E67E22" fillOpacity="0.12" />
       {/* plain gold: a box-relative gradient paints nothing on a line with no height */}
       <path d="M8 34 H56" stroke="#BF9E3D" />
@@ -158,16 +165,21 @@ function Contacts({ hospitality, familyWhatsApp }) {
   );
 }
 
-/** "Things to Know": hospitality contacts for out-of-town guests. */
+/** "Things to Know": travel and arrival for out-of-town guests, then who to contact. */
 export default function GuestGuide({ wedding }) {
-  const { hospitality } = wedding.guide;
+  const { travel, hospitality } = wedding.guide;
   const { t } = useLanguage();
   return (
     <section className="relative bg-ivory-deep px-5 py-12 sm:px-8 sm:py-14" aria-labelledby="guide-heading">
       <div className="mx-auto max-w-6xl">
         <SectionHeading id="guide-heading" eyebrow={t('guideEyebrow')} title={t('guideTitle')} intro="" />
-        <div className="mt-8 mx-auto max-w-md">
-          <Column icon={<HospitalityIcon />} title={hospitality.title} index={0}>
+        <div className={`mx-auto mt-8 grid gap-6 md:items-start ${travel ? 'max-w-4xl md:grid-cols-2' : 'max-w-md'}`}>
+          {travel && (
+            <Column icon={<TravelIcon />} title={travel.title} index={0}>
+              <Points points={travel.points} />
+            </Column>
+          )}
+          <Column icon={<HospitalityIcon />} title={hospitality.title} index={travel ? 1 : 0}>
             <Contacts hospitality={hospitality} familyWhatsApp={wedding.rsvp.whatsapp} />
           </Column>
         </div>

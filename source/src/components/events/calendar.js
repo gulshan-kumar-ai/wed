@@ -7,11 +7,13 @@ const NAMES = {
     weekdays: ['اتوار', 'پیر', 'منگل', 'بدھ', 'جمعرات', 'جمعہ', 'ہفتہ'],
     months: ['جنوری', 'فروری', 'مارچ', 'اپریل', 'مئی', 'جون', 'جولائی', 'اگست', 'ستمبر', 'اکتوبر', 'نومبر', 'دسمبر'],
     periods: { morning: 'صبح', noon: 'دوپہر', evening: 'شام', night: 'رات' },
+    to: 'تا',
   },
   sd: {
     weekdays: ['آچر', 'سومر', 'اڱارو', 'اربع', 'خميس', 'جمعو', 'ڇنڇر'],
     months: ['جنوري', 'فيبروري', 'مارچ', 'اپريل', 'مئي', 'جون', 'جولاءِ', 'آگسٽ', 'سيپٽمبر', 'آڪٽوبر', 'نومبر', 'ڊسمبر'],
     periods: { morning: 'صبح', noon: 'منجهند', evening: 'شام', night: 'رات' },
+    to: 'کان',
   },
 };
 
@@ -66,6 +68,22 @@ export function formatShortDay(isoDate, lang = 'en') {
   return `${n.weekdays[d.weekday]} ${d.day} ${n.months[d.month]}`;
 }
 
+/** A span of days (YYYY-MM-DD): 16–19 Jan · 16 تا 19 جنوری · 30 Jan – 2 Feb, kept on one line */
+export function formatDayRange(from, to, lang = 'en') {
+  return dayRange(from, to, lang).replace(/ /g, '\u00A0').replace('–', '–\u2060');
+}
+
+function dayRange(from, to, lang) {
+  const a = parts(from);
+  const b = parts(to);
+  const n = NAMES[lang];
+  const month = (d) =>
+    n ? n.months[d.month] : new Intl.DateTimeFormat('en-GB', { month: 'short', timeZone: 'UTC' }).format(new Date(Date.UTC(d.year, d.month, 1)));
+  const sameMonth = a.month === b.month && a.year === b.year;
+  if (n) return sameMonth ? `${a.day} ${n.to} ${b.day} ${month(b)}` : `${a.day} ${month(a)} ${n.to} ${b.day} ${month(b)}`;
+  return sameMonth ? `${a.day}–${b.day} ${month(b)}` : `${a.day} ${month(a)} – ${b.day} ${month(b)}`;
+}
+
 /* An event starting after midnight (before 4 am) is "that night" to a guest: the Mehndi at 00:00 on
    Monday the 18th is Sunday night. On screen such events are dated to the evening before, so nobody
    arrives a day late; calendar files keep the exact time. */
@@ -117,11 +135,19 @@ export const formatTimeRange = (start, end, timeZone, lang) => `${formatTime(sta
 /** 2027-02-12T10:00:00+05:00 → 20270212T050000Z */
 const toUtcStamp = (iso) => new Date(iso).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
 
-export function googleCalendarUrl({ title, start, end, details, location }) {
+/* An event whose time is not announced yet is saved as an all-day entry on its `date` (YYYY-MM-DD).
+   Calendars take the end of an all-day entry as the next day. */
+const dayStamp = (date) => date.replace(/-/g, '');
+function dayAfter(date) {
+  const [y, m, d] = date.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d + 1)).toISOString().slice(0, 10);
+}
+
+export function googleCalendarUrl({ title, start, end, date, details, location }) {
   const params = new URLSearchParams({
     action: 'TEMPLATE',
     text: title,
-    dates: `${toUtcStamp(start)}/${toUtcStamp(end)}`,
+    dates: date ? `${dayStamp(date)}/${dayStamp(dayAfter(date))}` : `${toUtcStamp(start)}/${toUtcStamp(end)}`,
     details,
     location,
   });
@@ -151,12 +177,13 @@ const fold = (line) => {
   return out.join('\r\n ');
 };
 
-const vevent = ({ id, title, start, end, details, location, tentative = false }) => [
+const vevent = ({ id, title, start, end, date, details, location, tentative = false }) => [
   'BEGIN:VEVENT',
   `UID:${id}@double-royal-union`,
   `DTSTAMP:${toUtcStamp(new Date().toISOString())}`,
-  `DTSTART:${toUtcStamp(start)}`,
-  `DTEND:${toUtcStamp(end)}`,
+  ...(date
+    ? [`DTSTART;VALUE=DATE:${dayStamp(date)}`, `DTEND;VALUE=DATE:${dayStamp(dayAfter(date))}`]
+    : [`DTSTART:${toUtcStamp(start)}`, `DTEND:${toUtcStamp(end)}`]),
   `SUMMARY:${escapeIcs(title)}`,
   `DESCRIPTION:${escapeIcs(details)}`,
   `LOCATION:${escapeIcs(location)}`,

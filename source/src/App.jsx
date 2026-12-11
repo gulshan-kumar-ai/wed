@@ -7,8 +7,8 @@ import MandapPassage from './components/mandap/MandapPassage';
 import CouplesSection from './components/couples/CouplesSection';
 import EventsSection from './components/events/EventsSection';
 import VenuesSection from './components/venues/VenuesSection';
-
 import GuestGuide from './components/guide/GuestGuide';
+import RSVPSection from './components/rsvp/RSVPSection';
 import FinaleScene from './components/finale/FinaleScene';
 import VillageScene from './components/village/VillageScene';
 import Footer from './components/layout/Footer';
@@ -29,10 +29,10 @@ import { getBoot, markOpened } from './guest';
 import { logVisit } from './analytics';
 import { TWINS_PORTRAIT, preloadPhotos } from './photos';
 
-// The parts of the page after the hero: the garden, mandap, couples, events, venues, guest guide, finale
-// and the footer. Behind the opening doors they are built one at a time, so the doors appear sooner and
-// stay quick to answer while the rest of the page is being prepared.
-const LATER_PARTS = 9;
+// The parts of the page after the hero: the garden, mandap, couples, village, events, venues, guest guide,
+// RSVP, finale and the footer. Behind the opening doors they are built one at a time, so the doors appear
+// sooner and stay quick to answer while the rest of the page is being prepared.
+const LATER_PARTS = 10;
 const whenIdle = (fn) =>
   window.requestIdleCallback ? window.requestIdleCallback(fn, { timeout: 400 }) : window.setTimeout(fn, 40);
 const cancelIdle = (id) => (window.cancelIdleCallback ? window.cancelIdleCallback(id) : window.clearTimeout(id));
@@ -125,11 +125,12 @@ function AppContent() {
       <CouplesSection key="couples" wedding={w} />,
       /* Our native village: Om Chowk, Chelhar */
       <VillageScene key="village" wedding={w} />,
-      /* Phase 3 · Timeline, venues, RSVP */
+      /* Phase 3 · Timeline, venues */
       <EventsSection key="events" wedding={w} />,
       <VenuesSection key="venues" wedding={w} />,
-      /* Phase 4 · Guest guide, lotus-pond finale with countdown */
+      /* Phase 4 · Guest guide, RSVP, lotus-pond finale with countdown */
       <GuestGuide key="guide" wedding={w} />,
+      <RSVPSection key="rsvp" wedding={w} guest={guest} />,
       <FinaleScene key="finale" wedding={w} />,
     ];
     return (
@@ -143,7 +144,7 @@ function AppContent() {
         {built >= LATER_PARTS && <Footer wedding={w} />}
       </>
     );
-  }, [w, t, built]);
+  }, [w, t, built, guest]);
 
   return (
     <MotionConfig reducedMotion="user">

@@ -24,6 +24,7 @@ const CalendarIcon = () => (
 export default function CalendarMenu({ events, label, fileName, calendarName }) {
   const [open, setOpen] = useState(false);
   const wrapRef = useRef(null);
+  const menuRef = useRef(null);
   const menuId = useId();
   const { t } = useLanguage();
 
@@ -35,9 +36,13 @@ export default function CalendarMenu({ events, label, fileName, calendarName }) 
     const onKey = (e) => e.key === 'Escape' && setOpen(false);
     document.addEventListener('pointerdown', onDown);
     document.addEventListener('keydown', onKey);
+    // With every ceremony listed the menu is tall: once it has opened, bring all of it on screen,
+    // so the download at its top is never left above the screen
+    const reveal = window.setTimeout(() => menuRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 200);
     return () => {
       document.removeEventListener('pointerdown', onDown);
       document.removeEventListener('keydown', onKey);
+      window.clearTimeout(reveal);
     };
   }, [open]);
 
@@ -59,13 +64,15 @@ export default function CalendarMenu({ events, label, fileName, calendarName }) 
       <AnimatePresence>
         {open && (
           <motion.div
+            ref={menuRef}
             id={menuId}
+            data-lenis-prevent
             initial={{ opacity: 0, y: 6, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 6, scale: 0.97 }}
             transition={{ duration: 0.18 }}
             style={{ x: '-50%' }}
-            className="absolute bottom-full left-1/2 z-30 mb-2 w-[min(20rem,calc(100vw-2rem))] rounded-xl border border-gold/60 bg-ivory p-1.5 text-start shadow-[0_18px_40px_rgba(44,34,30,0.2)]"
+            className="absolute bottom-full left-1/2 z-30 mb-2 max-h-[calc(100svh-6rem)] w-[min(20rem,calc(100vw-2rem))] overflow-y-auto overscroll-contain rounded-xl border border-gold/60 bg-ivory p-1.5 text-start shadow-[0_18px_40px_rgba(44,34,30,0.2)] scroll-my-3"
           >
             <button
               type="button"
