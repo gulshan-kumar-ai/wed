@@ -1,17 +1,18 @@
 /**
  * Om Chowk, Chelhar, rebuilt in 3D from the two pictures of it, and a camera that the page's
  * scroll flies around it: from close above the canopy, down through the arches, out to the
- * front, once round the chowk, and back to the front for the closing view. On phones (`orbit`)
- * there is no flight: the chowk turns once round in its frame as it passes up the screen.
+ * front, once round the chowk, and back to the front for the closing view. Phones held upright
+ * (`phone`) fly the same way, framed for a tall, narrow screen (KEYS_PHONE).
  *
  * This file is built on its own (vite build --mode chowk3d → art/village/chowk3d.js) and loaded
  * only as a guest nears the village page, so three.js never weighs on the rest of the card.
  *
- *   const chowk = createChowk(canvas, { lite, orbit, onReady, onLost })
- *   chowk.setTarget(p)      scroll progress through the page (or past it, with orbit), 0…1;
- *                           the camera eases towards it
+ *   const chowk = createChowk(canvas, { lite, phone, onReady, onLost })
+ *   chowk.setTarget(p)      scroll progress through the page, 0…1; the camera eases towards it
  *   chowk.setVisible(bool)  draw only while the page is on screen
  *   chowk.resize()          after the canvas changes size
+ *   chowk.footline()        how far down the canvas the chowk's foot comes in the closing view, 0…1
+ *                           (phones put its caption just under it)
  *   chowk.dispose()
  *
  * Nothing in the scene moves but the camera, and a frame is drawn only when the camera has moved.
@@ -71,6 +72,7 @@ const CANOPY_BOTTOM = FLOOR + 6.3;
 const CANOPY_H = 0.75;
 const CANOPY_TOP = CANOPY_BOTTOM + CANOPY_H;
 const LEG_R = 5.7; // where the four arches meet the ground
+const FOOT = { w: 1.25, h: 0.45, d: 0.95 }; // the block each arch stands on
 const OM_W = 3.1;
 const OM_H = 3.9;
 const OM_DEPTH = 0.5;
@@ -113,14 +115,29 @@ const KEYS = [
   { p: 0.89, az: 405, dist: 20, y: 5.4, ty: 4.2, fit: 1 },
   { p: 1.0, az: 405, dist: 23, y: 5.6, ty: 4.2, fit: 1 },
 ];
-/* Phones: no flight. The chowk turns once round in its frame as it passes up the screen, whole all
-   the way, with the front picture's view as it crosses the middle (createChowk's `orbit`) */
-const ORBIT = [
-  { p: 0.0, az: -135, dist: 19, y: 6.8, ty: 4.0, fit: 1 },
-  { p: 0.25, az: -45, dist: 19, y: 5.8, ty: 4.0, fit: 1 },
-  { p: 0.5, az: 45, dist: 19, y: 5.2, ty: 4.0, fit: 1 },
-  { p: 0.75, az: 135, dist: 19, y: 5.8, ty: 4.0, fit: 1 },
-  { p: 1.0, az: 225, dist: 19, y: 6.8, ty: 4.0, fit: 1 },
+/* Phones held upright (createChowk's `phone`, on a screen taller than wide): the same flight,
+   framed for a tall, narrow screen. The views from above stand back far enough to show the whole
+   round top; the front views come closer, so the chowk fills the width; and the closing view
+   leaves room under it for its caption. */
+const KEYS_PHONE = [
+  // 1 · Above the canopy, the whole round top across the screen
+  { p: 0.0, az: -10, dist: 0.7, y: 15.2, ty: CANOPY_TOP, fit: 1 },
+  // …rising a little and turning, the arches below coming into view
+  { p: 0.14, az: 12, dist: 3.6, y: 17.4, ty: 6.6, fit: 1 },
+  // 2 · Down past the canopy's edge, between two arches
+  { p: 0.27, az: 32, dist: 6.2, y: 10.8, ty: 4.6, fit: 0.5 },
+  // …face to face with the Oms
+  { p: 0.39, az: 45, dist: 8.6, y: 5.0, ty: 3.7, fit: 0.4 },
+  // 3 · Out to the front: the whole chowk across the screen, a little room either side
+  { p: 0.51, az: 45, dist: 16.5, y: 5.2, ty: 4.0, fit: 1 },
+  // 4 · Once round it, standing back enough that the arches stay in frame side-on
+  { p: 0.61, az: 135, dist: 19.5, y: 8.2, ty: 3.9, fit: 1 },
+  { p: 0.71, az: 225, dist: 18.5, y: 4.2, ty: 3.9, fit: 1 },
+  { p: 0.81, az: 315, dist: 19.5, y: 8.4, ty: 3.9, fit: 1 },
+  // 5 · Back to the front, the whole chowk across the screen and a little above the middle, its
+  //     caption under it
+  { p: 0.89, az: 405, dist: 17, y: 5.2, ty: 3.6, fit: 1 },
+  { p: 1.0, az: 405, dist: 16.5, y: 5.2, ty: 3.4, fit: 1 },
 ];
 const CHANNELS = ['az', 'dist', 'y', 'ty', 'fit'];
 
@@ -509,7 +526,7 @@ function buildChowk(lite) {
   const steps = lite ? 36 : 64;
   const band = archGeometry({ width: 0.95, depth: 0.48, steps });
   const step = archGeometry({ width: 0.58, depth: 0.14, offset: 0.3, steps });
-  const foot = new BoxGeometry(1.25, 0.45, 0.95).translate(0, 0.225, LEG_R);
+  const foot = new BoxGeometry(FOOT.w, FOOT.h, FOOT.d).translate(0, FOOT.h / 2, LEG_R);
   for (let i = 0; i < 4; i += 1) {
     const a = (i * Math.PI) / 2;
     for (const g of [band, step, foot]) add(g, white).rotation.y = a;
@@ -544,7 +561,7 @@ function buildChowk(lite) {
 }
 
 /* ── Stage ────────────────────────────────────────────────────────────────────────────── */
-export function createChowk(canvas, { lite = false, orbit = false, onReady, onLost } = {}) {
+export function createChowk(canvas, { lite = false, phone = false, onReady, onLost } = {}) {
   const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lite ? 1.5 : 2));
   renderer.setClearColor(0x000000, 0);
@@ -600,11 +617,15 @@ export function createChowk(canvas, { lite = false, orbit = false, onReady, onLo
 
   /* Camera */
   const camera = new PerspectiveCamera(38, 1, 0.1, 200);
-  const keys = orbit ? ORBIT : KEYS;
-  const tracks = Object.fromEntries(CHANNELS.map((c) => [c, makeTrack(keys, c)]));
+  const flight = (keys) => Object.fromEntries(CHANNELS.map((c) => [c, makeTrack(keys, c)]));
+  const wide = flight(KEYS);
+  const tall = phone ? flight(KEYS_PHONE) : wide;
+  let tracks = wide;
   const target = new Vector3();
   const pos = new Vector3();
   let widen = 1;
+  let lift = 0; // a phone held sideways: how far the whole-chowk views are raised, as a share of the height
+  let size = [1, 1];
 
   function place(p) {
     const az = (tracks.az(p) * Math.PI) / 180;
@@ -612,10 +633,36 @@ export function createChowk(canvas, { lite = false, orbit = false, onReady, onLo
     target.set(0, tracks.ty(p), 0);
     pos.set(Math.sin(az) * dist, tracks.y(p), Math.cos(az) * dist);
     // On narrower screens stand further back, so the whole chowk still fits across
-    const k = 1 + (widen - 1) * tracks.fit(p);
+    const fit = tracks.fit(p);
+    const k = 1 + (widen - 1) * fit;
     pos.sub(target).multiplyScalar(k).add(target);
     camera.position.copy(pos);
     camera.lookAt(target);
+    if (lift) camera.setViewOffset(size[0], size[1], 0, lift * fit * size[1], size[0], size[1]);
+  }
+
+  // The chowk's foot, sampled: the round base's bottom edge and the bottom corners of the arches' feet
+  const footing = [];
+  for (let i = 0; i < 48; i += 1) {
+    const a = (i / 48) * Math.PI * 2;
+    footing.push(new Vector3(Math.sin(a) * R, 0, Math.cos(a) * R));
+  }
+  for (let i = 0; i < 4; i += 1) {
+    const a = (i * Math.PI) / 2;
+    for (const x of [-FOOT.w / 2, FOOT.w / 2]) {
+      for (const z of [LEG_R - FOOT.d / 2, LEG_R + FOOT.d / 2]) {
+        footing.push(new Vector3(x * Math.cos(a) + z * Math.sin(a), 0, z * Math.cos(a) - x * Math.sin(a)));
+      }
+    }
+  }
+  const seen = new Vector3();
+  function footline() {
+    place(1);
+    camera.updateMatrixWorld();
+    let lowest = 1;
+    for (const v of footing) lowest = Math.min(lowest, seen.copy(v).project(camera).y);
+    place(now);
+    return (1 - lowest) / 2;
   }
 
   function resize() {
@@ -625,10 +672,19 @@ export function createChowk(canvas, { lite = false, orbit = false, onReady, onLo
     camera.aspect = w / h;
     camera.fov = camera.aspect < 1 ? 46 : 38;
     camera.updateProjectionMatrix();
+    // A phone held sideways flies as a computer does
+    tracks = camera.aspect < 1 ? tall : wide;
     // How much wider the view must be than on a landscape screen to show the chowk's full width
     const across = Math.tan(((camera.fov / 2) * Math.PI) / 180) * camera.aspect;
     const wanted = Math.tan((19 * Math.PI) / 180) * 1.1;
     widen = Math.max(1, wanted / across);
+    // A phone held sideways has little height between the toran and the floating menu: the camera
+    // stands back a little further and the view rises, so the menu and the caption under the chowk
+    // stay clear of it
+    lift = phone && camera.aspect >= 1 ? 0.06 : 0;
+    if (lift) widen = 1.35;
+    else camera.clearViewOffset();
+    size = [w, h];
     dirty = true;
     wake();
   }
@@ -691,6 +747,7 @@ export function createChowk(canvas, { lite = false, orbit = false, onReady, onLo
       }
     },
     resize,
+    footline,
     dispose() {
       gone = true;
       if (raf) cancelAnimationFrame(raf);

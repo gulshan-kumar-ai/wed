@@ -110,10 +110,12 @@ over through an AudioContext unlocked in the same tap.
    the twins' story rises in beneath the heading as the wall clears. On phones nothing is pinned: the
    wall opens as the chapter scrolls in, and the chapter is only as tall as its words.
 4. **Meet the Couples** (`components/couples`): couple toggle, arch portraits, story, swipeable gallery.
-5. **Om Chowk, Chelhar** (`components/village`): our native village. Computers fly around a 3D model of
-   the chowk (`src/village3d`); phones show it once, centred and whole, with the caption under it, and
-   it turns once round as the page scrolls past (the picture stands in where 3D can't run, and with
-   reduced motion).
+5. **Om Chowk, Chelhar** (`components/village`): our native village. As the page scrolls, the camera
+   flies round a 3D model of the chowk (`src/village3d`): from above the canopy, down through the
+   arches to the Oms, out to the front, once round it and back. Phones and small windows fly the same
+   way in a shorter run, framed for a tall screen, and end with the caption under the chowk. Where 3D
+   can't run, and with reduced motion, the pictures stand in (on phones the front picture, once,
+   centred and whole, with the caption under it).
 6. **Wedding Festivities** (`components/events`): one scalloped card per ceremony (numbered in the order
    of `events`), in one swipeable carousel per wedding (arrows and dots; each wedding in
    `rsvp.weddings` takes the ceremonies up to its `to` day), then one calendar button, "Add all N events to my calendar" (`CalendarMenu`, N counted
