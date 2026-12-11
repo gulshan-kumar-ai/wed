@@ -225,6 +225,14 @@ export default function VillageScene({ wedding }) {
   // 'fly' (3D) or 'pictures'
   const [mode, setMode] = useState(() => (canFly() ? 'fly' : 'pictures'));
   const [ready, setReady] = useState(false);
+  // Phones: the 3D was running and then dropped out (iOS can drop it when Safari is backgrounded).
+  // The page keeps its length and the front picture takes the chowk's place, so nothing jumps.
+  const [lost, setLost] = useState(false);
+  const readyRef = useRef(false);
+  const onReady = () => {
+    readyRef.current = true;
+    setReady(true);
+  };
   // Phones: how far down the screen the chowk's foot comes in the closing view, for its caption
   const [foot, setFoot] = useState(null);
 
@@ -271,15 +279,24 @@ export default function VillageScene({ wedding }) {
   // computer does, standing a little further back: see chowk3d.js)
   if (phone && fly && !reduce) {
     return (
-      <section ref={ref} id="village" className="relative h-[300svh]" aria-labelledby="village-heading">
+      // The section's own colour is the sky's foot, so when the browser's bars slide away and the
+      // screen grows past the held stage (100svh), the strip below it matches
+      <section ref={ref} id="village" className="relative h-[300svh] bg-[#F2C48F]" aria-labelledby="village-heading">
         {heading}
         <div className={`sticky top-0 h-[100svh] w-full overflow-hidden ${sky}`}>
           {toran}
           {glow}
-          <div className={`absolute inset-0 z-10 transition-opacity duration-700 ${ready ? 'opacity-100' : 'opacity-0'}`}>
-            <Chowk3D sectionRef={ref} p={p} phone onReady={() => setReady(true)} onFail={() => setMode('pictures')} onFoot={setFoot} />
+          <div className={`absolute inset-0 z-10 transition-opacity duration-700 ${ready && !lost ? 'opacity-100' : 'opacity-0'}`}>
+            <Chowk3D
+              sectionRef={ref}
+              p={p}
+              phone
+              onReady={onReady}
+              onFail={() => (readyRef.current ? setLost(true) : setMode('pictures'))}
+              onFoot={setFoot}
+            />
           </div>
-          {!ready && placeholder}
+          {(!ready || lost) && placeholder}
           <span className="sr-only">{village.alt}</span>
           {/* Just under the chowk's foot once the 3D tells where that is, and never into the floating menu */}
           <motion.p
