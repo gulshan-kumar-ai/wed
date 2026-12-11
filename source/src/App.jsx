@@ -15,7 +15,6 @@ import Footer from './components/layout/Footer';
 import TopBar from './components/ui/TopBar';
 import QuickNav from './components/ui/QuickNav';
 import OpeningGate from './components/intro/OpeningGate';
-import CurtainTransition from './components/intro/CurtainTransition';
 import WelcomeBack from './components/intro/WelcomeBack';
 import { jumpToY, scrollToSection, useSmoothScroll } from './hooks/useSmoothScroll';
 import { usePauseOffscreen } from './hooks/usePauseOffscreen';
@@ -48,7 +47,6 @@ function AppContent() {
   const w = useMemo(() => localizeWedding(wedding, language), [language]);
 
   const [gate, setGate] = useState(boot.showGate);
-  const [curtain, setCurtain] = useState(false);
   const [opened, setOpened] = useState(!boot.showGate);
   const [welcome, setWelcome] = useState(boot.returning);
   const pendingHash = useRef(boot.hash);
@@ -159,12 +157,9 @@ function AppContent() {
               wedding={w}
               guest={guest}
               onOpen={openInvitation}
-              onDone={() => { setCurtain(true); setGate(false); }}
+              onDone={() => setGate(false)}
             />
           )}
-        </AnimatePresence>
-        <AnimatePresence>
-          {curtain && <CurtainTransition key="curtain" onDone={() => setCurtain(false)} />}
         </AnimatePresence>
       </IntroContext.Provider>
     </MotionConfig>

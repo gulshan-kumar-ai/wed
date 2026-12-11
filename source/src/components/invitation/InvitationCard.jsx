@@ -3,6 +3,7 @@ import { motion, useMotionValue, useTransform, useSpring } from 'framer-motion';
 import ScrollBanner from '../ui/ScrollBanner';
 import GaneshaEmblem from '../ui/GaneshaEmblem';
 import Ornament from '../ui/Ornament';
+import WeddingDays from '../ui/WeddingDays';
 import { artwork } from '../../config/artwork';
 import { brideFull, groomFull } from '../ui/names';
 import { useLanguage } from '../../i18n';
@@ -249,10 +250,10 @@ export default function InvitationCard({ wedding }) {
 
             {/* Closing */}
             <motion.div variants={reveal} className="inv-close mt-[0.8em] flex flex-col items-center">
-              {invitation.dateLine && (
-                <p className="mb-[0.55em] font-caps text-[1.05em] font-semibold uppercase tracking-[0.2em] text-gold-light rtl:font-sans rtl:text-[1.15em] rtl:tracking-normal">
-                  {invitation.dateLine}
-                </p>
+              {/* The two weddings, then where the celebrations begin */}
+              <WeddingDays wedding={wedding} tone="dark" className="font-sans text-[0.9em] font-semibold text-gold-light rtl:text-[1em]" />
+              {wedding.startLine && (
+                <p className="mb-[0.55em] mt-[0.3em] font-display text-[0.95em] italic text-ivory/85">{wedding.startLine}</p>
               )}
               <p className="font-display text-[1em] italic text-ivory/90">{invitation.closing}</p>
               {invitation.quote && (

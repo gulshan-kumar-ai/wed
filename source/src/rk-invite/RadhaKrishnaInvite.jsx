@@ -13,12 +13,14 @@ export const RK_CONFIG = {
   // A double wedding: the twin grooms and their brides, in the same order as the main card.
   //   groom / bride          the names in script on the envelope, cover, families and closing pages
   //   groomFull / brideFull  full names with titles, on the families page
+  // TODO: [CHOSEN STYLE] for Grouve's name, as in the main card (see couples in src/config/wedding.js)
   couples: [
     { groom: 'Grouve', groomFull: 'Dr. Grouve Kumar (Gaurav)', bride: 'Payal', brideFull: 'Dr. Payal Kumari', brideParents: 'Seth Kelash Harani' },
     { groom: 'Gulshan', groomFull: 'Engr. Gulshan Kumar', bride: 'Prena', brideFull: 'Dr. Prena Kumari', brideParents: 'Seth Tarachand Dedha' },
   ],
 
   // The grooms' parents, who send the invitation, and their words
+  // TODO: [FATHER'S NAME AS IT SHOULD BE PRINTED], as in the main card (family.hosts in src/config/wedding.js)
   hosts: 'Mr. & Mrs. Prem Kumar Pamoora',
   invitation:
     'With the blessings of ancestors and grace of the Almighty, we cordially invite you to join us for the Wedding Ceremony of our beloved Sons.',

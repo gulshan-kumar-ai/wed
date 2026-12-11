@@ -83,8 +83,9 @@ function Coordinator({ c }) {
       <p className="font-sans text-[15px] font-semibold text-charcoal">{c.name}</p>
       <p className="font-sans text-[13px] text-charcoal-soft">{c.role}</p>
       <div className="mt-2 flex flex-wrap gap-2">
-        <a href={`tel:${c.phone.replace(/\s/g, '')}`} className="inline-flex min-h-[44px] items-center rounded-full bg-crimson px-4 py-2 font-sans text-[13px] font-semibold text-white hover:bg-crimson-dark">
-          {t('call')} <bdi dir="ltr">{c.phone}</bdi>
+        <a href={`tel:${c.phone.replace(/\s/g, '')}`} className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-crimson px-4 py-2 font-sans text-[13px] font-semibold text-white hover:bg-crimson-dark">
+          <span>{t('call')}</span>
+          <bdi dir="ltr">{c.phone}</bdi>
         </a>
         <a
           href={`https://wa.me/${digits}`}

@@ -13,7 +13,7 @@ export const strings = {
 
     gateDialog: 'Wedding invitation', gateDear: 'Dear', gateAnd: 'and',
     gateBefore: 'You are cordially invited to the double wedding of', gateAfter: '',
-    gateOpen: 'Open the Invitation', gateMusic: 'Opens with soft music', gateSilent: 'Open without music',
+    gateOpen: 'Open the Invitation', gateMusic: 'Opens with soft music', gateSilent: 'Open without music', gateSkip: 'Skip',
 
     navLabel: 'Jump to', navInvite: 'Invite', navEvents: 'Events', navVenue: 'Venue', navRsvp: 'RSVP', navReplied: 'Replied',
     welcomeBack: 'Welcome back', replayEntrance: 'Replay entrance',
@@ -103,7 +103,7 @@ export const strings = {
 
     gateDialog: 'شادی کا دعوت نامہ', gateDear: 'محترم', gateAnd: 'اور',
     gateBefore: '', gateAfter: 'کی دوہری شادی میں آپ کو دلی محبت سے مدعو کیا جاتا ہے',
-    gateOpen: 'دعوت نامہ کھولیں', gateMusic: 'ہلکی موسیقی کے ساتھ کھلے گا', gateSilent: 'موسیقی کے بغیر کھولیں',
+    gateOpen: 'دعوت نامہ کھولیں', gateMusic: 'ہلکی موسیقی کے ساتھ کھلے گا', gateSilent: 'موسیقی کے بغیر کھولیں', gateSkip: 'آگے بڑھیں',
 
     navLabel: 'سیدھا جائیں', navInvite: 'دعوت', navEvents: 'تقریبات', navVenue: 'مقام', navRsvp: 'جواب', navReplied: 'جواب دے دیا',
     welcomeBack: 'دوبارہ خوش آمدید', replayEntrance: 'آغاز دوبارہ دیکھیں',
@@ -193,7 +193,7 @@ export const strings = {
 
     gateDialog: 'شاديءَ جو دعوت نامو', gateDear: 'محترم', gateAnd: '۽',
     gateBefore: '', gateAfter: 'جي ٻٽي شاديءَ ۾ توهان کي دل جي گهراين سان دعوت ڏجي ٿي',
-    gateOpen: 'دعوت نامو کوليو', gateMusic: 'هلڪي موسيقيءَ سان کلندو', gateSilent: 'موسيقيءَ کان سواءِ کوليو',
+    gateOpen: 'دعوت نامو کوليو', gateMusic: 'هلڪي موسيقيءَ سان کلندو', gateSilent: 'موسيقيءَ کان سواءِ کوليو', gateSkip: 'اڳتي وڌو',
 
     navLabel: 'سڌو وڃو', navInvite: 'دعوت', navEvents: 'تقريبون', navVenue: 'هنڌ', navRsvp: 'جواب', navReplied: 'جواب ڏنو',
     welcomeBack: 'ٻيهر ڀليڪار', replayEntrance: 'شروعات ٻيهر ڏسو',

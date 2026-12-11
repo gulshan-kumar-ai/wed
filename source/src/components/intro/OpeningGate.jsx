@@ -6,7 +6,11 @@ import Toran from '../hero/art/Toran';
 import { lockScroll } from '../../hooks/useSmoothScroll';
 import { LanguageSwitcher, useLanguage } from '../../i18n';
 
-const EASE = [0.65, 0, 0.35, 1];
+// The doors swing open in 1.2 s (a tap meanwhile goes straight in), then fade in 0.3 s. They move with
+// CSS transitions, which the browser runs on its own, so they stay smooth while the page is still being
+// built behind them on a slow phone.
+const DOOR_SECONDS = 1.2;
+const EASE_CSS = 'cubic-bezier(0.65, 0, 0.35, 1)';
 
 /** Brass studs in a neat grid, like the nail heads on an old haveli door. */
 function Studs({ cols, rows, className = '' }) {
@@ -19,11 +23,11 @@ function Studs({ cols, rows, className = '' }) {
   );
 }
 
-/** One carved door leaf. `side` is the hinge side. */
+/** One carved door leaf. `side` is the hinge side. With reduced motion the doors only fade. */
 function Door({ side, opening, reduce, onDone }) {
   const left = side === 'left';
   return (
-    <motion.div
+    <div
       aria-hidden="true"
       className={`absolute inset-y-0 w-1/2 overflow-hidden ${left ? 'left-0' : 'right-0'}`}
       style={{
@@ -31,11 +35,11 @@ function Door({ side, opening, reduce, onDone }) {
         background:
           'radial-gradient(rgba(212,175,55,0.16) 1px, transparent 1.6px) 0 0 / 18px 18px, linear-gradient(180deg, #96291F 0%, #7A1F17 55%, #5E150F 100%)',
         boxShadow: left ? 'inset -10px 0 24px rgba(0,0,0,0.35)' : 'inset 10px 0 24px rgba(0,0,0,0.35)',
+        ...(opening && (reduce
+          ? { opacity: 0, transition: 'opacity 0.4s ease' }
+          : { transform: `rotateY(${left ? -108 : 108}deg)`, transition: `transform ${DOOR_SECONDS}s ${EASE_CSS}` })),
       }}
-      initial={false}
-      animate={opening ? (reduce ? { opacity: 0 } : { rotateY: left ? -108 : 108 }) : { rotateY: 0, opacity: 1 }}
-      transition={{ duration: reduce ? 0.6 : 1.7, ease: EASE, delay: reduce ? 0 : 0.35 }}
-      onAnimationComplete={() => opening && onDone?.()}
+      onTransitionEnd={(e) => e.target === e.currentTarget && opening && onDone?.()}
     >
       {/* Gold seam where the leaves meet */}
       <span className={`absolute inset-y-0 w-[3px] bg-gradient-to-b from-gold-dark via-gold-light to-gold-dark ${left ? 'right-0' : 'left-0'}`} />
@@ -55,39 +59,63 @@ function Door({ side, opening, reduce, onDone }) {
         <span className="h-3 w-3 rounded-full bg-gold shadow" />
         <span className="-mt-1 h-7 w-7 rounded-full border-[3px] border-gold-light/90 shadow-[0_2px_4px_rgba(0,0,0,0.4)]" />
       </div>
-    </motion.div>
+    </div>
   );
 }
 
 /**
  * Closed temple doors that greet the guest (by name, on a personal link).
- * Tapping "Open the Invitation" swings them open, which is also the gesture
- * browsers require before music may play.
+ * Tapping "Open the Invitation" (or anywhere on the doors) swings them open, which is also the
+ * gesture browsers require before music may play; "Skip", or a tap while they open, goes straight in.
+ *
+ * The same doors are written into the page at build time (src/boot/staticGate.jsx), so they show
+ * before this script has loaded; these then take their place, looking the same.
  */
 export default function OpeningGate({ wedding, guest, onOpen, onDone }) {
   const { t } = useLanguage();
   const reduce = useReducedMotion();
   const [opening, setOpening] = useState(false);
+  const openedRef = useRef(false);
   const doneRef = useRef(false);
   const buttonRef = useRef(null);
   const [first, second] = wedding.couples;
-
-  useEffect(() => {
-    lockScroll(true);
-    buttonRef.current?.focus({ preventScroll: true });
-    return () => lockScroll(false);
-  }, []);
-
-  const open = (withMusic) => {
-    if (opening) return;
-    setOpening(true);
-    onOpen(withMusic);
-  };
 
   const finish = () => {
     if (doneRef.current) return;
     doneRef.current = true;
     onDone();
+  };
+
+  // withMusic: false for "Open without music". skip: straight in, without waiting for the doors.
+  const open = (withMusic, skip = false) => {
+    if (!openedRef.current) {
+      openedRef.current = true;
+      setOpening(true);
+      onOpen(withMusic);
+      // In case the browser never reports the end of the doors' swing (a hidden tab, say)
+      window.setTimeout(finish, (reduce ? 400 : DOOR_SECONDS * 1000) + 500);
+    }
+    if (skip) finish();
+  };
+
+  useEffect(() => {
+    lockScroll(true);
+    // Until now the doors written into the page answered taps (see index.html's boot script in
+    // vite.config.js); from here these doors do, and carry out a tap the guest has already made.
+    window.__gateLive = true;
+    const early = window.__gateRequest;
+    window.__gateRequest = undefined;
+    document.documentElement.removeAttribute('data-boot-pending');
+    if (early) open(early !== 'silent', early === 'skip');
+    else buttonRef.current?.focus({ preventScroll: true });
+    return () => lockScroll(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // A tap anywhere on the doors opens them like "Open the Invitation"; a tap while they open goes in
+  const tapDoors = (event) => {
+    if (event.target.closest('button, a, [role="group"]')) return;
+    open(true, openedRef.current);
   };
 
   return (
@@ -97,28 +125,40 @@ export default function OpeningGate({ wedding, guest, onOpen, onDone }) {
       aria-labelledby="gate-title"
       className="fixed inset-0 z-[60] overflow-hidden overscroll-none"
       style={{ perspective: '1600px' }}
-      exit={{ opacity: 0, transition: { duration: 0.4 } }}
+      exit={{ opacity: 0, transition: { duration: 0.3 } }}
+      onClick={tapDoors}
     >
       <Door side="left" opening={opening} reduce={reduce} onDone={finish} />
       <Door side="right" opening={opening} reduce={reduce} />
 
       {/* Toran over the doorway */}
-      <motion.div
+      <div
         className="pointer-events-none absolute inset-x-0 top-0 z-10 h-[clamp(84px,12.5vw,170px)]"
-        animate={opening ? { y: '-110%', opacity: 0 } : { y: 0, opacity: 1 }}
-        transition={{ duration: 1.1, ease: EASE }}
+        style={opening ? { transform: reduce ? undefined : 'translateY(-110%)', opacity: 0, transition: `transform 0.8s ${EASE_CSS}, opacity 0.8s ${EASE_CSS}` } : undefined}
         aria-hidden="true"
       >
         <Toran className="h-full w-full drop-shadow-[0_6px_10px_rgba(0,0,0,0.35)]" animate={!reduce} />
-      </motion.div>
+      </div>
+
+      {/* Straight in, without the doors */}
+      <button
+        type="button"
+        data-gate-action="skip"
+        onClick={() => open(true, true)}
+        className="absolute end-[max(0.75rem,env(safe-area-inset-right))] top-[max(0.75rem,env(safe-area-inset-top))] z-30 inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-gold/60 bg-[rgba(52,12,9,0.72)] px-4 py-2 font-sans text-[13px] font-semibold text-ivory shadow-[0_4px_14px_rgba(0,0,0,0.35)] transition hover:bg-[rgba(52,12,9,0.9)] focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-light"
+      >
+        {t('gateSkip')}
+        <svg viewBox="0 0 16 16" className="h-3.5 w-3.5 rtl:-scale-x-100" aria-hidden="true">
+          <path d="M4 3l4.5 5L4 13M8.5 3L13 8l-4.5 5" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </button>
 
       {/* Greeting. Sizes follow the screen's height, so "Open the Invitation" is on screen
           from a small iPhone to a laptop; phones held sideways get two columns. */}
-      <motion.div
+      {/* Shown at once (it is in the page before the script); it fades as the doors open */}
+      <div
         className="absolute inset-0 z-20 flex flex-col overflow-y-auto overscroll-contain px-4 pb-[max(2svh,env(safe-area-inset-bottom))] pt-[clamp(56px,10svh,150px)] text-center short:px-6 short:pt-3"
-        initial={{ opacity: 0, y: 14 }}
-        animate={opening ? { opacity: 0, scale: 1.04 } : { opacity: 1, y: 0 }}
-        transition={{ duration: opening ? 0.45 : 1, ease: [0.22, 1, 0.36, 1], delay: opening ? 0 : 0.2 }}
+        style={opening ? { opacity: 0, transform: reduce ? undefined : 'scale(1.04)', pointerEvents: 'none', transition: 'opacity 0.35s ease, transform 0.35s ease' } : undefined}
       >
         <div className="m-auto flex w-full max-w-[22rem] flex-col items-center rounded-[2rem] border border-gold/50 bg-[rgba(52,12,9,0.88)] px-4 py-[clamp(0.85rem,2.4svh,2.5rem)] shadow-[0_0_0_6px_rgba(52,12,9,0.35),0_30px_80px_rgba(0,0,0,0.5)] sm:max-w-md sm:px-10 md:backdrop-blur-[3px] lg:max-w-xl lg:px-14 short:max-w-3xl short:flex-row short:items-center short:gap-8 short:px-8 short:py-4">
           <div className="flex flex-col items-center short:flex-1">
@@ -132,14 +172,15 @@ export default function OpeningGate({ wedding, guest, onOpen, onDone }) {
             )}
 
             <div id="gate-title" className="flex flex-col items-center">
+              {/* data-gate-guest, data-guest-name: the doors written into the page fill in the name */}
               {guest && (
-                <>
+                <div data-gate-guest="" className="contents">
                   <p className="mt-[1.6svh] font-display text-[clamp(1rem,2.8svh,1.9rem)] italic leading-snug text-gold-light/95 short:mt-1 short:text-base">{t('gateDear')}</p>
                   <p className="max-w-[16ch] font-display text-[clamp(1.6rem,min(9vw,5.6svh),4rem)] font-semibold leading-[1.1] text-ivory [text-wrap:balance] short:text-[clamp(1.25rem,7svh,1.8rem)]">
-                    <bdi>{guest.to}</bdi>
+                    <bdi data-guest-name="">{guest.to}</bdi>
                     {t('comma').trim()}
                   </p>
-                </>
+                </div>
               )}
               {t('gateBefore') && (
                 <p className="mt-[1.4svh] max-w-xs font-display text-[clamp(1rem,2.9svh,1.6rem)] leading-snug text-ivory/90 sm:max-w-sm lg:max-w-md short:max-w-md short:text-[0.95rem]">{t('gateBefore')}</p>
@@ -165,6 +206,7 @@ export default function OpeningGate({ wedding, guest, onOpen, onDone }) {
             <button
               ref={buttonRef}
               type="button"
+              data-gate-action="open"
               onClick={() => open(true)}
               className="group relative mt-[2.4svh] inline-flex min-h-[3rem] items-center gap-3 rounded-full bg-ivory px-8 py-[clamp(0.75rem,2svh,1rem)] font-sans text-sm font-semibold uppercase tracking-[0.16em] text-crimson shadow-[0_0_0_3px_rgba(212,175,55,0.75),0_14px_34px_rgba(0,0,0,0.45)] transition hover:bg-gold-pale focus:outline-none focus-visible:ring-4 focus-visible:ring-gold-light lg:px-10 short:mt-0"
             >
@@ -185,6 +227,7 @@ export default function OpeningGate({ wedding, guest, onOpen, onDone }) {
               <button
                 type="button"
                 data-music-toggle=""
+                data-gate-action="silent"
                 onClick={() => open(false)}
                 className="min-h-[44px] px-1.5 underline decoration-gold/60 underline-offset-4 hover:text-ivory focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-light"
               >
@@ -193,7 +236,7 @@ export default function OpeningGate({ wedding, guest, onOpen, onDone }) {
             </p>
           </div>
         </div>
-      </motion.div>
+      </div>
     </motion.div>
   );
 }

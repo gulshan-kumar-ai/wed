@@ -5,12 +5,16 @@
  * ─────────────────────────────────────────────────────────────
  */
 export const wedding = {
-  invocation: 'Om Shree Ganeshaye Namah', // hero line; set to '' to hide
+  invocation: 'Om Shri Ganeshaya Namah', // opening doors and hero line; set to '' to hide
 
   subtitle: 'A Double Royal Union',
 
   location: 'Kunri, Sindh, Pakistan',
-  dates: '16 – 31 January 2027',
+  // Under the couples on the hero and the invitation card: where the celebrations begin, then one line
+  // per wedding, "Grouve & Payal — 19 January 2027 · Digree". Those two lines are made from `couples`
+  // and the two Vivah events (phere: true, in the couples' order): the Vivah's date and its venue's
+  // town. The page description, link preview and share message use the same lines.
+  startLine: 'Celebrations begin 16 January · Kunri, Sindh',
 
   // Auspicious emblem shown above the hero title
   emblem: {
@@ -38,15 +42,17 @@ export const wedding = {
 
   // The grooms' parents: the hosts of the invitation
   family: {
+    // TODO: [FATHER'S NAME AS IT SHOULD BE PRINTED]. The card's header says "Prem Kumar Pamoora" here,
+    // the family contact in Things to Know says "Prem U. Pamoora" (guide.hospitality.coordinators);
+    // put the same name in both (Urdu and Sindhi show it as written here, in English letters).
     hosts: 'Mr. & Mrs. Prem Kumar Pamoora',
     // Optional line above the hosts; set to '' to hide
     blessings: '',
   },
 
   invitation: {
-    mantra: 'Om Shree Ganeshaye Namah',
+    mantra: 'Om Shri Ganeshaya Namah',
     request: 'With the blessings of ancestors and grace of the Almighty, we cordially invite you to join us for the Wedding Ceremony of our beloved Sons.',
-    dateLine: '16 – 31 January 2027', // shown on the invitation card, under the couples
     closing: 'Your presence will make the celebrations complete.',
     quote: 'Saj-dhaj kar aana, khushiyaan sang laana, mere judwa bhaiyon ki shaadi mein zaroor-zaroor aana.',
     quoteBy: 'Chohiet Pamoora',
@@ -80,6 +86,11 @@ export const wedding = {
   //   groomTitle / brideTitle  honorifics shown before the full name
   couples: [
     {
+      // TODO: [CHOSEN STYLE] for his name, e.g. "Dr. Grouve Kumar (Gaurav)" in full mentions and "Grouve"
+      // in short ones, OR "Gaurav" everywhere. Today he is 'Grouve' here (doors, hero date line, tabs,
+      // RSVP, footer, link preview), 'Grouve Kumar (Gaurav)' in groomName (hero, card), "Gaurav Binayak"
+      // (ceremony 05) and "Dr. Grouve Kumar (Gaurav)" in the event titles and descriptions below, the
+      // same in wedding.i18n.js (ur, sd) and in RK_CONFIG (src/rk-invite/RadhaKrishnaInvite.jsx).
       groom: 'Grouve',
       groomName: 'Grouve Kumar (Gaurav)',
       groomTitle: 'Dr.',
@@ -376,7 +387,7 @@ export const wedding = {
     // With neither set, the reply opens in WhatsApp and the guest picks who to send
     // it to (usually whoever sent them the invitation), so it still reaches you.
     endpoint: null, // TODO: paste the Apps Script web-app URL here
-    whatsapp: '923328209460', // Prem U. Pamoora (+92 332 8209460)
+    whatsapp: '923328209460', // the family contact in guide.hospitality.coordinators (+92 332 8209460)
     // With an endpoint, also count how often the invitation is opened (Summary and Visits tabs)
     countVisits: true,
     maxGuests: 10,
@@ -421,6 +432,7 @@ export const wedding = {
       // Use full international numbers (+92 …), so the Call and WhatsApp buttons work from abroad too.
       // To add another contact, add a line here and its translated role in wedding.i18n.js (same position).
       coordinators: [
+        // TODO: [FATHER'S NAME AS IT SHOULD BE PRINTED], the same as family.hosts above
         { name: 'Prem U. Pamoora', role: 'Family contact · travel, stays and any help', phone: '+92 332 8209460' },
       ],
     },

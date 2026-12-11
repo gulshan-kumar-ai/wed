@@ -2,6 +2,7 @@ import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import { viteSingleFile } from 'vite-plugin-singlefile';
 import { wedding } from './src/config/wedding.js';
+import { weddingDayLine, weddingDays } from './src/config/weddingDays.js';
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
@@ -17,7 +18,10 @@ function socialMeta(mode) {
   const [a, b] = wedding.couples;
   const names = `${a.groom} & ${a.bride} · ${b.groom} & ${b.bride}`;
   const title = `${wedding.subtitle} · ${names}`;
-  const description = `With the blessings of Lord Ganesha, you are warmly invited to the double wedding of twin brothers in ${wedding.location} · ${wedding.dates}`;
+  // "… the weddings of twin brothers: Grouve & Payal — 19 January 2027 · Digree; Gulshan & Prena — 31 January
+  // 2027 · Karachi. Celebrations begin 16 January · Kunri, Sindh."
+  const days = weddingDays(wedding).map(weddingDayLine).join('; ');
+  const description = `With the blessings of Lord Ganesha, you are warmly invited to the weddings of twin brothers: ${days}. ${wedding.startLine}.`;
   const image = `${site}/og-image.jpg`;
 
   const tags = [

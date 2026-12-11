@@ -56,6 +56,14 @@ export function formatDay(iso, timeZone, lang = 'en') {
   return `${n.weekdays[d.weekday]}، ${d.day} ${n.months[d.month]} ${d.year}`;
 }
 
+/** 19 January 2027 · 19 جنوری 2027: a day without its weekday (takes YYYY-MM-DD or a time) */
+export function formatDate(iso, timeZone, lang = 'en') {
+  const d = parts(iso, timeZone);
+  const n = NAMES[lang];
+  const month = n ? n.months[d.month] : new Intl.DateTimeFormat('en-GB', { month: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(d.year, d.month, 1)));
+  return `${d.day} ${month} ${d.year}`;
+}
+
 /** Thu 14 Jan · جمعرات 14 جنوری (the arrival-date choices; takes YYYY-MM-DD) */
 export function formatShortDay(isoDate, lang = 'en') {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(isoDate || '')) return '';

@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
 import SacredEmblem from '../ui/SacredEmblem';
 import Ornament from '../ui/Ornament';
+import WeddingDays from '../ui/WeddingDays';
 import { brideFormal, brideFull, groomFormal, groomFull } from '../ui/names';
 import { useLanguage } from '../../i18n';
 import { useIntro } from '../../intro';
@@ -9,14 +10,14 @@ const isDevanagari = (s) => /[ऀ-ॿ]/.test(s);
 
 const container = {
   hidden: {},
-  show: { transition: { staggerChildren: 0.18, delayChildren: 0.35 } },
+  show: { transition: { staggerChildren: 0.08, delayChildren: 0.15 } },
 };
 
 const rise = {
-  hidden: { opacity: 0, y: 22, filter: 'blur(6px)' },
+  hidden: { opacity: 0, y: 16, filter: 'blur(4px)' },
   // Clear the filter once risen: even blur(0px) left in place made the turning Om medallion
   // inside redraw the whole title on every frame.
-  show: { opacity: 1, y: 0, filter: 'blur(0px)', transition: { duration: 1.1, ease: [0.22, 1, 0.36, 1] }, transitionEnd: { filter: 'none' } },
+  show: { opacity: 1, y: 0, filter: 'blur(0px)', transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] }, transitionEnd: { filter: 'none' } },
 };
 
 /** Honorific (Dr., Engr.) set before the full name; names stay left-to-right in every language. */
@@ -39,11 +40,11 @@ function Couple({ couple, weds }) {
   );
 }
 
-/** Emblem, subtitle, the two couples' names, location and dates. */
+/** Emblem, subtitle, the two couples' names, where the celebrations begin and the two wedding days. */
 export default function HeroTitle({ wedding, style }) {
   const { t } = useLanguage();
   const { opened } = useIntro();
-  const { invocation, subtitle, couples, location, dates, emblem } = wedding;
+  const { invocation, subtitle, couples, startLine, emblem } = wedding;
   const [first, second] = couples;
 
   return (
@@ -104,10 +105,12 @@ export default function HeroTitle({ wedding, style }) {
 
         <motion.div variants={rise} className="mt-[2.2svh] flex flex-col items-center">
           <Ornament className="h-3 w-[min(240px,60vw)] short:hidden" />
-          <p className="text-halo mt-[1.4svh] font-display text-[clamp(1.25rem,3.2svh,1.75rem)] font-medium italic text-charcoal">{location}</p>
-          <p className="text-halo mt-1 font-sans text-[clamp(0.75rem,1.7svh,0.875rem)] font-semibold uppercase tracking-[0.28em] text-charcoal-soft rtl:text-[clamp(0.95rem,2svh,1.1rem)]">
-            {dates}
-          </p>
+          <p className="text-halo mt-[1.4svh] text-balance font-display text-[clamp(1.1rem,2.7svh,1.5rem)] font-medium italic leading-snug text-charcoal">{startLine}</p>
+          {/* The two weddings, one line each (side by side on phones held sideways) */}
+          <WeddingDays
+            wedding={wedding}
+            className="text-halo mt-[0.7svh] font-sans text-[clamp(0.8rem,1.8svh,0.95rem)] font-semibold text-charcoal-soft rtl:text-[clamp(0.95rem,2svh,1.1rem)] short:flex-row short:gap-x-[1.4em]"
+          />
         </motion.div>
       </motion.div>
     </motion.div>

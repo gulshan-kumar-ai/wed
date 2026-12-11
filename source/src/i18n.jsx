@@ -19,8 +19,9 @@ function initialLanguage() {
 
 const LanguageContext = createContext(null);
 
-export function LanguageProvider({ children }) {
-  const [language, setLanguage] = useState(initialLanguage);
+/** `initial`: a fixed starting language (the doors drawn at build time); otherwise the guest's own. */
+export function LanguageProvider({ children, initial }) {
+  const [language, setLanguage] = useState(() => initial ?? initialLanguage());
   const meta = LANGUAGES.find((l) => l.code === language) ?? LANGUAGES[0];
 
   useEffect(() => {

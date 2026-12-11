@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useLanguage } from '../../i18n';
+import { weddingDayLine, weddingDays } from '../../config/weddingDays';
 
 /** The invitation's own address, or the published one when the page was opened from a file on disk. */
 function shareUrl(siteUrl) {
@@ -48,11 +49,10 @@ export default function ShareButton({ wedding, variant = 'footer' }) {
   const [open, setOpen] = useState(false);
   const [note, setNote] = useState(null); // 'copied' | 'instagram'
   const wrapRef = useRef(null);
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const bar = variant === 'bar';
-  const [first, second] = wedding.couples;
   const url = shareUrl(wedding.siteUrl);
-  const text = `${wedding.subtitle} · ${first.groom} & ${first.bride} · ${second.groom} & ${second.bride}\n${wedding.location} · ${wedding.dates}`;
+  const text = [wedding.subtitle, ...weddingDays(wedding, language).map(weddingDayLine), wedding.startLine].join('\n');
   const canShare = typeof navigator !== 'undefined' && !!navigator.share;
 
   useEffect(() => {
