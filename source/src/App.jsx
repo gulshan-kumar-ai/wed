@@ -4,7 +4,6 @@ import { AnimatePresence, MotionConfig } from 'framer-motion';
 import HeroScene from './components/hero/HeroScene';
 import GardenCourtyardScene from './components/garden/GardenCourtyardScene';
 import MandapPassage from './components/mandap/MandapPassage';
-import ElderBlessings from './components/blessings/ElderBlessings';
 import CouplesSection from './components/couples/CouplesSection';
 import SaatVachanSection from './components/saat_vachan/SaatVachanSection';
 import BaraatRoutes from './components/baraat_routes/BaraatRoutes';
@@ -35,7 +34,7 @@ import { TWINS_PORTRAIT, preloadPhotos } from './photos';
 // The parts of the page after the hero: the garden, mandap, couples, village, events, venues, guest guide,
 // RSVP, finale and the footer. Behind the opening doors they are built one at a time, so the doors appear
 // sooner and stay quick to answer while the rest of the page is being prepared.
-const LATER_PARTS = 17;
+const LATER_PARTS = 16;
 const whenIdle = (fn) =>
   window.requestIdleCallback ? window.requestIdleCallback(fn, { timeout: 400 }) : window.setTimeout(fn, 40);
 const cancelIdle = (id) => (window.cancelIdleCallback ? window.cancelIdleCallback(id) : window.clearTimeout(id));
@@ -125,7 +124,6 @@ function AppContent() {
         story={w.twinStory}
         storyBy={`${t('twins')} · ${w.couples[0].groom} & ${w.couples[1].groom}`}
       />,
-      <ElderBlessings key="blessings" wedding={w} />,
       <CouplesSection key="couples" wedding={w} />,
       /* Our native village: Om Chowk, Chelhar */
       <VillageScene key="village" wedding={w} />,

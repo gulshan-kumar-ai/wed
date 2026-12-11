@@ -343,8 +343,6 @@ export default function VillageScene({ wedding }) {
   const { scrollYProgress: enter } = useScroll({ target: ref, offset: ['start end', 'start start'] });
   const { scrollYProgress: p } = useScroll({ target: ref, offset: ['start start', 'end end'] });
   const glowScale = useTransform(p, [0, 0.5, 1], [0.75, 1.1, 1]);
-  // Phones: the caption rises in from below the screen as the camera settles at the front
-  const captionY = useTransform(p, [0.86, 0.96], ['60svh', '0svh']);
 
   if (!village) return null;
   const heading = (
@@ -358,8 +356,6 @@ export default function VillageScene({ wedding }) {
     </div>
   );
   const sky = 'bg-[linear-gradient(180deg,#FFF6E8_0%,#FBE3BF_48%,#F2C48F_100%)]';
-  const caption = t('villageCaption', { name: village.title, place: village.place, what: village.eyebrow });
-  const captionCls = 'text-balance text-center font-display text-[clamp(1.3rem,5.6vw,1.65rem)] font-semibold italic leading-snug text-crimson-dark';
   // Warm light behind the chowk
   const glow = (
     <motion.div
@@ -406,28 +402,9 @@ export default function VillageScene({ wedding }) {
               p={p}
               alt={in3D ? '' : village.alt}
               className={`transition-opacity duration-700 ${in3D ? 'pointer-events-none opacity-0' : ''}`}
-            >
-              {/* Kept in place (only hidden) as the 3D takes over, so the fading picture doesn't move */}
-              <motion.p style={{ y: captionY }} className={`mt-4 px-2 ${captionCls} ${in3D ? 'invisible' : ''}`}>
-                {caption}
-              </motion.p>
-            </PhonePictures>
+            />
           )}
-          {in3D && (
-            <>
-              <span className="sr-only">{village.alt}</span>
-              {/* Just under the chowk's foot once the 3D tells where that is, and never into the floating menu */}
-              <motion.p
-                style={{
-                  y: captionY,
-                  ...(foot !== null && { top: `min(calc(${(foot * 100).toFixed(2)}% + 0.6rem), calc(100% - 7.5rem))`, bottom: 'auto' }),
-                }}
-                className={`absolute inset-x-0 top-[calc(50%+44vw)] z-20 px-6 short:bottom-3 short:top-auto ${captionCls}`}
-              >
-                {caption}
-              </motion.p>
-            </>
-          )}
+          {in3D && <span className="sr-only">{village.alt}</span>}
         </div>
       </section>
     );
