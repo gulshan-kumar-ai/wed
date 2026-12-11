@@ -26,9 +26,9 @@ export default function SaatVachanSection() {
           {vachans.map((v) => (
             <li
               key={v.n}
-              className="w-[calc(100%-1.75rem)] max-w-[22rem] shrink-0 snap-center md:w-[calc((100%-1.5rem)/2)] md:max-w-none lg:w-[calc((100%-3rem)/3)]"
+              className="flex w-[calc(100%-1.75rem)] max-w-[22rem] shrink-0 snap-center md:w-[calc((100%-1.5rem)/2)] md:max-w-none lg:w-[calc((100%-3rem)/3)]"
             >
-              <ScallopedFrame contentClassName="flex flex-col items-center px-7 pb-10 pt-9 text-center sm:px-8">
+              <ScallopedFrame className="h-full w-full md:transition-transform md:duration-300 md:hover:-translate-y-1" contentClassName="flex h-full flex-col items-center justify-center px-7 pb-10 pt-9 text-center sm:px-8">
                 <span className="grid h-12 w-12 place-items-center rounded-full border border-gold bg-sindoor font-display text-2xl font-semibold text-ivory shadow-[0_6px_14px_rgba(158,27,50,0.3)]">
                   {v.n}
                 </span>

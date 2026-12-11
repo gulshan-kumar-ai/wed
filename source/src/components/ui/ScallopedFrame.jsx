@@ -54,6 +54,11 @@ export default function ScallopedFrame({
           aria-hidden="true"
         >
           <defs>
+            <linearGradient id={`${uid}-bg`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#FFFDF9" />
+              <stop offset="55%" stopColor={fill} />
+              <stop offset="100%" stopColor="#FBF3E2" />
+            </linearGradient>
             {/* #2: Gold shimmer sweep — a narrow bright band that travels left → right */}
             {shimmer && (
               <linearGradient
@@ -84,7 +89,7 @@ export default function ScallopedFrame({
           </defs>
 
           {/* Card fill */}
-          <path d={d} fill={fill} stroke={stroke} strokeWidth="1.4" />
+          <path d={d} fill={`url(#${uid}-bg)`} stroke={stroke} strokeWidth="1.4" />
 
           {/* Double inset rule */}
           <rect x={inset} y={inset} width={w - inset * 2} height={h - inset * 2}

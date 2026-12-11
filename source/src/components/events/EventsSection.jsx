@@ -22,12 +22,12 @@ const DRESS_CHIPS = {
 function DressDots({ colors, ariaLabel }) {
   if (!colors?.length) return null;
   return (
-    <span className="ms-2 inline-flex translate-y-[2px] items-center gap-1 align-middle" aria-label={ariaLabel} role="img">
+    <span className="inline-flex items-center gap-1 rounded-full border border-gold/40 bg-white/85 px-2 py-0.5 shadow-sm" aria-label={ariaLabel} role="img">
       {colors.map((c, i) => (
         <span
           key={i}
           aria-hidden="true"
-          className="inline-block h-[0.7em] w-[0.7em] rounded-full border border-gold/60"
+          className="inline-block h-2.5 w-2.5 rounded-full border border-gold/60"
           style={{ backgroundColor: DRESS_CHIPS[c] || c }}
         />
       ))}
@@ -35,12 +35,55 @@ function DressDots({ colors, ariaLabel }) {
   );
 }
 
-function Detail({ label, children }) {
+function DetailIcon({ kind }) {
+  const props = { viewBox: '0 0 16 16', className: 'h-3.5 w-3.5 shrink-0 text-gold-dark', fill: 'none', stroke: 'currentColor', strokeWidth: '1.5', strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true };
+  if (kind === 'date') {
+    return (
+      <svg {...props}>
+        <rect x="2" y="3" width="12" height="11" rx="2" />
+        <path d="M5 1.5v2.5M11 1.5v2.5M2 6.5h12" />
+      </svg>
+    );
+  }
+  if (kind === 'time') {
+    return (
+      <svg {...props}>
+        <circle cx="8" cy="8" r="6" />
+        <path d="M8 4.8v3.4l2.2 1.3" />
+      </svg>
+    );
+  }
+  if (kind === 'venue') {
+    return (
+      <svg {...props}>
+        <path d="M8 14s-4.5-3.8-4.5-7.2a4.5 4.5 0 1 1 9 0C12.5 10.2 8 14 8 14z" />
+        <circle cx="8" cy="6.8" r="1.5" />
+      </svg>
+    );
+  }
+  if (kind === 'host') {
+    return (
+      <svg {...props}>
+        <circle cx="8" cy="5.2" r="2.4" />
+        <path d="M3.2 13.5c.6-2.3 2.5-3.6 4.8-3.6s4.2 1.3 4.8 3.6" />
+      </svg>
+    );
+  }
   return (
-    // Label above value, left-aligned, same consistent sizes across every event card
-    <div className="flex flex-col gap-y-0.5 text-start">
-      <dt className="font-sans text-[12px] font-semibold uppercase tracking-[0.14em] text-crimson/80">{label}</dt>
-      <dd className="font-sans text-[15px] font-medium leading-snug text-charcoal">{children}</dd>
+    <svg {...props}>
+      <path d="M8 1.8l1.4 3.4 3.6.3-2.7 2.4.8 3.5L8 9.6l-3.1 1.8.8-3.5-2.7-2.4 3.6-.3L8 1.8z" />
+    </svg>
+  );
+}
+
+function Detail({ icon, label, children }) {
+  return (
+    <div className="flex flex-col gap-y-0.5 py-1.5 text-start first:pt-1.5 last:pb-1.5">
+      <dt className="flex items-center gap-1.5 font-sans text-[10.5px] font-semibold uppercase tracking-[0.16em] text-crimson/80">
+        <DetailIcon kind={icon} />
+        <span>{label}</span>
+      </dt>
+      <dd className="font-sans text-[13.5px] font-medium leading-snug text-charcoal sm:text-[14px]">{children}</dd>
     </div>
   );
 }
@@ -103,80 +146,103 @@ function EventCard({ event, venue, timeZone, index, confirmed }) {
     );
 
   return (
-    // Fit the content: cards grow with their details, no fixed card height any more
+    // Uniform card heights per row with balanced spacing and details anchored to the bottom
     <ScallopedFrame
-      contentClassName="flex flex-col items-center px-7 pb-10 pt-9 text-center sm:px-8"
-      shadow="md:drop-shadow-[0_10px_14px_rgba(80,30,10,0.15)]"
+      className="h-full w-full md:transition-transform md:duration-300 md:hover:-translate-y-1"
+      contentClassName="flex h-full flex-col items-center px-7 pb-8 pt-7 text-center sm:px-8"
+      shadow="md:drop-shadow-[0_12px_18px_rgba(80,30,10,0.14)]"
     >
-      <span className="font-sans text-xs font-semibold uppercase tracking-[0.28em] text-saffron-dark">
-        {t('ceremony')} {String(index + 1).padStart(2, '0')}
-      </span>
-      <Icon className="mt-2 h-10 w-10 sm:h-12 sm:w-12" />
-      <h3 className="mt-2 font-display text-[1.5rem] font-semibold leading-tight text-crimson sm:text-[1.8rem]">{event.title}</h3>
-      {event.subtitle && <p className="font-display text-lg italic text-saffron-dark">({event.subtitle})</p>}
-      <p className="mt-2 max-w-sm font-sans text-[15px] leading-normal text-charcoal">{event.description}</p>
+      <div className="flex items-center gap-2.5">
+        <span className="h-px w-6 bg-gradient-to-r from-transparent to-gold/80" aria-hidden="true" />
+        <span className="font-sans text-[11px] font-semibold uppercase tracking-[0.26em] text-saffron-dark">
+          {t('ceremony')} {String(index + 1).padStart(2, '0')}
+        </span>
+        <span className="h-px w-6 bg-gradient-to-l from-transparent to-gold/80" aria-hidden="true" />
+      </div>
 
-      {event.image && (
-        <picture className="mt-3 block">
-          <source srcSet={event.image.webp} type="image/webp" />
-          {/* multiply blends the illustration's white background into the ivory card */}
-          <img
-            src={event.image.fallback}
-            width={event.image.width}
-            height={event.image.height}
-            alt={event.image.alt}
-            loading="lazy"
-            decoding="async"
-            className="mx-auto h-28 w-auto max-w-full object-contain mix-blend-multiply sm:h-36"
-          />
-        </picture>
-      )}
+      <div className="mt-2.5 flex h-11 w-11 items-center justify-center rounded-full border border-gold/55 bg-gradient-to-b from-ivory to-gold-pale/45 shadow-[inset_0_1px_4px_rgba(201,162,75,0.2)]">
+        <Icon className="h-7 w-7 sm:h-8 sm:w-8" />
+      </div>
 
-      <dl className="mt-4 w-full max-w-sm space-y-3">
-        <Detail label={t('date')}>{formatEventDay(dayOf(event), timeZone, language)}</Detail>
-        {event.route ? (
-          // A procession: when it leaves and when it arrives, as a drive can take hours
-          <>
-            <Detail label={t('departs', { place: event.route.from })}>{at(event.start)}</Detail>
-            <Detail label={t('arrives', { place: event.route.to })}>{at(event.end)}</Detail>
-          </>
-        ) : (
-          <>
-            {/* For the Vivah the time is the shubh muhurat of the phere */}
-            <Detail label={event.phere ? t('muhurat') : t('time')}>
-              {event.phere && `${t('phere')} · `}
-              {isTimed(event) ? (
-                <>
-                  {formatTimeRange(event.start, event.end, timeZone, language)}
-                  {!confirmed && <ProvisionalTag />}
-                </>
-              ) : (
-                t('timeTba')
-              )}
-            </Detail>
-            {venue && (
-              <Detail label={t('venue')}>
-                {venue.name ?? t('venueTba')}
-                {t('comma')}
-                {venue.town ?? t('kunri')}
+      <h3 className="mt-2 text-balance font-display text-[1.42rem] font-semibold leading-tight text-crimson sm:text-[1.6rem]">{event.title}</h3>
+      {event.subtitle && <p className="mt-0.5 font-display text-base italic text-saffron-dark">({event.subtitle})</p>}
+
+      <div className="mt-2 flex items-center gap-2" aria-hidden="true">
+        <span className="h-px w-10 bg-gradient-to-r from-transparent to-gold/70" />
+        <span className="h-1.5 w-1.5 rotate-45 bg-gold" />
+        <span className="h-px w-10 bg-gradient-to-l from-transparent to-gold/70" />
+      </div>
+
+      <div className="my-auto flex w-full flex-col items-center py-2.5">
+        <p className="max-w-sm font-sans text-[14px] leading-relaxed text-charcoal/85">{event.description}</p>
+
+        {event.image && (
+          <div className="mt-3 inline-block rounded-2xl border border-gold/55 bg-gradient-to-b from-ivory to-gold-pale/30 p-1 shadow-[0_6px_16px_rgba(80,30,10,0.08)]">
+            <picture className="block overflow-hidden rounded-xl bg-ivory">
+              <source srcSet={event.image.webp} type="image/webp" />
+              <img
+                src={event.image.fallback}
+                width={event.image.width}
+                height={event.image.height}
+                alt={event.image.alt}
+                loading="lazy"
+                decoding="async"
+                className="mx-auto h-24 w-auto max-w-full object-contain mix-blend-multiply sm:h-28"
+              />
+            </picture>
+          </div>
+        )}
+      </div>
+
+      <div className="mt-auto w-full max-w-sm pt-2">
+        <dl className="divide-y divide-gold/20 rounded-2xl border border-gold/40 bg-ivory/80 px-3.5 py-1 text-start shadow-[inset_0_1px_0_rgba(255,255,255,0.85)]">
+          <Detail icon="date" label={t('date')}>{formatEventDay(dayOf(event), timeZone, language)}</Detail>
+          {event.route ? (
+            // A procession: when it leaves and when it arrives, as a drive can take hours
+            <>
+              <Detail icon="time" label={t('departs', { place: event.route.from })}>{at(event.start)}</Detail>
+              <Detail icon="venue" label={t('arrives', { place: event.route.to })}>{at(event.end)}</Detail>
+            </>
+          ) : (
+            <>
+              {/* For the Vivah the time is the shubh muhurat of the phere */}
+              <Detail icon="time" label={event.phere ? t('muhurat') : t('time')}>
+                {event.phere && `${t('phere')} · `}
+                {isTimed(event) ? (
+                  <>
+                    {formatTimeRange(event.start, event.end, timeZone, language)}
+                    {!confirmed && <ProvisionalTag />}
+                  </>
+                ) : (
+                  t('timeTba')
+                )}
               </Detail>
-            )}
-          </>
-        )}
-        {event.hostedBy && <Detail label={t('hostedBy')}>{event.hostedBy}</Detail>}
-        {muhurat && (
-          <Detail label={t('muhurat')}>
-            {t('phere')} · {muhurat}
-            {!confirmed && <ProvisionalTag />}
-          </Detail>
-        )}
-        {event.dressCode && (
-          <Detail label={t('dressCode')}>
-            <span>{event.dressCode}</span>
-            <DressDots colors={event.dressColors} ariaLabel={t('dressCode') + ': ' + event.dressCode} />
-          </Detail>
-        )}
-      </dl>
+              {venue && (
+                <Detail icon="venue" label={t('venue')}>
+                  {venue.name ?? t('venueTba')}
+                  {t('comma')}
+                  {venue.town ?? t('kunri')}
+                </Detail>
+              )}
+            </>
+          )}
+          {event.hostedBy && <Detail icon="host" label={t('hostedBy')}>{event.hostedBy}</Detail>}
+          {muhurat && (
+            <Detail icon="time" label={t('muhurat')}>
+              {t('phere')} · {muhurat}
+              {!confirmed && <ProvisionalTag />}
+            </Detail>
+          )}
+          {event.dressCode && (
+            <Detail icon="dress" label={t('dressCode')}>
+              <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
+                <span>{event.dressCode}</span>
+                <DressDots colors={event.dressColors} ariaLabel={t('dressCode') + ': ' + event.dressCode} />
+              </span>
+            </Detail>
+          )}
+        </dl>
+      </div>
     </ScallopedFrame>
   );
 }
@@ -395,7 +461,7 @@ export default function EventsSection({ wedding }) {
                   <li
                     key={event.id}
                     id={`event-${event.id}`}
-                    className="scroll-mt-24 w-[calc(100%-1.75rem)] max-w-[25rem] shrink-0 snap-center md:w-[calc((100%-1.5rem)/2)] md:max-w-none lg:w-[calc((100%-3rem)/3)]"
+                    className="flex scroll-mt-24 w-[calc(100%-1.75rem)] max-w-[25rem] shrink-0 snap-center md:w-[calc((100%-1.5rem)/2)] md:max-w-none lg:w-[calc((100%-3rem)/3)]"
                   >
                     <EventCard event={event} venue={venueById[event.venueId]} timeZone={timeZone} index={index} confirmed={confirmed} />
                   </li>
