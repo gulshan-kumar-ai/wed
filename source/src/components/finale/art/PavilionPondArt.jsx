@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import ArtBoard from '../../layout/ArtBoard';
 import { mehrabPath } from '../../layout/mehrab';
 
@@ -11,8 +12,8 @@ const RIM = '#F2A65A';
 function Tower({ cx, baseY, hw, h }) {
   const top = baseY - h;
   const d = `M${cx - hw} ${baseY} C${cx - hw} ${baseY - h * 0.55} ${cx - hw * 0.55} ${baseY - h * 0.95} ${cx - hw * 0.34} ${top} L${cx + hw * 0.34} ${top} C${cx + hw * 0.55} ${baseY - h * 0.95} ${cx + hw} ${baseY - h * 0.55} ${cx + hw} ${baseY} Z`;
-  // Upright and reflected copies share identical clip definitions, so a shared id is safe.
-  const clipId = `pv-tower-${cx}`;
+  // The tower is drawn upright and again in the reflection: each copy has its own clip id.
+  const clipId = `pv-tower-${cx}-${useId().replace(/:/g, '')}`;
   return (
     <g>
       <clipPath id={clipId}>

@@ -140,7 +140,7 @@ export default function MandapPassage({ eyebrow, title, story, storyBy }) {
     // cv-auto only where the height is fixed (computers): the jump links measure the page
     <section ref={ref} className={`relative bg-ivory-deep md:h-[240svh] ${small ? '' : 'cv-auto'}`} aria-label={title}>
       <div
-        className="relative flex min-h-[60svh] w-full items-center justify-center overflow-hidden bg-ivory-deep py-16 md:sticky md:top-0 md:h-[100svh] md:py-0"
+        className="relative flex min-h-[60svh] w-full items-center justify-center overflow-hidden bg-ivory-deep py-12 md:sticky md:top-0 md:h-[100svh] md:py-0"
         style={holeSize}
       >
         {/* Cream chapter waiting beyond the arch */}

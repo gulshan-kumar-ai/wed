@@ -1,3 +1,4 @@
+import { useId } from 'react';
 
 const MARIGOLD = ['#E67E22', '#F4B400', '#F39C12'];
 
@@ -19,11 +20,13 @@ export default function Toran({ className = '', animate = true }) {
   const SWAG = 240;
   // Offset so the centre of the screen falls in a swag dip, not on a strand.
   const nodes = Array.from({ length: 8 }, (_, i) => -SWAG / 2 + i * SWAG);
+  // The toran hangs in several scenes: each copy names its leaf gradient after itself
+  const leaf = `toran-leaf-${useId().replace(/:/g, '')}`;
 
   return (
     <svg viewBox="0 0 1440 180" preserveAspectRatio="xMidYMin slice" className={className} aria-hidden="true">
       <defs>
-        <linearGradient id="leaf-grad" x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id={leaf} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#3F5A24" />
           <stop offset="1" stopColor="#7A9445" />
         </linearGradient>
@@ -36,7 +39,7 @@ export default function Toran({ className = '', animate = true }) {
           <path
             key={i}
             d={`M${x} 6 Q${x + 13} 30 ${x} 54 Q${x - 13} 30 ${x} 6 Z`}
-            fill="url(#leaf-grad)"
+            fill={`url(#${leaf})`}
             transform={`rotate(${i % 2 ? 6 : -6} ${x} 6)`}
           />
         );

@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import ArtBoard from '../../layout/ArtBoard';
 import { seeded } from '../../layout/random';
-import { DiyaDefs, DiyaGlyph } from './Diya';
+import { DiyaDefs, DiyaGlyph, useDiyaIds } from './Diya';
 
 /* Perspective: every receding line heads to this vanishing point. */
 const VP = { x: 720, y: 640 };
@@ -23,6 +23,7 @@ const carpetPoly = (inset = 0) => {
 
 /** Placeholder: sandstone courtyard with a white marble pathway, petals and rows of brass diyas. */
 export default function CourtyardArt({ animate = true }) {
+  const diya = useDiyaIds();
   const petals = useMemo(() => {
     const rand = seeded(11);
     return Array.from({ length: 90 }, () => {
@@ -46,7 +47,7 @@ export default function CourtyardArt({ animate = true }) {
   return (
     <ArtBoard>
       <defs>
-        <DiyaDefs />
+        <DiyaDefs ids={diya} />
         <linearGradient id="floor-grad" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#F0D1A6" />
           <stop offset="1" stopColor="#D9A577" />
@@ -128,8 +129,8 @@ export default function CourtyardArt({ animate = true }) {
         const s = depth(y) * 0.95;
         return (
           <g key={y}>
-            <DiyaGlyph x={along(CARPET_L - 26, y) - 10 * s} y={y} scale={s} animate={animate} seed={i * 2} />
-            <DiyaGlyph x={along(CARPET_R + 26, y) + 10 * s} y={y} scale={s} animate={animate} seed={i * 2 + 1} />
+            <DiyaGlyph ids={diya} x={along(CARPET_L - 26, y) - 10 * s} y={y} scale={s} animate={animate} seed={i * 2} />
+            <DiyaGlyph ids={diya} x={along(CARPET_R + 26, y) + 10 * s} y={y} scale={s} animate={animate} seed={i * 2 + 1} />
           </g>
         );
       })}

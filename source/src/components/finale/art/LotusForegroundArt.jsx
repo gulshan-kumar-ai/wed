@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import ArtBoard from '../../layout/ArtBoard';
 import { seeded } from '../../layout/random';
-import { DiyaDefs, DiyaGlyph } from '../../hero/art/Diya';
+import { DiyaDefs, DiyaGlyph, useDiyaIds } from '../../hero/art/Diya';
 import { WATERLINE } from './PavilionPondArt';
 
 const depth = (y) => 0.25 + ((y - WATERLINE) / (900 - WATERLINE)) * 0.95;
@@ -30,6 +30,7 @@ function LotusFlower({ x, y, s }) {
 
 /** Placeholder: lotus pads, blooms and floating diyas gently bobbing on the pond. */
 export default function LotusForegroundArt({ animate = true }) {
+  const diya = useDiyaIds();
   const { pads, flowers } = useMemo(() => {
     const rand = seeded(44);
     const pads = Array.from({ length: 26 }, () => {
@@ -50,7 +51,7 @@ export default function LotusForegroundArt({ animate = true }) {
   return (
     <ArtBoard>
       <defs>
-        <DiyaDefs />
+        <DiyaDefs ids={diya} />
         <radialGradient id="diya-reflect" cx="0.5" cy="0.5" r="0.5">
           <stop offset="0" stopColor="#FFC46B" stopOpacity="0.55" />
           <stop offset="1" stopColor="#FFC46B" stopOpacity="0" />
@@ -72,7 +73,7 @@ export default function LotusForegroundArt({ animate = true }) {
               style={animate ? { '--bob': `${-3 * s - 1}px`, '--dur': `${3 + (i % 4) * 0.6}s`, '--delay': `${i * 0.3}s` } : undefined}
             >
               <ellipse cx={x} cy={y + 8 * s} rx={44 * s} ry={10 * s} fill="#2F5A34" />
-              <DiyaGlyph x={x} y={y} scale={s} animate={animate} seed={i} />
+              <DiyaGlyph ids={diya} x={x} y={y} scale={s} animate={animate} seed={i} />
             </g>
           </g>
         );

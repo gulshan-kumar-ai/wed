@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react';
+import { useId, useMemo, useRef } from 'react';
 import { useElementSize } from '../../hooks/useElementSize';
 
 /** Rectangle whose edges are a run of outward semicircular scallops of radius ≈ r. */
@@ -40,8 +40,8 @@ export default function ScallopedFrame({
   const { width: w, height: h } = useElementSize(ref);
   const d = useMemo(() => (w && h ? scallopPath(w, h, radius) : ''), [w, h, radius]);
 
-  /* Stable ID for SVG gradient references — based on rounded dimensions. */
-  const uid = `sf-${Math.round(w)}-${Math.round(h)}`;
+  /* This frame's own id for its gradient reference (many frames share a size, e.g. the event cards). */
+  const uid = `sf-${useId().replace(/:/g, '')}`;
 
   return (
     <div ref={ref} className={`relative ${className}`}>
