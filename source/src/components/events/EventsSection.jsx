@@ -95,8 +95,6 @@ function EventCard({ event, venue, timeZone, index, confirmed }) {
           {event.route ? (
             <Detail label={t('route')}>
               {event.route.from} <span className="text-saffron-dark">{rtl ? '←' : '→'}</span> {event.route.to}
-              {t('comma')}
-              {t('kunri')}
             </Detail>
           ) : (
             venue && (

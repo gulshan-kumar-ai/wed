@@ -7,6 +7,7 @@ import Diya from '../hero/art/Diya';
 import Ornament from '../ui/Ornament';
 import { artwork } from '../../config/artwork';
 import { useAmbient } from '../../hooks/useAmbient';
+import { useIsSmallScreen } from '../../hooks/useMediaQuery';
 
 const MARIGOLD = ['#E67E22', '#F4B400', '#F39C12'];
 
@@ -66,11 +67,10 @@ function ArchTrim({ animate }) {
       {strands.map(([x, n, kind], s) => {
         const top = 30 - Math.abs(100 - x) * 0.2 + Math.abs(100 - x) ** 2 * 0.004;
         return (
-          <motion.g
+          <g
             key={x}
-            style={{ originX: 0.5, originY: 0 }}
-            animate={animate ? { rotate: [-2, 2, -2] } : undefined}
-            transition={{ duration: 3.4 + s * 0.35, repeat: Infinity, ease: 'easeInOut' }}
+            className={animate ? 'amb amb-sway' : undefined}
+            style={animate ? { '--amp': '2deg', '--dur': `${3.4 + s * 0.35}s` } : undefined}
           >
             {kind === 'j' ? (
               <JasmineStrand x={x} top={top} n={n} />
@@ -83,7 +83,7 @@ function ArchTrim({ animate }) {
                 <circle cx={x} cy={top + n * 7} r="2.6" fill="#A93226" />
               </>
             )}
-          </motion.g>
+          </g>
         );
       })}
     </svg>
@@ -103,6 +103,10 @@ export default function MandapPassage({ eyebrow, title, story, storyBy }) {
   const ref = useRef(null);
   const storyRef = useRef(null);
   const animate = useAmbient(ref);
+  // The trim and diyas sit on the zooming flower wall, so any movement in them repaints the
+  // whole wall at its zoomed size on every frame: too much for a phone, so there they stay still.
+  const small = useIsSmallScreen();
+  const animateWall = animate && !small;
   const { height: storyHeight } = useElementSize(storyRef);
   const storyH = useMotionValue(0);
   useEffect(() => storyH.set(storyHeight), [storyH, storyHeight]);
@@ -177,9 +181,9 @@ export default function MandapPassage({ eyebrow, title, story, storyBy }) {
             }}
           />
           <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" style={{ width: 'var(--aw)', height: 'calc(var(--aw) * 1.5)' }}>
-            <ArchTrim key={`ArchTrim-1-${animate}`} animate={animate} />
-            <Diya key={`Diya-2-${animate}`} className="absolute bottom-[-3%] left-[-44%] w-[26%]" animate={animate} seed={2} />
-            <Diya key={`Diya-3-${animate}`} className="absolute bottom-[-3%] right-[-44%] w-[26%]" animate={animate} seed={5} />
+            <ArchTrim animate={animateWall} />
+            <Diya className="absolute bottom-[-3%] left-[-44%] w-[26%]" animate={animateWall} seed={2} />
+            <Diya className="absolute bottom-[-3%] right-[-44%] w-[26%]" animate={animateWall} seed={5} />
           </div>
         </motion.div>
       </div>

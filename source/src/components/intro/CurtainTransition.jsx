@@ -76,7 +76,7 @@ export default function CurtainTransition({ onDone }) {
         animate={{ opacity: 0, scale: 0.85 }}
         transition={{ duration: 0.5, delay: DELAY + 0.6, ease: 'easeIn' }}
       >
-        <OmMedallion className="h-14 w-14 drop-shadow-[0_4px_16px_rgba(0,0,0,0.6)]" />
+        <OmMedallion className="h-14 w-14" shadow="drop-shadow-[0_4px_16px_rgba(0,0,0,0.6)]" />
       </motion.div>
     </div>
   );

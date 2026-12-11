@@ -19,8 +19,9 @@ export default function GaneshaEmblem({ className = '', image = null, label = 'L
         <circle cx="50" cy="44" r="40" strokeWidth="1" strokeDasharray="1.5 3.5" />
         {/* Mukut */}
         <path d="M37 30 L39.5 19 L45 14 L50 7 L55 14 L60.5 19 L63 30" />
-        <path d="M35.5 30 H64.5" />
-        <path d="M41 24 H59" strokeWidth="1.4" />
+        {/* Straight bands: a box-relative gradient paints nothing on a line with no height, so plain gold */}
+        <path d="M35.5 30 H64.5" stroke="#C9A13A" />
+        <path d="M41 24 H59" stroke="#C9A13A" strokeWidth="1.4" />
         {/* Ears */}
         <path d="M37 33 C21 25 11 38 16 52 C19 61 30 62 39 55" />
         <path d="M63 33 C79 25 89 38 84 52 C81 61 70 62 61 55" />

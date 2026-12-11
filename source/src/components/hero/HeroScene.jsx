@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import ArtLayer from '../layout/ArtLayer';
 import SkyArt from './art/SkyArt';
@@ -80,6 +80,23 @@ export default function HeroScene({ wedding }) {
   // Light, not a blank page: the garden fades in over it (see GardenCourtyardScene)
   const whiteout = useTransform(p, small ? [0.6, 0.9] : [0.75, 0.97], [0, 0.8]);
 
+  // On a short phone screen (or with large text) the names and dates can reach down to the
+  // "Scroll to Enter" cue. Measure the layout boxes (not the animated ones) and drop the cue then.
+  const stageRef = useRef(null);
+  const [cueFits, setCueFits] = useState(true);
+  useEffect(() => {
+    const stage = stageRef.current;
+    const title = stage?.querySelector('[data-hero-title]');
+    const cue = stage?.querySelector('[data-scroll-cue]');
+    if (!title || !cue || !('ResizeObserver' in window)) return undefined;
+    const check = () => setCueFits(title.offsetTop + title.offsetHeight + 8 <= cue.offsetTop);
+    const ro = new ResizeObserver(check);
+    ro.observe(stage);
+    ro.observe(title);
+    document.fonts?.ready.then(check);
+    return () => ro.disconnect();
+  }, []);
+
   const enter = () => {
     const el = ref.current;
     if (el) scrollToY(el.offsetTop + el.offsetHeight - window.innerHeight);
@@ -89,7 +106,7 @@ export default function HeroScene({ wedding }) {
 
   return (
     <section ref={ref} className="cv-auto relative h-[185svh] bg-[#D9A577] sm:h-[260svh]" aria-label={t('invitationAria')}>
-      <div className="stage sticky top-0 h-[100svh] w-full overflow-hidden bg-ivory">
+      <div ref={stageRef} className="stage sticky top-0 h-[100svh] w-full overflow-hidden bg-ivory">
         {/* 1 · Sky */}
         <ArtLayer image={artwork.sky} style={{ y: skyY, scale: skyScale, transformOrigin: '50% 100%' }}>
           <SkyArt key={`SkyArt-1-${animateBig}`} animate={animateBig} />
@@ -123,8 +140,8 @@ export default function HeroScene({ wedding }) {
           imageClassName="h-auto w-full"
           style={{ x: urnLeftX, y: urnY, scale: urnScale, transformOrigin: '0% 100%' }}
         >
-          <FloralUrn key={`FloralUrn-4-${animate}`} className="h-auto w-full md:drop-shadow-[0_18px_30px_rgba(80,30,10,0.35)]" seed={3} animate={animate} />
-          <Diya key={`Diya-5-${animate}`} className="absolute bottom-[2%] right-[-38%] hidden w-[44%] md:block" animate={animate} seed={4} />
+          <FloralUrn className="h-auto w-full md:drop-shadow-[0_18px_30px_rgba(80,30,10,0.35)]" seed={3} animate={animate} />
+          <Diya className="absolute bottom-[2%] right-[-38%] hidden w-[44%] md:block" animate={animateBig} seed={4} />
         </ArtLayer>
         <ArtLayer
           image={urnRightImage}
@@ -132,8 +149,8 @@ export default function HeroScene({ wedding }) {
           imageClassName={`h-auto w-full ${artwork.urnRight ? '' : '-scale-x-100'}`}
           style={{ x: urnRightX, y: urnY, scale: urnScale, transformOrigin: '100% 100%' }}
         >
-          <FloralUrn key={`FloralUrn-6-${animate}`} className="h-auto w-full -scale-x-100 md:drop-shadow-[0_18px_30px_rgba(80,30,10,0.35)]" seed={5} animate={animate} />
-          <Diya key={`Diya-7-${animate}`} className="absolute bottom-[2%] left-[-38%] hidden w-[44%] md:block" animate={animate} seed={9} />
+          <FloralUrn className="h-auto w-full -scale-x-100 md:drop-shadow-[0_18px_30px_rgba(80,30,10,0.35)]" seed={5} animate={animate} />
+          <Diya className="absolute bottom-[2%] left-[-38%] hidden w-[44%] md:block" animate={animateBig} seed={9} />
         </ArtLayer>
 
         {/* 7 · Toran garland framing the top edge */}
@@ -143,7 +160,7 @@ export default function HeroScene({ wedding }) {
           imageClassName="h-full w-full object-cover object-top"
           style={{ y: toranY }}
         >
-          <Toran key={`Toran-8-${animate}`} className="h-full w-full md:drop-shadow-[0_6px_10px_rgba(80,30,10,0.25)]" animate={animate} />
+          <Toran className="h-full w-full md:drop-shadow-[0_6px_10px_rgba(80,30,10,0.25)]" animate={animate} />
         </ArtLayer>
 
         {animate && (
@@ -155,7 +172,7 @@ export default function HeroScene({ wedding }) {
         {/* Typography overlay */}
         <HeroTitle wedding={wedding} style={{ opacity: titleOpacity, y: titleY, scale: titleScale }} />
 
-        <ScrollIndicator style={{ opacity: cueOpacity }} onClick={enter} />
+        <ScrollIndicator style={{ opacity: cueOpacity, visibility: cueFits ? undefined : 'hidden' }} onClick={enter} />
 
         {/* Light pouring from the doorway, then fade to ivory */}
         <motion.div

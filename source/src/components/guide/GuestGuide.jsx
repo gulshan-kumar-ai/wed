@@ -28,7 +28,7 @@ function TravelIcon() {
   return (
     <svg {...iconProps}>
       <GuideGold />
-      <path d="M8 44 H56" />
+      <path d="M8 44 H56" stroke="#BF9E3D" />
       <path d="M12 44 V30 a4 4 0 0 1 4 -4 H40 l8 8 h4 a4 4 0 0 1 4 4 V44" fill="#E67E22" fillOpacity="0.12" />
       <circle cx="20" cy="46" r="5" fill="#FDF8F0" />
       <circle cx="46" cy="46" r="5" fill="#FDF8F0" />
@@ -56,7 +56,8 @@ function HospitalityIcon() {
     <svg {...iconProps}>
       <GuideGold />
       <path d="M12 34 c0 -10 8 -18 20 -18 s20 8 20 18" fill="#E67E22" fillOpacity="0.12" />
-      <path d="M8 34 H56" />
+      {/* plain gold: a box-relative gradient paints nothing on a line with no height */}
+      <path d="M8 34 H56" stroke="#BF9E3D" />
       <path d="M32 16 v-4 M28 12 h8" stroke="#A93226" />
       <path d="M18 44 c4 6 10 8 14 8 s10 -2 14 -8" />
       <path d="M24 34 v4 a8 8 0 0 0 16 0 v-4" stroke="#A93226" strokeWidth="1.6" />

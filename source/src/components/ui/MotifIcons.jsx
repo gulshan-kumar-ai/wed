@@ -9,6 +9,10 @@ const base = {
   strokeLinejoin: 'round',
 };
 
+// Straight lines take plain gold (the gradient's midpoint): a box-relative gradient paints nothing
+// on a line with no height.
+const LINE_GOLD = '#BF9E3D';
+
 function Gold() {
   return (
     <defs>
@@ -29,8 +33,8 @@ export function LotusIcon(props) {
       <path d="M32 46 C42 44 49 36 50 26 C42 28 36 34 32 46 Z" />
       <path d="M32 46 C20 48 10 44 6 36 C16 34 26 38 32 46 Z" />
       <path d="M32 46 C44 48 54 44 58 36 C48 34 38 38 32 46 Z" />
-      <path d="M14 52 H50" />
-      <path d="M20 56 H44" strokeWidth="1.4" />
+      <path d="M14 52 H50" stroke={LINE_GOLD} />
+      <path d="M20 56 H44" stroke={LINE_GOLD} strokeWidth="1.4" />
     </svg>
   );
 }
@@ -71,7 +75,7 @@ export function SacredFireIcon(props) {
       <path d="M32 26 C35 31 36 35 34 40 M30 32 C28 35 28 38 30 41" stroke="#A93226" strokeWidth="1.6" />
       <path d="M12 44 H52 L48 50 H16 Z" />
       <path d="M18 50 L14 58 H50 L46 50" />
-      <path d="M24 54 H40" strokeWidth="1.2" />
+      <path d="M24 54 H40" stroke={LINE_GOLD} strokeWidth="1.2" />
     </svg>
   );
 }

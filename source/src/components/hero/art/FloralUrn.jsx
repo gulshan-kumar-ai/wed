@@ -1,5 +1,4 @@
 import { useId, useMemo } from 'react';
-import { motion } from 'framer-motion';
 import { seeded } from '../../layout/random';
 
 const MARIGOLD = ['#E67E22', '#F39C12', '#F4B400'];
@@ -117,16 +116,15 @@ export default function FloralUrn({ className = '', seed = 3, animate = true }) 
 
       {/* Hanging marigold strands from the rim */}
       {[96, 160, 224].map((x, s) => (
-        <motion.g
+        <g
           key={x}
-          style={{ originX: 0.5, originY: 0 }}
-          animate={animate ? { rotate: [-2, 2, -2] } : undefined}
-          transition={{ duration: 4 + s, repeat: Infinity, ease: 'easeInOut' }}
+          className={animate ? 'amb amb-sway' : undefined}
+          style={animate ? { '--amp': '2deg', '--dur': `${4 + s}s` } : undefined}
         >
           {Array.from({ length: s === 1 ? 4 : 6 }, (_, k) => (
             <Marigold key={k} x={x} y={300 + k * 13} r={6.5} color={MARIGOLD[(k + s) % 3]} />
           ))}
-        </motion.g>
+        </g>
       ))}
     </svg>
   );

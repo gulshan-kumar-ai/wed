@@ -90,8 +90,10 @@ export default function ShareButton({ wedding, variant = 'footer' }) {
 
   const shareWhatsApp = () => window.open(`https://wa.me/?text=${encodeURIComponent(`${text}\n${url}`)}`, '_blank', 'noopener,noreferrer');
   const shareFacebook = () => window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`, '_blank', 'noopener,noreferrer');
-  const shareInstagram = async () => {
-    await copy('instagram');
+  // The copy starts first, inside the tap, but the new tab opens without waiting for it: after an
+  // await, iPhones treat window.open as a pop-up and block it.
+  const shareInstagram = () => {
+    copy('instagram');
     window.open('https://www.instagram.com/', '_blank', 'noopener,noreferrer');
   };
 
@@ -125,8 +127,10 @@ export default function ShareButton({ wedding, variant = 'footer' }) {
             initial={{ opacity: 0, y: bar ? -4 : 4 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
+            // Centred through Framer Motion's own x: its transform replaces a Tailwind translate class
+            style={bar ? undefined : { x: '-50%' }}
             className={`absolute z-30 w-max max-w-[16rem] rounded-lg bg-charcoal/90 px-3 py-2 font-sans text-[13px] text-ivory shadow-lg ${
-              bar ? 'right-0 top-full mt-2' : 'left-1/2 top-full mt-2 -translate-x-1/2'
+              bar ? 'right-0 top-full mt-2' : 'left-1/2 top-full mt-2'
             }`}
           >
             {t('instagramCopied')}
@@ -141,8 +145,9 @@ export default function ShareButton({ wedding, variant = 'footer' }) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: bar ? -8 : 8, scale: 0.97 }}
             transition={{ duration: 0.16 }}
+            style={bar ? undefined : { x: '-50%' }}
             className={`absolute z-30 w-64 rounded-xl border border-gold/60 bg-ivory p-1.5 shadow-[0_18px_40px_rgba(44,34,30,0.28)] ${
-              bar ? 'right-0 top-full mt-2' : 'bottom-full left-1/2 mb-2 -translate-x-1/2'
+              bar ? 'right-0 top-full mt-2' : 'bottom-full left-1/2 mb-2'
             }`}
           >
             {canShare && (

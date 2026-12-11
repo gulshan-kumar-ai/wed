@@ -268,7 +268,7 @@ export const wedding = {
   venues: [
     {
       id: 'residence',
-      tab: 'Pamoora House · Haldi',
+      tab: 'Pamoora House · Baraat', // the Haldi is at the hall (see its event)
       name: 'Pamoora House',
       address: 'Kunri, District Umerkot, Sindh',
       mapQuery: '5HF8+WMG, Kunri, Pakistan',

@@ -17,8 +17,13 @@ export function usePauseOffscreen(selector, deps) {
 
     const pause = (part) => {
       if (paused.has(part)) return;
+      // `.amb` loops are left to CSS: their scenes drop them off-screen already, and once paused from
+      // script a CSS animation no longer follows the CSS that holds it during a scroll (see useScrollingFlag)
       const anims = (part.getAnimations?.({ subtree: true }) ?? []).filter(
-        (a) => a.playState === 'running' && a.effect?.getTiming?.().iterations === Infinity,
+        (a) =>
+          a.playState === 'running' &&
+          a.effect?.getTiming?.().iterations === Infinity &&
+          !a.effect.target?.classList?.contains('amb'),
       );
       anims.forEach((a) => a.pause());
       // SVG <animate> elements run on the time of their outermost <svg>

@@ -1,4 +1,3 @@
-import { motion } from 'framer-motion';
 
 const MARIGOLD = ['#E67E22', '#F4B400', '#F39C12'];
 
@@ -64,18 +63,17 @@ export default function Toran({ className = '', animate = true }) {
 
       {/* Hanging strands with brass bells */}
       {nodes.map((x, s) => (
-        <motion.g
+        <g
           key={x}
-          style={{ originX: 0.5, originY: 0 }}
-          animate={animate ? { rotate: [-2.5, 2.5, -2.5] } : undefined}
-          transition={{ duration: 3.6 + (s % 3) * 0.7, repeat: Infinity, ease: 'easeInOut' }}
+          className={animate ? 'amb amb-sway' : undefined}
+          style={animate ? { '--amp': '2.5deg', '--dur': `${3.6 + (s % 3) * 0.7}s` } : undefined}
         >
           {Array.from({ length: 8 }, (_, k) => (
             <Bloom key={k} x={x} y={18 + k * 15} r={8} i={k + s} />
           ))}
           <path d={`M${x - 8} 146 Q${x} 128 ${x + 8} 146 Z`} fill="#D4AF37" />
           <circle cx={x} cy="148" r="2.6" fill="#9C7A1E" />
-        </motion.g>
+        </g>
       ))}
     </svg>
   );

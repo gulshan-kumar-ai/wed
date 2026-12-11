@@ -7,6 +7,7 @@ export default function ScrollIndicator({ style, onClick, label }) {
   const cue = label || t('scroll');
   return (
     <motion.div
+      data-scroll-cue=""
       className="absolute inset-x-0 bottom-[max(1rem,2.5svh,env(safe-area-inset-bottom))] z-30 flex justify-center short:hidden"
       style={style}
       initial={{ opacity: 0, y: 12 }}
@@ -23,11 +24,7 @@ export default function ScrollIndicator({ style, onClick, label }) {
         </span>
         {/* On short screens a shorter line, so the cue stays clear of the dates above it */}
         <span className="relative block h-12 w-px overflow-hidden bg-charcoal/20 [@media(max-height:700px)]:h-7 short:hidden">
-          <motion.span
-            className="absolute left-[-1px] top-0 h-3 w-[3px] rounded-full bg-gradient-to-b from-gold to-saffron"
-            animate={{ y: ['-100%', '400%'] }}
-            transition={{ duration: 1.8, repeat: Infinity, ease: [0.65, 0, 0.35, 1] }}
-          />
+          <span className="amb-bead absolute left-[-1px] top-0 h-3 w-[3px] rounded-full bg-gradient-to-b from-gold to-saffron" />
         </span>
       </button>
     </motion.div>

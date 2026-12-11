@@ -14,7 +14,9 @@ const container = {
 
 const rise = {
   hidden: { opacity: 0, y: 22, filter: 'blur(6px)' },
-  show: { opacity: 1, y: 0, filter: 'blur(0px)', transition: { duration: 1.1, ease: [0.22, 1, 0.36, 1] } },
+  // Clear the filter once risen: even blur(0px) left in place made the turning Om medallion
+  // inside redraw the whole title on every frame.
+  show: { opacity: 1, y: 0, filter: 'blur(0px)', transition: { duration: 1.1, ease: [0.22, 1, 0.36, 1] }, transitionEnd: { filter: 'none' } },
 };
 
 /** Honorific (Dr., Engr.) set before the full name; names stay left-to-right in every language. */
@@ -46,6 +48,7 @@ export default function HeroTitle({ wedding, style }) {
 
   return (
     <motion.div
+      data-hero-title=""
       style={style}
       className="absolute inset-x-0 top-0 z-20 flex flex-col items-center px-5 pt-[clamp(60px,10svh,112px)] text-center will-change-transform short:pt-[14svh]"
     >

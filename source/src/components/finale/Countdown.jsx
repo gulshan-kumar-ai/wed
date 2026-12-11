@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useLanguage } from '../../i18n';
 import { formatDay, formatTime } from '../events/calendar';
@@ -45,20 +45,41 @@ function Unit({ value, label, short, pad = 2 }) {
 export default function Countdown({ target, arrivedMessage, timeZone = 'Asia/Karachi' }) {
   const [left, setLeft] = useState(() => remaining(target));
   const { t, language } = useLanguage();
+  const ref = useRef(null);
+  const [near, setNear] = useState(false);
+
+  // Tick only while the countdown is on or near the screen: elsewhere on the page the
+  // flipping digits would keep a phone busy every second for nothing.
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !('IntersectionObserver' in window)) {
+      setNear(true);
+      return undefined;
+    }
+    const io = new IntersectionObserver(([entry]) => setNear(entry.isIntersecting), { rootMargin: '50% 0px 50% 0px' });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   useEffect(() => {
+    if (!near) return undefined;
+    setLeft(remaining(target));
     const id = setInterval(() => setLeft(remaining(target)), 1000);
     return () => clearInterval(id);
-  }, [target]);
+  }, [target, near]);
 
   if (left.done) {
-    return <p className="font-display text-[clamp(1.6rem,4vw,2.4rem)] italic text-gold-light">{arrivedMessage}</p>;
+    return (
+      <p ref={ref} className="font-display text-[clamp(1.6rem,4vw,2.4rem)] italic text-gold-light">
+        {arrivedMessage}
+      </p>
+    );
   }
 
   const when = `${formatDay(target, timeZone, language)}${t('comma')}${formatTime(target, timeZone, language)}`;
 
   return (
-    <div role="timer" aria-label={t('countdownTo', { date: when })} className="w-full">
+    <div ref={ref} role="timer" aria-label={t('countdownTo', { date: when })} className="w-full">
       <div className="mx-auto grid max-w-2xl grid-cols-4 gap-2 sm:gap-4" aria-hidden="true">
         <Unit value={left.days} label={t('days')} short={t('daysShort')} pad={left.days > 99 ? 3 : 2} />
         <Unit value={left.hours} label={t('hours')} short={t('hoursShort')} />

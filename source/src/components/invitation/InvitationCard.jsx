@@ -253,7 +253,7 @@ export default function InvitationCard({ wedding }) {
               {invitation.quote && (
                 <blockquote className="mt-[0.6em] w-full max-w-[28em] border-y border-gold/40 px-[0.6em] py-[0.55em]">
                   <p className="font-display text-[1.02em] italic leading-snug text-ivory/95">
-                    "{invitation.quote}"
+                    “{invitation.quote}”
                   </p>
                   {invitation.quoteBy && (
                     <cite className="mt-[0.35em] block font-caps text-[12px] font-semibold not-italic tracking-[0.16em] text-saffron-light">

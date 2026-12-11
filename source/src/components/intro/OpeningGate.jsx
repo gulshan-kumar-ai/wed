@@ -124,7 +124,7 @@ export default function OpeningGate({ wedding, guest, onOpen, onDone }) {
           <div className="flex flex-col items-center short:flex-1">
             <LanguageSwitcher tone="dark" />
 
-            <OmMedallion className="mt-[1.6svh] h-[clamp(2.25rem,6.5svh,5.5rem)] w-[clamp(2.25rem,6.5svh,5.5rem)] drop-shadow-[0_4px_14px_rgba(0,0,0,0.45)] short:hidden" />
+            <OmMedallion className="mt-[1.6svh] h-[clamp(2.25rem,6.5svh,5.5rem)] w-[clamp(2.25rem,6.5svh,5.5rem)] short:hidden" shadow="drop-shadow-[0_4px_14px_rgba(0,0,0,0.45)]" />
             {wedding.invocation && (
               <p dir="ltr" className="mt-[1svh] font-display text-[clamp(0.9rem,2.4svh,1.2rem)] font-semibold tracking-[0.12em] text-gold-light short:mt-2 short:whitespace-nowrap short:text-sm">
                 {wedding.invocation}
@@ -181,8 +181,10 @@ export default function OpeningGate({ wedding, guest, onOpen, onDone }) {
                 <span aria-hidden="true">♪ </span>
                 {t('gateMusic')} ·
               </span>
+              {/* data-music-toggle: this tap sets the music itself, so the first-tap start leaves it alone */}
               <button
                 type="button"
+                data-music-toggle=""
                 onClick={() => open(false)}
                 className="min-h-[44px] px-1.5 underline decoration-gold/60 underline-offset-4 hover:text-ivory focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-light"
               >

@@ -1,5 +1,4 @@
 import { useMemo } from 'react';
-import { motion } from 'framer-motion';
 import ArtBoard from '../../layout/ArtBoard';
 import { seeded } from '../../layout/random';
 import { DiyaDefs, DiyaGlyph } from '../../hero/art/Diya';
@@ -68,13 +67,13 @@ export default function LotusForegroundArt({ animate = true }) {
         return (
           <g key={i}>
             <ellipse cx={x + 20 * s} cy={y + 14 * s} rx={60 * s} ry={22 * s} fill="url(#diya-reflect)" />
-            <motion.g
-              animate={animate ? { y: [0, -3 * s - 1, 0] } : undefined}
-              transition={{ duration: 3 + (i % 4) * 0.6, repeat: Infinity, ease: 'easeInOut', delay: i * 0.3 }}
+            <g
+              className={animate ? 'amb amb-bob' : undefined}
+              style={animate ? { '--bob': `${-3 * s - 1}px`, '--dur': `${3 + (i % 4) * 0.6}s`, '--delay': `${i * 0.3}s` } : undefined}
             >
               <ellipse cx={x} cy={y + 8 * s} rx={44 * s} ry={10 * s} fill="#2F5A34" />
               <DiyaGlyph x={x} y={y} scale={s} animate={animate} seed={i} />
-            </motion.g>
+            </g>
           </g>
         );
       })}

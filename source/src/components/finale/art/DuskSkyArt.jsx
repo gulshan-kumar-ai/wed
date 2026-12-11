@@ -1,5 +1,4 @@
 import { useMemo } from 'react';
-import { motion } from 'framer-motion';
 import ArtBoard from '../../layout/ArtBoard';
 import { seeded } from '../../layout/random';
 
@@ -63,18 +62,17 @@ export default function DuskSkyArt({ animate = true }) {
 
       {/* Sky lanterns drifting upward */}
       {lanterns.map(([x, delay], i) => (
-        <motion.g
+        <g
           key={x}
-          initial={{ y: 180, opacity: 0 }}
-          animate={animate ? { y: [180, -220], opacity: [0, 1, 1, 0] } : { y: -40 + i * 30, opacity: 0.9 }}
-          transition={{ duration: 26 + i * 4, delay, repeat: Infinity, ease: 'linear', opacity: { duration: 26 + i * 4, delay, repeat: Infinity, times: [0, 0.12, 0.8, 1] } }}
+          className={animate ? 'amb amb-lantern' : undefined}
+          style={animate ? { '--dur': `${26 + i * 4}s`, '--delay': `${delay}s` } : { transform: `translateY(${-40 + i * 30}px)`, opacity: 0.9 }}
         >
           <g transform={`translate(${x} 260)`}>
             <circle r="22" fill="url(#lantern-glow)" />
             <path d="M-6 -8 h12 l2 14 h-16 z" fill="#FFB75E" />
             <rect x="-5" y="6" width="10" height="2" fill="#E67E22" />
           </g>
-        </motion.g>
+        </g>
       ))}
     </ArtBoard>
   );

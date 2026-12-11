@@ -171,6 +171,251 @@ html.lenis body {
   }
 }
 
+/* ── Ambient loops ────────────────────────────────────────────────────────
+   Plain CSS rather than Framer Motion loops, which run JavaScript on every frame
+   and made phones stutter. The ones on whole elements (petals, peacocks, music
+   bars, the scroll bead, the Om ring) run on the GPU. Components add the class
+   only while their scene is near the screen. */
+.amb {
+  animation-duration: var(--dur, 4s);
+  animation-delay: var(--delay, 0s);
+  animation-iteration-count: infinite;
+  animation-timing-function: ease-in-out;
+  animation-fill-mode: backwards;
+}
+svg .amb {
+  transform-box: fill-box;
+}
+/* Loops inside SVG art need the main thread every frame: hold them while the page scrolls (see useScrollingFlag) */
+.is-scrolling svg .amb {
+  animation-play-state: paused;
+}
+/* Garlands and jasmine strings swinging from their top */
+.amb-sway {
+  animation-name: amb-sway;
+  transform-origin: 50% 0;
+}
+@keyframes amb-sway {
+  0%,
+  100% {
+    transform: rotate(calc(var(--amp, 2deg) * -1));
+  }
+  50% {
+    transform: rotate(var(--amp, 2deg));
+  }
+}
+/* Diya: the glow breathes, the flame flickers from its base */
+.amb-glow {
+  animation-name: amb-glow;
+}
+@keyframes amb-glow {
+  0%,
+  100% {
+    opacity: 0.7;
+  }
+  25% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.78;
+  }
+  75% {
+    opacity: 0.95;
+  }
+}
+.amb-flame {
+  animation-name: amb-flame;
+  transform-origin: 50% 100%;
+}
+@keyframes amb-flame {
+  0%,
+  100% {
+    transform: scale(1, 1) rotate(-2deg);
+  }
+  25% {
+    transform: scale(0.92, 1.14) rotate(3deg);
+  }
+  50% {
+    transform: scale(1.04, 0.94) rotate(-1deg);
+  }
+  75% {
+    transform: scale(0.96, 1.08) rotate(2deg);
+  }
+}
+/* Floating diyas bobbing on the pond; --bob is the rise in art units */
+.amb-bob {
+  animation-name: amb-bob;
+}
+@keyframes amb-bob {
+  50% {
+    transform: translateY(var(--bob, -3px));
+  }
+}
+.amb-shimmer {
+  animation-name: amb-shimmer;
+}
+@keyframes amb-shimmer {
+  50% {
+    transform: translateX(14px);
+  }
+}
+.amb-trunk {
+  animation-name: amb-trunk;
+  transform-origin: 30% 0;
+}
+@keyframes amb-trunk {
+  25% {
+    transform: rotate(-3deg);
+  }
+  50% {
+    transform: rotate(0deg);
+  }
+  75% {
+    transform: rotate(2deg);
+  }
+}
+.amb-train {
+  animation-name: amb-train;
+  transform-origin: 0 0;
+}
+@keyframes amb-train {
+  25% {
+    transform: rotate(1.6deg);
+  }
+  50% {
+    transform: rotate(0deg);
+  }
+  75% {
+    transform: rotate(-1deg);
+  }
+}
+/* Peacock head: a look round now and then */
+.amb-look {
+  animation-name: amb-look;
+  transform-origin: 30% 100%;
+}
+@keyframes amb-look {
+  0%,
+  40%,
+  78%,
+  100% {
+    transform: rotate(0deg);
+  }
+  48%,
+  70% {
+    transform: rotate(-6deg);
+  }
+}
+/* Peacocks strutting: --walk is how far, in % of their own width (negative walks left first) */
+.amb-strut {
+  animation-name: amb-strut;
+}
+@keyframes amb-strut {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  33% {
+    transform: translateX(calc(var(--walk, 5%) * -1));
+  }
+  66% {
+    transform: translateX(var(--walk, 5%));
+  }
+}
+.amb-hop {
+  animation-name: amb-hop;
+}
+@keyframes amb-hop {
+  0%,
+  50%,
+  100% {
+    transform: translateY(0);
+  }
+  25% {
+    transform: translateY(var(--hop1, -3px));
+  }
+  75% {
+    transform: translateY(var(--hop2, -2px));
+  }
+}
+/* Sky lanterns rising through the dusk */
+.amb-lantern {
+  animation-name: amb-lantern;
+  animation-timing-function: linear;
+}
+@keyframes amb-lantern {
+  0% {
+    transform: translateY(180px);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-220px);
+    opacity: 0;
+  }
+}
+/* Rose and marigold petals falling through the hero; --sway is the side-to-side drift */
+.amb-petal {
+  animation-name: amb-petal;
+  animation-timing-function: linear;
+  will-change: transform, opacity;
+}
+@keyframes amb-petal {
+  0% {
+    transform: translate3d(0, -10vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  33.3% {
+    transform: translate3d(var(--sway, 30px), 30vh, 0) rotate(calc(var(--spin, 360deg) * 0.333));
+    opacity: 0.9;
+  }
+  66.6% {
+    transform: translate3d(calc(var(--sway, 30px) * -0.6), 70vh, 0) rotate(calc(var(--spin, 360deg) * 0.666));
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate3d(calc(var(--sway, 30px) * 0.4), 110vh, 0) rotate(var(--spin, 360deg));
+    opacity: 0;
+  }
+}
+/* The "scroll to enter" bead travelling down its line */
+.amb-bead {
+  animation: amb-bead 1.8s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+@keyframes amb-bead {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(400%);
+  }
+}
+/* Music bars: scaled, not resized, so nothing is laid out again on every frame */
+.amb-eq {
+  animation-name: amb-eq;
+  transform-origin: 50% 100%;
+}
+@keyframes amb-eq {
+  0%,
+  100% {
+    transform: scaleY(0.3);
+  }
+  25% {
+    transform: scaleY(var(--peak, 1));
+  }
+  50% {
+    transform: scaleY(0.45);
+  }
+  75% {
+    transform: scaleY(calc(var(--peak, 1) * 0.8));
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -213,7 +458,7 @@ html.lenis body {
     --inv-base: 17px;
   }
 }
-/* Phone on its side: an open, two-page card (the request and the date beside the couples) */
+/* Phone on its side: an open, two-page card (the request and the closing words beside the couples) */
 @media (orientation: landscape) and (max-height: 500px) {
   .inv-card {
     --inv-base: 14px;
@@ -223,7 +468,7 @@ html.lenis body {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
     grid-template-areas:
       'head couples'
-      'when close';
+      'close couples';
     column-gap: 2.2em;
     row-gap: 0.9em;
     align-items: center;
@@ -233,9 +478,6 @@ html.lenis body {
   }
   .inv-couples {
     grid-area: couples;
-  }
-  .inv-when {
-    grid-area: when;
   }
   .inv-close {
     grid-area: close;

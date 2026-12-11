@@ -1,4 +1,3 @@
-import { motion } from 'framer-motion';
 import ArtBoard from '../../layout/ArtBoard';
 import { mehrabPath } from '../../layout/mehrab';
 
@@ -155,9 +154,9 @@ export default function PavilionPondArt({ animate = true }) {
       <ellipse cx="720" cy={WATERLINE + 90} rx="220" ry="110" fill="url(#light-column)" />
 
       {/* Shimmer lines across the water */}
-      <motion.g
-        animate={animate ? { x: [0, 14, 0] } : undefined}
-        transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }}
+      <g
+        className={animate ? 'amb amb-shimmer' : undefined}
+        style={{ '--dur': '7s' }}
         stroke="#FFD9A0"
         strokeLinecap="round"
         opacity="0.35"
@@ -168,7 +167,7 @@ export default function PavilionPondArt({ animate = true }) {
           const x = 600 + ((i * 53) % 240) - w / 2;
           return <line key={i} x1={x} y1={y} x2={x + w} y2={y} strokeWidth={1 + (i % 3) * 0.5} />;
         })}
-      </motion.g>
+      </g>
 
       <Pavilion twinkle={animate} />
       <rect x="0" y={WATERLINE - 1} width="1440" height="2" fill="#F0985C" opacity="0.35" />

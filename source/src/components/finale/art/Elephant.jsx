@@ -1,5 +1,4 @@
 import { useId } from 'react';
-import { motion } from 'framer-motion';
 
 /** Scalloped hem from (x1, y) to (x2, y), going right → left. */
 function hem(x1, x2, y, w = 24) {
@@ -93,16 +92,12 @@ export default function Elephant({ className = '', flip = false, animate = true 
       ))}
 
       {/* Trunk, swaying gently, with painted bands */}
-      <motion.g
-        style={{ originX: 0.3, originY: 0 }}
-        animate={animate ? { rotate: [0, -3, 0, 2, 0] } : undefined}
-        transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
-      >
+      <g className={animate ? 'amb amb-trunk' : undefined} style={{ '--dur': '6s' }}>
         <path d="M368 170 C394 208 398 256 390 292 C388 304 398 310 406 300 L412 306 C400 322 376 318 376 296 C382 258 378 218 352 190 Z" fill={`url(#${skin})`} />
         {[0, 1, 2, 3].map((i) => (
           <path key={i} d={`M${376 + i * 3} ${214 + i * 22} q12 2 18 -4`} stroke="#F4B400" strokeWidth="2.5" fill="none" strokeLinecap="round" opacity="0.85" />
         ))}
-      </motion.g>
+      </g>
 
       {/* Tusk */}
       <path d="M368 198 C386 212 402 212 412 202 C404 218 382 220 362 206 Z" fill="#F7F0E1" />

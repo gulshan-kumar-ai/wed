@@ -195,10 +195,14 @@ export function useAmbientAudio({ src, volume = 0.8, title, artist }) {
         return;
       }
       if (modeRef.current === 'file' && audio) {
-        audio.play().catch(() => {
-          wantRef.current = false;
-          setPlaying(false);
-        });
+        audio
+          .play()
+          // back to full level: leaving mid-fade would otherwise keep it quiet for the rest of the visit
+          .then(() => wantRef.current && fadeTo(audio, volume))
+          .catch(() => {
+            wantRef.current = false;
+            setPlaying(false);
+          });
       } else if (droneRef.current) {
         ctxRef.current?.resume().catch(() => {});
         droneRef.current.start();

@@ -18,6 +18,7 @@ import CurtainTransition from './components/intro/CurtainTransition';
 import WelcomeBack from './components/intro/WelcomeBack';
 import { jumpToY, scrollToSection, useSmoothScroll } from './hooks/useSmoothScroll';
 import { usePauseOffscreen } from './hooks/usePauseOffscreen';
+import { useScrollingFlag } from './hooks/useScrollingFlag';
 import { wedding } from './config/wedding';
 import { localizeWedding } from './config/wedding.i18n';
 import { LanguageProvider, useLanguage } from './i18n';
@@ -37,6 +38,7 @@ const cancelIdle = (id) => (window.cancelIdleCallback ? window.cancelIdleCallbac
 
 function AppContent() {
   useSmoothScroll();
+  useScrollingFlag();
   const { t, language } = useLanguage();
   const audio = useAudio();
   const boot = getBoot(wedding.rsvp.maxGuests);

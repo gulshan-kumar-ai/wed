@@ -1,5 +1,4 @@
 import { useId } from 'react';
-import { motion } from 'framer-motion';
 
 // Train feathers: [angle° (90 = straight down), length]
 const FEATHERS = [
@@ -50,17 +49,13 @@ export default function Peacock({ className = '', animate = true, flip = false }
 
       <g transform="translate(40 0)">
         {/* Train, swaying gently */}
-        <motion.g
-          style={{ originX: 0, originY: 0 }}
-          animate={animate ? { rotate: [0, 1.6, 0, -1, 0] } : undefined}
-          transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }}
-        >
+        <g className={animate ? 'amb amb-train' : undefined} style={{ '--dur': '7s' }}>
           <g transform="translate(142 132)">
             {FEATHERS.map(([a, l], i) => (
               <Feather key={i} angle={a} len={l} ids={ids} />
             ))}
           </g>
-        </motion.g>
+        </g>
 
         {/* Body */}
         <path d="M134 130 C144 102 182 92 200 110 C212 124 202 148 180 150 C160 152 140 144 134 130 Z" fill={`url(#${ids.blue})`} />
@@ -71,11 +66,7 @@ export default function Peacock({ className = '', animate = true, flip = false }
         ))}
 
         {/* Neck + head, with an occasional look-around */}
-        <motion.g
-          style={{ originX: 0.3, originY: 1 }}
-          animate={animate ? { rotate: [0, 0, -6, -6, 0, 0] } : undefined}
-          transition={{ duration: 9, repeat: Infinity, ease: 'easeInOut', times: [0, 0.4, 0.48, 0.7, 0.78, 1] }}
-        >
+        <g className={animate ? 'amb amb-look' : undefined} style={{ '--dur': '9s' }}>
           <path d="M182 118 C188 96 180 78 189 60 L204 63 C199 80 206 100 202 118 Z" fill={`url(#${ids.blue})`} />
           <circle cx="197" cy="56" r="10.5" fill="#1E56B0" />
           <path d="M206 53 L219 58 L206 61 Z" fill="#9C8A6A" />
@@ -93,7 +84,7 @@ export default function Peacock({ className = '', animate = true, flip = false }
               </g>
             );
           })}
-        </motion.g>
+        </g>
 
         {/* Feet gripping the rail */}
         <path d="M170 148 L168 153 M164 153 h9 M184 148 L185 153 M180 153 h9" stroke="#7F6E52" strokeWidth="2.6" strokeLinecap="round" />

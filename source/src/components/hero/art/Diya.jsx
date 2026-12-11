@@ -1,5 +1,3 @@
-import { motion } from 'framer-motion';
-
 /** Gradients used by <DiyaGlyph>. Include once inside the <defs> of any SVG that draws diyas. */
 export function DiyaDefs() {
   return (
@@ -33,29 +31,24 @@ export function DiyaGlyph({ x = 0, y = 0, scale = 1, animate = true, seed = 0 })
   const delay = ((seed * 53) % 10) / 10;
   return (
     <g transform={`translate(${x} ${y}) scale(${scale})`}>
-      <motion.circle
+      <circle
         cx="27"
         cy="-34"
         r="54"
         fill="url(#diya-glow)"
-        animate={animate ? { opacity: [0.7, 1, 0.78, 0.95, 0.7] } : undefined}
-        transition={{ duration: dur * 2.2, repeat: Infinity, ease: 'easeInOut', delay }}
+        className={animate ? 'amb amb-glow' : undefined}
+        style={animate ? { '--dur': `${dur * 2.2}s`, '--delay': `${delay}s` } : undefined}
       />
       <ellipse cx="0" cy="9" rx="13" ry="3.5" fill="#8C6A1C" />
       <path d="M-30 -14 Q-26 6 0 8 Q24 6 36 -19 Q16 -12 0 -12 Q-16 -12 -30 -14 Z" fill="url(#diya-brass)" />
       <ellipse cx="2" cy="-12.8" rx="24" ry="2.4" fill="#6E4310" opacity="0.85" />
       <path d="M-30 -14 Q-16 -12 0 -12 Q16 -12 36 -19" fill="none" stroke="#FBEFC2" strokeWidth="1.4" />
       <g transform="translate(29 -17)">
-        <motion.path
+        <path
           d="M0 0 C-7 -6 -6 -18 0 -32 C6 -18 7 -6 0 0 Z"
           fill="url(#flame-grad)"
-          style={{ originX: 0.5, originY: 1 }}
-          animate={
-            animate
-              ? { scaleY: [1, 1.14, 0.94, 1.08, 1], scaleX: [1, 0.92, 1.04, 0.96, 1], rotate: [-2, 3, -1, 2, -2] }
-              : undefined
-          }
-          transition={{ duration: dur, repeat: Infinity, ease: 'easeInOut', delay }}
+          className={animate ? 'amb amb-flame' : undefined}
+          style={animate ? { '--dur': `${dur}s`, '--delay': `${delay}s` } : undefined}
         />
         <path d="M0 -2 C-3 -5 -2.5 -10 0 -15 C2.5 -10 3 -5 0 -2 Z" fill="#FFFDF2" />
       </g>

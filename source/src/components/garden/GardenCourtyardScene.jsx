@@ -40,6 +40,7 @@ export default function GardenCourtyardScene({ wedding }) {
   const { t } = useLanguage();
   const animate = useAmbient(ref);
   const reduceMotion = useReducedMotion();
+  const strut = animate && !reduceMotion;
   const g = artwork.garden;
 
   // The garden slides in under the last 30vh of the temple walk-in and fades in over the
@@ -75,26 +76,21 @@ export default function GardenCourtyardScene({ wedding }) {
           <GardenForeground />
         </ArtLayer>
         <motion.div className="pointer-events-none absolute inset-0" style={{ y: railY }} aria-hidden="true">
-          <motion.div
-            className="absolute"
-            style={{ ...peacockBox, left: PEACOCK_INSET }}
-            animate={animate && !reduceMotion ? { x: ['0%', '-5%', '5%', '0%'], y: [0, -3, 0, -2, 0] } : undefined}
-            transition={{ duration: 9, repeat: Infinity, ease: 'easeInOut', times: [0, 0.33, 0.66, 1] }}
-          >
-            {g.peacock ? <img src={g.peacock} alt="" className="h-auto w-full" /> : <Peacock key={`Peacock-1-${animate}`} className="h-auto w-full" animate={animate} />}
-          </motion.div>
-          <motion.div
-            className="absolute"
-            style={{ ...peacockBox, right: PEACOCK_INSET }}
-            animate={animate && !reduceMotion ? { x: ['0%', '5%', '-5%', '0%'], y: [0, -2, 0, -3, 0] } : undefined}
-            transition={{ duration: 9.5, repeat: Infinity, ease: 'easeInOut', times: [0, 0.33, 0.66, 1] }}
-          >
-            {g.peacock ? (
-              <img src={g.peacock} alt="" className="h-auto w-full -scale-x-100" />
-            ) : (
-              <Peacock key={`Peacock-2-${animate}`} className="h-auto w-full" animate={animate} flip />
-            )}
-          </motion.div>
+          {/* Strut (side to side) and hop are CSS animations on two wrappers, so both run on the GPU */}
+          <div className={`absolute ${strut ? 'amb amb-strut' : ''}`} style={{ ...peacockBox, left: PEACOCK_INSET, '--walk': '5%', '--dur': '9s' }}>
+            <div className={strut ? 'amb amb-hop' : undefined} style={{ '--hop1': '-3px', '--hop2': '-2px', '--dur': '9s' }}>
+              {g.peacock ? <img src={g.peacock} alt="" className="h-auto w-full" /> : <Peacock className="h-auto w-full" animate={animate} />}
+            </div>
+          </div>
+          <div className={`absolute ${strut ? 'amb amb-strut' : ''}`} style={{ ...peacockBox, right: PEACOCK_INSET, '--walk': '-5%', '--dur': '9.5s' }}>
+            <div className={strut ? 'amb amb-hop' : undefined} style={{ '--hop1': '-2px', '--hop2': '-3px', '--dur': '9.5s' }}>
+              {g.peacock ? (
+                <img src={g.peacock} alt="" className="h-auto w-full -scale-x-100" />
+              ) : (
+                <Peacock className="h-auto w-full" animate={animate} flip />
+              )}
+            </div>
+          </div>
         </motion.div>
         <ArtLayer
           image={artwork.toran}
@@ -102,11 +98,11 @@ export default function GardenCourtyardScene({ wedding }) {
           imageClassName="h-full w-full object-cover object-top"
           style={{ y: toranY }}
         >
-          <Toran key={`Toran-3-${animate}`} className="h-full w-full md:drop-shadow-[0_6px_10px_rgba(80,30,10,0.25)]" animate={animate} />
+          <Toran className="h-full w-full md:drop-shadow-[0_6px_10px_rgba(80,30,10,0.25)]" animate={animate} />
         </ArtLayer>
 
         {/* Marigold petals + gold sparkles drifting through the scene */}
-        <PetalRain />
+        {animate && <PetalRain />}
 
         {/* Gentle dimming while the card is being read */}
         <motion.div className="absolute inset-0 bg-charcoal" style={{ opacity: dim }} aria-hidden="true" />

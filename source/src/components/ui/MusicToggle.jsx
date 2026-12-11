@@ -6,12 +6,10 @@ function Bars() {
   return (
     <span className="flex h-4 items-end gap-[3px]" aria-hidden="true">
       {[0.6, 1, 0.75, 0.9].map((h, i) => (
-        <motion.span
+        <span
           key={i}
-          className="w-[3px] rounded-full bg-crimson"
-          initial={{ height: '30%' }}
-          animate={{ height: ['30%', `${h * 100}%`, '45%', `${h * 80}%`, '30%'] }}
-          transition={{ duration: 1.3 + i * 0.15, repeat: Infinity, ease: 'easeInOut' }}
+          className="amb amb-eq h-full w-[3px] rounded-full bg-crimson"
+          style={{ '--peak': h, '--dur': `${1.3 + i * 0.15}s` }}
         />
       ))}
     </span>

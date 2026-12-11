@@ -18,9 +18,6 @@ export const weddingTranslations = {
     subtitle: 'دوہرا شاہی ملن',
     location: 'کنری، سندھ، پاکستان',
     dates: '16 تا 31 جنوری 2027',
-    family: {
-      blessings: 'بھگوان گنیش جی کی کرپا اور بزرگوں کے آشیرواد سے',
-    },
     invitation: {
       request: 'اجداد کی دعاؤں اور اللہ تعالیٰ کے فضل و کرم سے، ہم آپ کو اپنے لاڈلے بیٹوں کی شادی کی تقریب میں شرکت کی دعوت دیتے ہیں۔',
       dateLine: 'پیر 18 جنوری 2027',
@@ -90,8 +87,8 @@ export const weddingTranslations = {
       },
       {
         id: 'binayak-grouve',
-        title: 'گوراو بنایک',
-        short: 'گوراو بنایک',
+        title: 'Gaurav بنایک',
+        short: 'Gaurav بنایک',
         dressCode: 'روایتی',
         description: 'ڈاکٹر Grouve Kumar (Gaurav) کی مقدس بنایک (وِنایک پوجا) کی رسم — بارات سے پہلے بھگوان گنیش سے آشیرواد۔',
       },
@@ -114,14 +111,13 @@ export const weddingTranslations = {
         title: 'شاہی بارات — ڈاکٹر Grouve Kumar (Gaurav)',
         short: 'Grouve بارات',
         route: { from: 'کنری', to: 'ڈگری' },
-        image: { alt: 'بارات: سفید گھوڑے پر دولہا، ڈھول بجاتے اور ناچتے مہمان' },
         dressCode: 'شاہی روایتی',
         description: 'ڈاکٹر Grouve Kumar (Gaurav) کی شاہی بارات کنری سے روانہ ہو کر ڈگری کی طرف بڑھے گی، خاندان کی خوشیاں اور دعائیں دلہن کے گھر لے جاتے ہوئے۔',
       },
       {
         id: 'binayak-gulshan',
-        title: 'گلشن بنایک',
-        short: 'گلشن بنایک',
+        title: 'Gulshan بنایک',
+        short: 'Gulshan بنایک',
         dressCode: 'روایتی',
         description: 'انجینئر Gulshan Kumar کی مقدس بنایک (وِنایک پوجا) کی رسم — کراچی کی بارات سے پہلے بھگوان گنیش سے آشیرواد۔',
       },
@@ -130,7 +126,6 @@ export const weddingTranslations = {
         title: 'شاہی بارات — انجینئر Gulshan Kumar',
         short: 'Gulshan بارات',
         route: { from: 'کنری', to: 'کراچی' },
-        image: { alt: 'بارات: سفید گھوڑے پر دولہا، ڈھول بجاتے اور ناچتے مہمان' },
         dressCode: 'شاہی روایتی',
         description: 'انجینئر Gulshan Kumar کی شاہی بارات کنری سے کراچی تک سفر کرے گی، خاندان کی محبت اور دعائیں دلہن کے خاندان تک لے جاتے ہوئے۔',
       },
@@ -138,7 +133,7 @@ export const weddingTranslations = {
     venues: [
       {
         id: 'residence',
-        tab: 'Pamoora House · ہلدی',
+        tab: 'Pamoora House · بارات',
         address: 'کنری، ضلع عمرکوٹ، سندھ',
         landmarks: [
           'کنری میں Pamoora پریوار کی خاندانی رہائش گاہ',
@@ -148,7 +143,7 @@ export const weddingTranslations = {
       },
       {
         id: 'hall',
-        tab: 'الفتح میرج ہال · منڈپ',
+        tab: 'الفتح میرج ہال · دعوت',
         name: 'الفتح میرج ہال',
         address: 'کنری، ضلع عمرکوٹ، سندھ',
         landmarks: [
@@ -204,9 +199,6 @@ export const weddingTranslations = {
     subtitle: 'ٻٽو شاهي ميلاپ',
     location: 'ڪنري، سنڌ، پاڪستان',
     dates: '16 کان 31 جنوري 2027',
-    family: {
-      blessings: 'ڀڳوان گڻيش جي ڪرپا ۽ وڏڙن جي آشيرواد سان',
-    },
     invitation: {
       request: 'وڏڙن جي دعائن ۽ قادرِ مطلق جي فضل سان، اسين توهان کي پنهنجن لاڏلن پٽن جي شادي جي تقريب ۾ شرڪت جي دعوت ڏيون ٿا.',
       dateLine: 'سومر 18 جنوري 2027',
@@ -276,8 +268,8 @@ export const weddingTranslations = {
       },
       {
         id: 'binayak-grouve',
-        title: 'گوراو بنايڪ',
-        short: 'گوراو بنايڪ',
+        title: 'Gaurav بنايڪ',
+        short: 'Gaurav بنايڪ',
         dressCode: 'روايتي',
         description: 'ڊاڪٽر Grouve Kumar (Gaurav) جي مقدس بنايڪ (ونايڪ پوجا) جي رسم — جڃ کان اڳ ڀڳوان گڻيش کان آشيرواد.',
       },
@@ -300,14 +292,13 @@ export const weddingTranslations = {
         title: 'شاهي جڃ — ڊاڪٽر Grouve Kumar (Gaurav)',
         short: 'Grouve جڃ',
         route: { from: 'ڪنري', to: 'ڊگري' },
-        image: { alt: 'جڃ: اڇي گهوڙي تي گهوٽ، ڍول وڄائيندڙ ۽ نچندڙ مهمان' },
         dressCode: 'شاهي روايتي',
         description: 'ڊاڪٽر Grouve Kumar (Gaurav) جي شاهي جڃ ڪنري کان نڪري ڊگري ڏانهن وڃي ٿي، خاندان جون خوشيون ۽ دعائون ڪنوار جي گهر کڻي وڃي ٿي.',
       },
       {
         id: 'binayak-gulshan',
-        title: 'گلشن بنايڪ',
-        short: 'گلشن بنايڪ',
+        title: 'Gulshan بنايڪ',
+        short: 'Gulshan بنايڪ',
         dressCode: 'روايتي',
         description: 'انجنيئر Gulshan Kumar جي مقدس بنايڪ (ونايڪ پوجا) جي رسم — ڪراچي جڃ کان اڳ ڀڳوان گڻيش کان آشيرواد.',
       },
@@ -316,7 +307,6 @@ export const weddingTranslations = {
         title: 'شاهي جڃ — انجنيئر Gulshan Kumar',
         short: 'Gulshan جڃ',
         route: { from: 'ڪنري', to: 'ڪراچي' },
-        image: { alt: 'جڃ: اڇي گهوڙي تي گهوٽ، ڍول وڄائيندڙ ۽ نچندڙ مهمان' },
         dressCode: 'شاهي روايتي',
         description: 'انجنيئر Gulshan Kumar جي شاهي جڃ ڪنري کان ڪراچي تائين سفر ڪري ٿي، خاندان جي محبت ۽ دعائون ڪنوار جي خاندان تائين کڻي وڃي ٿي.',
       },
@@ -324,7 +314,7 @@ export const weddingTranslations = {
     venues: [
       {
         id: 'residence',
-        tab: 'Pamoora House · هلدي',
+        tab: 'Pamoora House · جڃ',
         address: 'ڪنري، ضلعو عمرڪوٽ، سنڌ',
         landmarks: [
           'ڪنري ۾ Pamoora پريوار جي خانداني رهائش',
@@ -334,7 +324,7 @@ export const weddingTranslations = {
       },
       {
         id: 'hall',
-        tab: 'الفتح ميرج هال · منڊپ',
+        tab: 'الفتح ميرج هال · دعوت',
         name: 'الفتح ميرج هال',
         address: 'ڪنري، ضلعو عمرڪوٽ، سنڌ',
         landmarks: [
