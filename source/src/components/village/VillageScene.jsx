@@ -1,19 +1,39 @@
 import { useRef, useState } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import Toran from '../hero/art/Toran';
-import Ornament from '../ui/Ornament';
 import { OmMedallion } from '../ui/SacredEmblem';
 import { useAmbient } from '../../hooks/useAmbient';
 
-/* The picture lives in public/art/village/ (relative paths, so the card also works from disk). */
-const CHOWK = { webp: 'art/village/om-chowk.webp', fallback: 'art/village/om-chowk.png', width: 1386, height: 1135 };
+/* Two views of the chowk in public/art/village/ (relative paths, so the card also works from disk) */
+const TOP = { webp: 'art/village/om-chowk-top.webp', fallback: 'art/village/om-chowk-top.png', width: 1240, height: 1122 };
+const FRONT = { webp: 'art/village/om-chowk.webp', fallback: 'art/village/om-chowk.png', width: 1240, height: 1015 };
+
+function View({ image, alt, onError }) {
+  return (
+    <picture>
+      <source srcSet={image.webp} type="image/webp" />
+      <img
+        src={image.fallback}
+        alt={alt}
+        width={image.width}
+        height={image.height}
+        loading="lazy"
+        decoding="async"
+        draggable="false"
+        onError={onError}
+        className="h-auto w-full drop-shadow-[0_18px_28px_rgba(110,50,20,0.28)]"
+      />
+    </picture>
+  );
+}
 
 /**
- * Our native village: Om Chowk in Chelhar, under a marigold toran in warm evening light.
+ * Our native village: Om Chowk in Chelhar, told by the camera alone.
  *
- * Built as a scroll stage like the other scenes (a tall section with a sticky screen inside),
- * so the chowk can later be moved around as the guest scrolls: everything is driven from `p`,
- * the scroll progress through the section (0 as the stage pins, 1 as it lets go).
+ * As the page arrives the camera comes down from above onto the chowk (the view that shows its
+ * top); then, while the screen holds, it circles round to the front and settles in close.
+ * A tall section with a sticky screen inside: `enter` runs while the section scrolls into view,
+ * `p` while it is pinned. Only transforms and opacity move, so phones stay smooth.
  */
 export default function VillageScene({ wedding }) {
   const { village } = wedding;
@@ -21,77 +41,83 @@ export default function VillageScene({ wedding }) {
   const animate = useAmbient(ref);
   const [missing, setMissing] = useState(false);
 
-  const { scrollYProgress: p } = useScroll({ target: ref, offset: ['start end', 'end end'] });
-  // For now a gentle arrival: the chowk rises into place and the light behind it opens up
-  const chowkY = useTransform(p, [0, 0.55], ['14%', '0%']);
-  const chowkScale = useTransform(p, [0, 0.55], [0.9, 1]);
-  const glowScale = useTransform(p, [0.1, 0.7], [0.75, 1.1]);
-  const textOpacity = useTransform(p, [0.15, 0.4], [0, 1]);
-  const textY = useTransform(p, [0.15, 0.4], [24, 0]);
+  const { scrollYProgress: enter } = useScroll({ target: ref, offset: ['start end', 'start start'] });
+  const { scrollYProgress: p } = useScroll({ target: ref, offset: ['start start', 'end end'] });
+
+  // 1 · Down from above onto the top view
+  const descendY = useTransform(enter, [0, 1], ['-45%', '0%']);
+  const descendScale = useTransform(enter, [0, 1], [1.35, 1]);
+  const topFade = useTransform(enter, [0.1, 0.55], [0, 1]);
+
+  // 2 · Round the chowk: the top view swings away to one side as the front view swings in from the other
+  const topX = useTransform(p, [0.12, 0.62], ['0%', '-42%']);
+  const topTurn = useTransform(p, [0.12, 0.62], [0, 48]);
+  // A short hand-over in mid-turn, so the two views never hang over each other as a double image
+  const topOut = useTransform(p, [0.36, 0.44], [1, 0]);
+  const frontX = useTransform(p, [0.12, 0.62], ['42%', '0%']);
+  const frontTurn = useTransform(p, [0.12, 0.62], [-48, 0]);
+  const frontIn = useTransform(p, [0.34, 0.42], [0, 1]);
+
+  // 3 · Settle at the front, coming in a little closer
+  const frontScale = useTransform(p, [0.12, 0.62, 1], [0.9, 1, 1.08]);
+  const glowScale = useTransform(p, [0, 1], [0.8, 1.15]);
 
   if (!village) return null;
 
   return (
-    <section ref={ref} id="village" className="relative h-[150svh] sm:h-[180svh]" aria-labelledby="village-heading">
-      <div className="sticky top-0 flex h-[100svh] w-full flex-col items-center overflow-hidden bg-[linear-gradient(180deg,#FFF6E8_0%,#FBE3BF_48%,#F2C48F_100%)]">
+    <section ref={ref} id="village" className="relative h-[260svh] sm:h-[300svh]" aria-labelledby="village-heading">
+      <h2 id="village-heading" className="sr-only">
+        {village.title}, {village.place}: {village.eyebrow}
+      </h2>
+      <div className="sticky top-0 flex h-[100svh] w-full items-center justify-center overflow-hidden bg-[linear-gradient(180deg,#FFF6E8_0%,#FBE3BF_48%,#F2C48F_100%)]">
         {/* Marigold toran along the top edge */}
-        <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-[clamp(70px,10vw,140px)]" aria-hidden="true">
+        <div className="pointer-events-none absolute inset-x-0 top-0 z-20 h-[clamp(70px,10vw,140px)]" aria-hidden="true">
           <Toran className="h-full w-full" animate={animate} />
         </div>
 
-        {/* Heading */}
+        {/* Warm light behind the chowk */}
         <motion.div
-          style={{ opacity: textOpacity, y: textY }}
-          className="relative z-20 flex flex-col items-center px-6 pt-[max(6.5rem,15svh)] text-center sm:pt-[max(8rem,17svh)]"
-        >
-          <p className="font-sans text-xs font-semibold uppercase tracking-[0.3em] text-saffron-dark sm:text-[13px] rtl:text-sm rtl:tracking-normal">
-            {village.eyebrow}
-          </p>
-          <h2 id="village-heading" dir="ltr" className="mt-3 font-display text-[clamp(2.4rem,7vw,4.2rem)] font-semibold leading-none text-crimson">
-            {village.title}
-          </h2>
-          <p dir="ltr" className="mt-2 font-display text-[clamp(1.15rem,2.6vw,1.6rem)] italic text-charcoal">
-            {village.place}
-          </p>
-          <Ornament className="mt-4 h-3 w-48" />
-        </motion.div>
+          aria-hidden="true"
+          style={{ scale: glowScale, x: '-50%', y: '-50%' }}
+          className="pointer-events-none absolute left-1/2 top-[55%] aspect-square w-[min(130vw,100svh,1000px)] rounded-full bg-[radial-gradient(circle,rgba(255,236,190,0.95)_0%,rgba(255,214,150,0.5)_38%,rgba(255,214,150,0)_68%)]"
+        />
 
-        {/* The chowk, standing on the ground line, with warm light behind it */}
-        {/* Bottom room on phones keeps the plinth clear of the floating menu */}
-        <div className="relative z-10 mt-auto flex w-full justify-center pb-[max(6rem,11svh)] lg:pb-[max(1.5rem,5svh)] short:pb-4">
+        {/* The chowk, centred between the toran and the floating menu */}
+        <div className="relative z-10 flex w-full justify-center pb-[max(5rem,9svh)] pt-[clamp(70px,10vw,140px)] short:pb-4 short:pt-12">
           <motion.div
-            aria-hidden="true"
-            style={{ scale: glowScale, x: '-50%' }}
-            className="pointer-events-none absolute bottom-[12%] left-1/2 aspect-square w-[min(120vw,90svh,900px)] rounded-full bg-[radial-gradient(circle,rgba(255,236,190,0.95)_0%,rgba(255,214,150,0.5)_38%,rgba(255,214,150,0)_68%)]"
-          />
-          <motion.div
-            style={{ y: chowkY, scale: chowkScale, transformOrigin: '50% 100%' }}
-            className="relative w-[min(88vw,calc(50svh*1.22),620px)] will-change-transform"
+            style={{ y: descendY, scale: descendScale, transformOrigin: '50% 100%' }}
+            className="relative w-[min(94vw,calc(58svh*1.22),720px)] will-change-transform [perspective:1400px]"
           >
             {/* Soft shadow where the chowk meets the ground */}
             <div
               aria-hidden="true"
               className="pointer-events-none absolute -bottom-[3%] left-1/2 h-[9%] w-[92%] -translate-x-1/2 rounded-[50%] bg-[radial-gradient(ellipse,rgba(110,60,20,0.35)_0%,rgba(110,60,20,0)_70%)]"
             />
+
             {missing ? (
-              <div className="flex aspect-[1386/1135] items-end justify-center pb-[8%]">
+              <div className="flex aspect-[1240/1015] items-end justify-center pb-[8%]">
                 <OmMedallion className="w-1/2" shadow="drop-shadow-[0_8px_24px_rgba(169,50,38,0.3)]" />
               </div>
             ) : (
-              <picture>
-                <source srcSet={CHOWK.webp} type="image/webp" />
-                <img
-                  src={CHOWK.fallback}
-                  alt={village.alt}
-                  width={CHOWK.width}
-                  height={CHOWK.height}
-                  loading="lazy"
-                  decoding="async"
-                  draggable="false"
-                  onError={() => setMissing(true)}
-                  className="h-auto w-full drop-shadow-[0_18px_28px_rgba(110,50,20,0.28)]"
-                />
-              </picture>
+              <>
+                {/* Front view: lays out the box, and is where the camera comes to rest */}
+                <motion.div
+                  style={{ x: frontX, rotateY: frontTurn, scale: frontScale, opacity: frontIn, transformOrigin: '50% 100%' }}
+                  className="will-change-transform"
+                >
+                  <View image={FRONT} alt={village.alt} onError={() => setMissing(true)} />
+                </motion.div>
+                {/* Top view: where the camera starts, looking down on the chowk */}
+                <motion.div
+                  aria-hidden="true"
+                  style={{ x: topX, rotateY: topTurn, opacity: topOut, transformOrigin: '50% 100%' }}
+                  className="absolute inset-x-0 bottom-0 will-change-transform"
+                >
+                  <motion.div style={{ opacity: topFade }}>
+                    <View image={TOP} alt="" />
+                  </motion.div>
+                </motion.div>
+              </>
             )}
           </motion.div>
         </div>
