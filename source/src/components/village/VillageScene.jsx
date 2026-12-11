@@ -249,7 +249,7 @@ export default function VillageScene({ wedding }) {
       <section
         ref={ref}
         id="village"
-        className={`relative overflow-hidden px-4 pb-14 pt-[calc(clamp(70px,10vw,140px)+1.5rem)] ${sky}`}
+        className={`relative overflow-hidden px-4 pb-10 pt-[calc(clamp(70px,10vw,140px)+1.5rem)] ${sky}`}
         aria-labelledby="village-heading"
       >
         {heading}

@@ -109,7 +109,7 @@ export default function CouplesSection({ wedding }) {
   const { t } = useLanguage();
 
   return (
-    <section className="relative bg-ivory-deep px-5 pb-14 pt-8 sm:px-8 sm:pb-28 sm:pt-14" aria-labelledby="couples-heading">
+    <section className="relative bg-ivory-deep px-5 pb-12 pt-8 sm:px-8 sm:pb-28 sm:pt-14" aria-labelledby="couples-heading">
       <h2 id="couples-heading" className="sr-only">
         {t('meetTitle')}
       </h2>
@@ -121,7 +121,7 @@ export default function CouplesSection({ wedding }) {
           whileInView={{ y: 0 }}
           viewport={{ once: true, amount: 0.3 }}
           transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-          className="mb-8 flex justify-center sm:mb-14"
+          className="mb-6 flex justify-center sm:mb-14"
         >
           {/* the smaller WebP copy where the browser takes it; display: contents keeps the layout as it was */}
           <picture style={{ display: 'contents' }}>
@@ -133,14 +133,14 @@ export default function CouplesSection({ wedding }) {
               height={540}
               loading="lazy"
               decoding="async"
-              className="w-full max-w-[min(380px,88vw)] rounded-2xl shadow-[0_18px_60px_rgba(80,30,10,0.18)] sm:max-w-[440px]"
+              className="w-full max-w-[min(380px,80vw)] rounded-2xl shadow-[0_18px_60px_rgba(80,30,10,0.18)] sm:max-w-[440px]"
             />
           </picture>
         </motion.div>
 
         <CoupleToggle couples={couples} active={active} onChange={setActive} />
 
-        <div className="mt-8 sm:mt-12">
+        <div className="mt-6 sm:mt-12">
           <AnimatePresence mode="wait" initial={false}>
             <CouplePanel key={active} couple={couples[active]} index={active} />
           </AnimatePresence>

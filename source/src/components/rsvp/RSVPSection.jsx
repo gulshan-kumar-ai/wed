@@ -305,7 +305,7 @@ export default function RSVPSection({ wedding, guest }) {
   const submitLabel = status === 'sending' ? t('sending') : !rsvp.endpoint ? t('submitWa') : yes || !values.attending ? t('submit') : t('submitDecline');
 
   return (
-    <section id="rsvp" className="relative overflow-hidden bg-ivory px-5 py-14 sm:px-8 sm:py-28" aria-labelledby="rsvp-heading">
+    <section id="rsvp" className="relative overflow-hidden bg-ivory px-5 py-12 sm:px-8 sm:py-28" aria-labelledby="rsvp-heading">
       <div className="relative mx-auto max-w-6xl">
         <SectionHeading id="rsvp-heading" eyebrow={t('rsvpEyebrow')} title={t('rsvpTitle')} intro={rsvp.deadline} />
 

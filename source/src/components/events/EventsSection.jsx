@@ -9,7 +9,8 @@ import { formatDayRange, formatEventDay, formatEventShortDay, formatTime, format
 
 function Detail({ label, children }) {
   return (
-    <div className="grid gap-x-3 gap-y-0.5 border-t border-gold/35 py-2 text-start first:border-t-0 sm:grid-cols-[7.5rem_1fr] sm:py-2.5">
+    // Phones: label and value share a line where they fit; wider screens: two columns
+    <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 border-t border-gold/35 py-1.5 text-start first:border-t-0 sm:grid sm:grid-cols-[7.5rem_1fr] sm:gap-x-3 sm:py-2.5">
       <dt className="font-sans text-xs font-semibold uppercase tracking-[0.14em] text-crimson sm:pt-0.5">{label}</dt>
       <dd className="font-sans text-[15px] font-medium leading-snug text-charcoal">{children}</dd>
     </div>
@@ -78,7 +79,7 @@ function EventCard({ event, venue, timeZone, index, confirmed }) {
       <span className="font-sans text-xs font-semibold uppercase tracking-[0.28em] text-saffron-dark">
         {t('ceremony')} {String(index + 1).padStart(2, '0')}
       </span>
-      <Icon className="mt-2 h-12 w-12" />
+      <Icon className="mt-2 h-10 w-10 sm:h-12 sm:w-12" />
       <h3 className="mt-2 font-display text-[1.5rem] font-semibold leading-tight text-crimson sm:text-[1.8rem]">{event.title}</h3>
       {event.subtitle && <p className="font-display text-lg italic text-saffron-dark">({event.subtitle})</p>}
       <p className="mt-2 max-w-sm font-sans text-[15px] leading-normal text-charcoal">{event.description}</p>
@@ -282,7 +283,7 @@ export default function EventsSection({ wedding }) {
   });
 
   return (
-    <section id="events" className="relative bg-ivory px-5 py-14 sm:px-8 sm:py-24" aria-labelledby="events-heading">
+    <section id="events" className="relative bg-ivory px-5 py-12 sm:px-8 sm:py-24" aria-labelledby="events-heading">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 opacity-[0.35] [background-image:radial-gradient(rgba(212,175,55,0.35)_1px,transparent_1px)] [background-size:22px_22px]"
@@ -302,7 +303,7 @@ export default function EventsSection({ wedding }) {
         {groups
           .filter((g) => g.items.length)
           .map((g) => (
-            <div key={g.id} className="mt-10 sm:mt-14">
+            <div key={g.id} className="mt-8 sm:mt-14">
               <h3 id={`events-${g.id}`} className="mb-4 text-center font-display text-[1.6rem] font-semibold leading-tight text-crimson sm:text-[1.9rem]">
                 {g.title}
               </h3>
@@ -319,7 +320,7 @@ export default function EventsSection({ wedding }) {
             </div>
           ))}
 
-        <div className="mt-10 flex flex-col items-center gap-3 text-center">
+        <div className="mt-8 flex flex-col items-center gap-3 text-center sm:mt-10">
           <CalendarMenu
             events={calendarEvents}
             label={t('allToCalendar', { n: events.length })}

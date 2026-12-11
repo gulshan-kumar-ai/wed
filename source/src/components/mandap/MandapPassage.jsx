@@ -98,6 +98,8 @@ function ArchTrim({ animate }) {
  * "Meet the Couples" chapter waiting behind it. As the wall clears, the
  * heading rises and the twins' story fades in beneath it, so the chapter
  * opener is a full screen rather than a lone title over empty cream.
+ * On phones nothing is pinned: the wall opens as the chapter scrolls in, and the
+ * chapter is only as tall as the heading and story (no half-empty screen).
  */
 export default function MandapPassage({ eyebrow, title, story, storyBy }) {
   const ref = useRef(null);
@@ -115,7 +117,7 @@ export default function MandapPassage({ eyebrow, title, story, storyBy }) {
   const mask = useMemo(() => archMaskUrl(), []);
 
   // Computers: the screen holds while the wall opens. Phones: the wall opens while the chapter scrolls
-  // in, so heading and story are there, full screen, as it reaches the top (no extra screen of scrolling).
+  // in, so heading and story are there as it reaches the top (no extra screen of scrolling).
   const { scrollYProgress: p } = useScroll({ target: ref, offset: small ? ['start end', 'start start'] : ['start start', 'end end'] });
   const wallScale = useTransform(p, [0, 0.8], [1, 7]);
   const wallOpacity = useTransform(p, [0.55, 0.8], [1, 0]);
@@ -135,11 +137,15 @@ export default function MandapPassage({ eyebrow, title, story, storyBy }) {
   const maskLayers = `${mask} center / calc(var(--aw) * 1.2) calc(var(--aw) * 1.74) no-repeat, linear-gradient(#000 0 0)`;
 
   return (
-    <section ref={ref} className="cv-auto relative h-[100svh] bg-ivory-deep md:h-[240svh]" aria-label={title}>
-      <div className="sticky top-0 flex h-[100svh] w-full items-center justify-center overflow-hidden bg-ivory-deep" style={holeSize}>
+    // cv-auto only where the height is fixed (computers): the jump links measure the page
+    <section ref={ref} className={`relative bg-ivory-deep md:h-[240svh] ${small ? '' : 'cv-auto'}`} aria-label={title}>
+      <div
+        className="relative flex min-h-[60svh] w-full items-center justify-center overflow-hidden bg-ivory-deep py-16 md:sticky md:top-0 md:h-[100svh] md:py-0"
+        style={holeSize}
+      >
         {/* Cream chapter waiting beyond the arch */}
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,#FFF8EA_0%,#F6EBDA_60%)]" aria-hidden="true" />
-        <motion.div style={{ y: groupY }} className="relative z-0 flex flex-col items-center px-6 text-center">
+        <motion.div style={small ? undefined : { y: groupY }} className="relative z-0 flex flex-col items-center px-6 text-center">
           <motion.div style={{ scale: headScale, y: headY }} className="flex flex-col items-center">
             <p className="font-sans text-xs font-semibold uppercase tracking-[0.3em] text-saffron-dark sm:text-[13px]">{eyebrow}</p>
             <h2 className="mt-3 font-display text-[clamp(2.6rem,7vw,4.6rem)] font-semibold leading-none text-crimson">{title}</h2>
@@ -149,8 +155,8 @@ export default function MandapPassage({ eyebrow, title, story, storyBy }) {
           {story && (
             <motion.blockquote
               ref={storyRef}
-              style={{ opacity: storyOpacity, y: storyY, x: '-50%' }}
-              className="absolute left-1/2 top-full w-[min(40rem,88vw)] pt-[3svh] text-center"
+              style={small ? { opacity: storyOpacity, y: storyY } : { opacity: storyOpacity, y: storyY, x: '-50%' }}
+              className={`w-[min(40rem,88vw)] pt-[3svh] text-center ${small ? 'relative' : 'absolute left-1/2 top-full'}`}
             >
               <span className="block font-display text-5xl leading-none text-gold" aria-hidden="true">
                 “
