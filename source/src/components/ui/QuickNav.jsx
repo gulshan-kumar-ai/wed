@@ -49,7 +49,7 @@ function useScrollState() {
       // The last screen (elephants framing the blessing / countdown) is left whole: the dock steps away there
       const root = document.documentElement;
       const finale = document.getElementById('finale-heading')?.closest('section');
-      const finaleReached = !!finale && finale.getBoundingClientRect().top < window.innerHeight * 0.72;
+      const finaleReached = !!finale && finale.getBoundingClientRect().top < window.innerHeight * 0.9;
       const end = finaleReached || root.scrollHeight - (window.scrollY + window.innerHeight) < window.innerHeight * 0.25;
       setState((s) => (s.past === past && s.active === active && s.end === end ? s : { past, active, end }));
     };

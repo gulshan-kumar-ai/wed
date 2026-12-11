@@ -92,8 +92,8 @@ export default function HeroScene({ wedding }) {
     if (!title || !cue || !('ResizeObserver' in window)) return undefined;
     const check = () => {
       const bottom = title.offsetTop + title.offsetHeight;
-      if (bottom + 8 <= cue.offsetTop) setCueMode('full');
-      else if (bottom + 8 <= stage.clientHeight - 56) setCueMode('compact');
+      if (bottom + 18 <= cue.offsetTop) setCueMode('full');
+      else if (bottom + 8 <= stage.clientHeight - 52) setCueMode('compact');
       else setCueMode('none');
     };
     const ro = new ResizeObserver(check);
