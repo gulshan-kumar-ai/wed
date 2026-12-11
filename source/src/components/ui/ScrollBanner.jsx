@@ -144,9 +144,11 @@ export default function ScrollBanner({ children, contentClassName = '' }) {
       <motion.div
         ref={bodyRef}
         className="relative overflow-hidden"
-        initial={{ clipPath: 'inset(0 0 100% 0)' }}
-        animate={{ clipPath: inView ? 'inset(0 0 0% 0)' : 'inset(0 0 100% 0)' }}
-        transition={{ duration: 1.5, ease: [0.76, 0, 0.24, 1], delay: inView ? 0.2 : 0 }}
+        /* Starts 40% unrolled, so the hosts' line and "We cordially invite you…" are readable the
+           moment the section comes into view; then it finishes unrolling. No blank crimson frame. */
+        initial={{ clipPath: 'inset(0 0 60% 0)' }}
+        animate={{ clipPath: inView ? 'inset(0 0 0% 0)' : 'inset(0 0 60% 0)' }}
+        transition={{ duration: 1.1, ease: [0.76, 0, 0.24, 1], delay: inView ? 0.1 : 0 }}
         style={{
           marginTop: '-2px',
           background: 'radial-gradient(ellipse at 50% 18%, #C53030 0%, #8B1A1A 48%, #5E0F0F 100%)',

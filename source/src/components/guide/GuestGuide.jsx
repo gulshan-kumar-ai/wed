@@ -171,7 +171,7 @@ export default function GuestGuide({ wedding }) {
   const { travel, hospitality } = wedding.guide;
   const { t } = useLanguage();
   return (
-    <section className="relative bg-ivory-deep px-5 py-12 sm:px-8 sm:py-14" aria-labelledby="guide-heading">
+    <section className="relative bg-ivory-deep px-5 py-14 sm:px-8 sm:py-16" aria-labelledby="guide-heading">
       <div className="mx-auto max-w-6xl">
         <SectionHeading id="guide-heading" eyebrow={t('guideEyebrow')} title={t('guideTitle')} intro="" />
         <div className={`mx-auto mt-8 grid gap-6 md:items-start ${travel ? 'max-w-4xl md:grid-cols-2' : 'max-w-md'}`}>

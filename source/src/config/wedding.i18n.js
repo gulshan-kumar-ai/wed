@@ -17,7 +17,7 @@ export const weddingTranslations = {
   ur: {
     subtitle: 'دوہرا شاہی ملن',
     location: 'کنری، سندھ، پاکستان',
-    startLine: 'تقریبات کا آغاز 16 جنوری سے · کنری، سندھ',
+    startLine: 'تقریبات کا آغاز 16 جنوری سے · کنری، سندھ',
     invitation: {
       request: 'اجداد کی دعاؤں اور اللہ تعالیٰ کے فضل و کرم سے، ہم آپ کو اپنے لاڈلے بیٹوں کی شادی کی تقریب میں شرکت کی دعوت دیتے ہیں۔',
       closing: 'آپ کی شرکت سے ہی ہماری خوشیاں مکمل ہوں گی۔',
@@ -188,6 +188,9 @@ export const weddingTranslations = {
     ],
     rsvp: {
       deadline: 'براہ کرم 31 دسمبر 2026 تک جواب دیں',
+      weddings: [
+        { id: 'gulshan-prena', note: 'ہلدی، مہندی اور دعوت (کنری میں) دونوں دولہوں کی مشترکہ تقریبات ہیں۔' },
+      ],
       pickupFrom: [
         { id: 'mirpurkhas', label: 'میرپورخاص' },
         { id: 'hyderabad', label: 'حیدرآباد' },
@@ -212,7 +215,7 @@ export const weddingTranslations = {
     finale: {
       eyebrow: 'شُبھ گھڑی قریب ہے',
       title: 'شُبھ وِواہ میں باقی وقت',
-      subtitle: '16 جنوری 2027 سے آغاز',
+      subtitle: '16 جنوری 2027 سے آغاز',
       arrivedMessage: 'جشن شروع ہو چکا ہے۔ کنری میں خوش آمدید!',
       regards: 'نیک تمناؤں کے ساتھ،',
       family: 'Pamoora & Ratnani پریوار',
@@ -222,7 +225,7 @@ export const weddingTranslations = {
   sd: {
     subtitle: 'ٻٽو شاهي ميلاپ',
     location: 'ڪنري، سنڌ، پاڪستان',
-    startLine: 'تقريبن جي شروعات 16 جنوري کان · ڪنري، سنڌ',
+    startLine: 'تقريبن جي شروعات 16 جنوري کان · ڪنري، سنڌ',
     invitation: {
       request: 'وڏڙن جي دعائن ۽ قادرِ مطلق جي فضل سان، اسين توهان کي پنهنجن لاڏلن پٽن جي شادي جي تقريب ۾ شرڪت جي دعوت ڏيون ٿا.',
       closing: 'توهان جي شرڪت سان ئي اسان جون خوشيون پوريون ٿينديون.',
@@ -393,6 +396,9 @@ export const weddingTranslations = {
     ],
     rsvp: {
       deadline: 'مهرباني ڪري 31 ڊسمبر 2026 تائين جواب ڏيو',
+      weddings: [
+        { id: 'gulshan-prena', note: 'ڪُنري ۾ هلدي، مهندي ۽ دعوت ٻنهي گهوٽن جون گڏيل تقريبون آهن.' },
+      ],
       pickupFrom: [
         { id: 'mirpurkhas', label: 'ميرپورخاص' },
         { id: 'hyderabad', label: 'حيدرآباد' },
@@ -417,7 +423,7 @@ export const weddingTranslations = {
     finale: {
       eyebrow: 'شڀ گهڙي ويجهي آهي',
       title: 'شڀ وواهه ۾ باقي وقت',
-      subtitle: '16 جنوري 2027 کان شروع',
+      subtitle: '16 جنوري 2027 کان شروع',
       arrivedMessage: 'جشن شروع ٿي چڪو آهي. ڪنري ۾ ڀليڪار!',
       regards: 'نيڪ تمنائن سان،',
       family: 'Pamoora & Ratnani پريوار',

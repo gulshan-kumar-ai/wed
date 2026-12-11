@@ -103,7 +103,7 @@ export default function VenuesSection({ wedding }) {
   };
 
   return (
-    <section id="venues" className="relative bg-ivory-deep px-5 py-12 sm:px-8 sm:py-28" aria-labelledby="venues-heading">
+    <section id="venues" className="relative bg-ivory-deep px-5 py-14 sm:px-8 sm:py-28" aria-labelledby="venues-heading">
       <div className="mx-auto max-w-6xl">
         <SectionHeading id="venues-heading" eyebrow={t('travelling')} title={t('venuesTitle')} intro={t('venuesIntro')} />
 
@@ -112,7 +112,7 @@ export default function VenuesSection({ wedding }) {
           role="tablist"
           aria-label={t('locationsAria')}
           onKeyDown={onKeyDown}
-          className="mx-auto mt-6 grid max-w-3xl gap-1.5 sm:mt-8 rounded-3xl border border-gold/70 bg-ivory p-2 sm:grid-cols-2 sm:rounded-[2rem] lg:flex lg:max-w-5xl lg:rounded-full"
+          className="mx-auto mt-6 grid max-w-3xl grid-cols-2 gap-1.5 sm:mt-8 rounded-3xl border border-gold/70 bg-ivory p-2 sm:rounded-[2rem] lg:flex lg:max-w-5xl lg:rounded-full"
         >
           {venues.map((v, i) => {
             const selected = i === active;
@@ -134,7 +134,7 @@ export default function VenuesSection({ wedding }) {
                 {selected && (
                   <motion.span
                     layoutId="venue-pill"
-                    className="absolute inset-0 rounded-full bg-gradient-to-r from-saffron to-saffron-dark shadow-md"
+                    className="absolute inset-0 rounded-full bg-[#9E1B32] shadow-md"
                     transition={{ type: 'spring', stiffness: 380, damping: 32 }}
                   />
                 )}

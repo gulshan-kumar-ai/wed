@@ -305,7 +305,7 @@ export default function RSVPSection({ wedding, guest }) {
   const submitLabel = status === 'sending' ? t('sending') : !rsvp.endpoint ? t('submitWa') : yes || !values.attending ? t('submit') : t('submitDecline');
 
   return (
-    <section id="rsvp" className="relative overflow-hidden bg-ivory px-5 py-12 sm:px-8 sm:py-28" aria-labelledby="rsvp-heading">
+    <section id="rsvp" className="relative overflow-hidden bg-ivory px-5 py-14 sm:px-8 sm:py-28" aria-labelledby="rsvp-heading">
       <div className="relative mx-auto max-w-6xl">
         <SectionHeading id="rsvp-heading" eyebrow={t('rsvpEyebrow')} title={t('rsvpTitle')} intro={rsvp.deadline} />
 
@@ -522,7 +522,7 @@ export default function RSVPSection({ wedding, guest }) {
                   <button
                     type="submit"
                     disabled={status === 'sending'}
-                    className="group relative inline-flex max-w-full items-center justify-center gap-3 overflow-hidden rounded-full bg-gradient-to-r from-crimson via-crimson-light to-saffron px-6 py-4 text-center font-sans text-[13px] font-semibold uppercase tracking-[0.14em] text-white shadow-[0_14px_30px_rgba(169,50,38,0.35)] transition hover:brightness-110 disabled:opacity-70 sm:px-10 sm:text-sm sm:tracking-[0.18em] focus:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-ivory"
+                    className="group relative inline-flex max-w-full items-center justify-center gap-3 overflow-hidden rounded-full bg-gradient-to-r from-crimson via-crimson-light to-saffron px-6 py-4 text-center font-sans text-[15px] font-semibold text-white shadow-[0_14px_30px_rgba(169,50,38,0.35)] transition hover:brightness-110 disabled:opacity-70 sm:px-10 sm:text-base focus:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-ivory"
                   >
                     {!rsvp.endpoint && <WhatsAppIcon />}
                     {submitLabel}

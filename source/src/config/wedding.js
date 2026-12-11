@@ -14,7 +14,7 @@ export const wedding = {
   // per wedding, "Grouve & Payal — 19 January 2027 · Mithi". Those two lines are made from `couples`
   // and the two Vivah events (phere: true, in the couples' order): the Vivah's date and its venue's
   // town. The page description, link preview and share message use the same lines.
-  startLine: 'Celebrations begin 16 January · Kunri, Sindh',
+  startLine: 'Celebrations begin 16 January · Kunri, Sindh',
 
   // Auspicious emblem shown above the hero title
   emblem: {
@@ -42,9 +42,11 @@ export const wedding = {
 
   // The grooms' parents: the hosts of the invitation
   family: {
-    // TODO: [FATHER'S NAME AS IT SHOULD BE PRINTED]. The card's header says "Prem Kumar Pamoora" here,
-    // the family contact in Things to Know says "Prem U. Pamoora" (guide.hospitality.coordinators);
-    // put the same name in both (Urdu and Sindhi show it as written here, in English letters).
+    // TODO: [FATHER'S NAME AS IT SHOULD BE PRINTED]. The hosts on the invitation header
+    // (here, 'Mr. & Mrs. Prem Kumar Pamoora') and the family contact in Things to Know
+    // (guide.hospitality.coordinators[0].name, now 'Prem U. Pamoora') DO NOT MATCH. Put the
+    // same name in both, exactly as it should appear on the printed card.
+    // Urdu and Sindhi show it as written here, in English letters (names are never transliterated).
     hosts: 'Mr. & Mrs. Prem Kumar Pamoora',
     // Optional line above the hosts; set to '' to hide
     blessings: '',
@@ -396,7 +398,16 @@ export const wedding = {
     // each wedding takes the ceremonies up to its `to` day.
     weddings: [
       { id: 'grouve-payal', couple: 0, from: '2027-01-16', to: '2027-01-19' },
-      { id: 'gulshan-prena', couple: 1, from: '2027-01-30', to: '2027-01-31' },
+      {
+        id: 'gulshan-prena',
+        couple: 1,
+        from: '2027-01-30',
+        to: '2027-01-31',
+        // Shown as a line under the heading of this wedding (optional; '' to hide). Translated by id
+        // in wedding.i18n.js. The ceremonies in Kunri (Haldi, Mehndi, Dawat) welcome every guest,
+        // so this line makes clear they are not only for the first wedding.
+        note: 'Haldi, Mehndi and the Dawat in Kunri are shared celebrations for both grooms.',
+      },
     ],
     // Travel questions for guests coming from outside Kunri
     arrivalDates: ['2027-01-15', '2027-01-16', '2027-01-17', '2027-01-18'],
@@ -437,7 +448,7 @@ export const wedding = {
   finale: {
     eyebrow: 'The auspicious hour approaches',
     title: 'Counting Down to the Shubh Vivah',
-    subtitle: 'Starts 16 January, 2027',
+    subtitle: 'Starts 16 January, 2027',
     // The moment the countdown runs to (with time zone offset): the start of Lagan Rasam, the
     // first event. When it has passed, the countdown gives way to arrivedMessage.
     countdownTo: '2027-01-16T10:00:00+05:00',

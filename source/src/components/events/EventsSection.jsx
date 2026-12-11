@@ -9,9 +9,9 @@ import { formatDayRange, formatEventDay, formatEventShortDay, formatTime, format
 
 function Detail({ label, children }) {
   return (
-    // Phones: label and value share a line where they fit; wider screens: two columns
-    <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 border-t border-gold/35 py-1.5 text-start first:border-t-0 sm:grid sm:grid-cols-[7.5rem_1fr] sm:gap-x-3 sm:py-2.5">
-      <dt className="font-sans text-xs font-semibold uppercase tracking-[0.14em] text-crimson sm:pt-0.5">{label}</dt>
+    // Label above value, left-aligned, same consistent sizes across every event card
+    <div className="flex flex-col gap-y-0.5 text-start">
+      <dt className="font-sans text-[12px] font-semibold uppercase tracking-[0.14em] text-crimson/80">{label}</dt>
       <dd className="font-sans text-[15px] font-medium leading-snug text-charcoal">{children}</dd>
     </div>
   );
@@ -75,10 +75,9 @@ function EventCard({ event, venue, timeZone, index, confirmed }) {
     );
 
   return (
-    // A tighter shadow than the frame's own: the carousel's scrolling row clips anything wider
+    // Fit the content: cards grow with their details, no fixed card height any more
     <ScallopedFrame
-      className="h-full"
-      contentClassName="flex h-full flex-col items-center px-6 pb-7 pt-8 text-center sm:px-8"
+      contentClassName="flex flex-col items-center px-5 pb-6 pt-7 text-center sm:px-6"
       shadow="md:drop-shadow-[0_10px_14px_rgba(80,30,10,0.15)]"
     >
       <span className="font-sans text-xs font-semibold uppercase tracking-[0.28em] text-saffron-dark">
@@ -105,7 +104,7 @@ function EventCard({ event, venue, timeZone, index, confirmed }) {
         </picture>
       )}
 
-      <dl className="mt-3 w-full max-w-sm">
+      <dl className="mt-4 w-full max-w-sm space-y-3">
         <Detail label={t('date')}>{formatEventDay(dayOf(event), timeZone, language)}</Detail>
         {event.route ? (
           // A procession: when it leaves and when it arrives, as a drive can take hours
@@ -222,14 +221,23 @@ function Carousel({ labelledBy, numbers, children }) {
     <div>
       {/* Computers: room above and below for the cards' shadow (a scrolling row clips whatever
           spills out of it); the negative margins keep the spacing as it was */}
-      <ol
-        ref={listRef}
-        aria-labelledby={labelledBy}
-        tabIndex={0}
-        className="-mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain px-5 pb-3 pt-1 [scrollbar-width:none] focus:outline-none focus-visible:ring-2 focus-visible:ring-saffron sm:-mx-8 sm:px-8 md:-mb-8 md:-mt-4 md:gap-6 md:pb-12 md:pt-5 [&::-webkit-scrollbar]:hidden"
+      {/* A soft ivory fade on each edge: 24 px of the next card peeks in without showing half-cut text */}
+      <div
+        className="relative -mx-5 sm:-mx-8"
+        style={{
+          maskImage: 'linear-gradient(to right, transparent 0, #000 24px, #000 calc(100% - 24px), transparent 100%)',
+          WebkitMaskImage: 'linear-gradient(to right, transparent 0, #000 24px, #000 calc(100% - 24px), transparent 100%)',
+        }}
       >
-        {children}
-      </ol>
+        <ol
+          ref={listRef}
+          aria-labelledby={labelledBy}
+          tabIndex={0}
+          className="flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain px-5 pb-3 pt-1 [scrollbar-width:none] focus:outline-none focus-visible:ring-2 focus-visible:ring-saffron sm:px-8 md:-mb-8 md:-mt-4 md:gap-6 md:pb-12 md:pt-5 [&::-webkit-scrollbar]:hidden"
+        >
+          {children}
+        </ol>
+      </div>
       {!edges.fits && (
         <div className="mt-3 flex items-center justify-center gap-2">
           <button type="button" className={arrow} onClick={() => show(active - 1)} disabled={edges.start} aria-label={t('prevCeremony')}>
@@ -281,6 +289,7 @@ export default function EventsSection({ wedding }) {
   const groups = rsvp.weddings.map((w) => ({
     id: w.id,
     title: t('weddingOf', { couple: `${couples[w.couple].groom} & ${couples[w.couple].bride}`, dates: formatDayRange(w.from, w.to, language) }),
+    note: w.note || '',
     items: [],
   }));
   events.forEach((event, index) => {
@@ -290,7 +299,7 @@ export default function EventsSection({ wedding }) {
   });
 
   return (
-    <section id="events" className="relative bg-ivory px-5 py-12 sm:px-8 sm:py-24" aria-labelledby="events-heading">
+    <section id="events" className="relative bg-ivory px-5 py-14 sm:px-8 sm:py-24" aria-labelledby="events-heading">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 opacity-[0.35] [background-image:radial-gradient(rgba(212,175,55,0.35)_1px,transparent_1px)] [background-size:22px_22px]"
@@ -311,14 +320,19 @@ export default function EventsSection({ wedding }) {
           .filter((g) => g.items.length)
           .map((g) => (
             <div key={g.id} className="mt-8 sm:mt-14">
-              <h3 id={`events-${g.id}`} className="mb-4 text-center font-display text-[1.6rem] font-semibold leading-tight text-crimson sm:text-[1.9rem]">
+              <h3 id={`events-${g.id}`} className="mb-2 text-center font-display text-[1.6rem] font-semibold leading-tight text-crimson sm:text-[1.9rem]">
                 {g.title}
               </h3>
+              {g.note && (
+                <p className="mx-auto mb-4 max-w-2xl text-balance text-center font-sans text-[15px] italic leading-relaxed text-charcoal/80">
+                  {g.note}
+                </p>
+              )}
               <Carousel labelledBy={`events-${g.id}`} numbers={g.items.map(({ index }) => index + 1)}>
                 {g.items.map(({ event, index }) => (
                   <li
                     key={event.id}
-                    className="w-[calc(100%-2.5rem)] max-w-[25rem] shrink-0 snap-center md:w-[calc((100%-1.5rem)/2)] md:max-w-none lg:w-[calc((100%-3rem)/3)]"
+                    className="w-[calc(100%-1.75rem)] max-w-[25rem] shrink-0 snap-center md:w-[calc((100%-1.5rem)/2)] md:max-w-none lg:w-[calc((100%-3rem)/3)]"
                   >
                     <EventCard event={event} venue={venueById[event.venueId]} timeZone={timeZone} index={index} confirmed={confirmed} />
                   </li>
