@@ -13,14 +13,12 @@ export const RK_CONFIG = {
   // A double wedding: the twin grooms and their brides, in the same order as the main card.
   //   groom / bride          the names in script on the envelope, cover, families and closing pages
   //   groomFull / brideFull  full names with titles, on the families page
-  // TODO: [CHOSEN STYLE] for Grouve's name, as in the main card (see couples in src/config/wedding.js)
   couples: [
     { groom: 'Grouve', groomFull: 'Dr. Grouve Kumar (Gaurav)', bride: 'Payal', brideFull: 'Dr. Payal Kumari', brideParents: 'Seth Kelash Harani' },
     { groom: 'Gulshan', groomFull: 'Engr. Gulshan Kumar', bride: 'Prena', brideFull: 'Dr. Prena Kumari', brideParents: 'Seth Tarachand Dedha' },
   ],
 
   // The grooms' parents, who send the invitation, and their words
-  // TODO: [FATHER'S NAME AS IT SHOULD BE PRINTED], as in the main card (family.hosts in src/config/wedding.js)
   hosts: 'Mr. & Mrs. Prem Kumar Pamoora',
   invitation:
     'With the blessings of ancestors and grace of the Almighty, we cordially invite you to join us for the Wedding Ceremony of our beloved Sons.',
@@ -35,7 +33,7 @@ export const RK_CONFIG = {
     { name: 'Gaurav Binayak', icon: 'diya', date: 'Monday, 18 January 2027', time: '10:00 AM – 1:00 PM', venue: 'Pamoora House, Kunri' },
     { name: 'Ghore', icon: 'horse', date: 'Monday, 18 January 2027', time: '4:00 PM – 6:00 PM', venue: 'Pamoora House, Kunri' },
     { name: 'Main Dawat & Musical Night', icon: 'sangeet', date: 'Monday, 18 January 2027', time: '8:00 PM – 1:00 AM', venue: 'Alfateh Marriage Hall, Kunri' },
-    { name: 'Royal Baraat', who: 'Dr. Grouve Kumar (Gaurav)', icon: 'horse', date: 'Tuesday, 19 January 2027', time: '12:00 PM – 4:00 PM', venue: 'Kunri → Mithi' },
+    { name: 'Royal Baraat', who: 'Dr. Grouve Kumar (Gaurav)', icon: 'horse', date: 'Tuesday, 19 January 2027', time: '12:00 PM – 4:00 PM', venue: 'Kunri → Digree' },
     { name: 'Gulshan Binayak', icon: 'diya', date: 'Saturday, 30 January 2027', time: '3:00 PM – 6:00 PM', venue: 'Pamoora House, Kunri' },
     { name: 'Royal Baraat', who: 'Engr. Gulshan Kumar', icon: 'horse', date: 'Sunday, 31 January 2027', time: '12:00 PM – 4:00 PM', venue: 'Kunri → Karachi' },
   ],
