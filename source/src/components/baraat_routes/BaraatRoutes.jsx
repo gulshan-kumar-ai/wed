@@ -1,18 +1,18 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { useReducedMotion } from 'framer-motion';
 import { useLanguage } from '../../i18n';
 import SectionHeading from '../ui/SectionHeading';
 import { formatMonthDay } from '../events/calendar';
 
-/* Three towns on the map, inside a taller 600×480 viewBox so it reads clearly on a phone.
-   Kunri is the home town in the centre; Mithi sits north-east and Karachi south-west. */
+/* Three towns across Sindh inside a 640×480 cartographic canvas so it reads crisply on phones & desktop.
+   Kunri sits in the centre; Mithi lies northeast in the Thar desert and Karachi southwest by the coast. */
 const PLACES = {
-  kunri: { x: 300, y: 245, label: 'Kunri' },
-  mithi: { x: 398, y: 118, label: 'Mithi' },
-  karachi: { x: 202, y: 368, label: 'Karachi' },
+  kunri: { x: 320, y: 240, label: 'Kunri' },
+  mithi: { x: 406, y: 134, label: 'Mithi' },
+  karachi: { x: 234, y: 346, label: 'Karachi' },
 };
 
-/* Smooth curves from Kunri to each destination, matched to each couple's baraat event. */
+/* Smooth routes from Kunri to each destination, matched to each couple's baraat event. */
 const ROUTES = [
   {
     id: 'to-mithi',
@@ -20,7 +20,7 @@ const ROUTES = [
     coupleIdx: 0,
     place: PLACES.mithi,
     labelSide: 'right',
-    d: 'M300 245 C 328 168, 358 128, 398 118',
+    d: 'M320 240 C 340 182, 368 148, 406 134',
   },
   {
     id: 'to-karachi',
@@ -28,23 +28,98 @@ const ROUTES = [
     coupleIdx: 1,
     place: PLACES.karachi,
     labelSide: 'left',
-    d: 'M300 245 C 272 320, 240 358, 202 368',
+    d: 'M320 240 C 300 298, 272 332, 234 346',
   },
 ];
 
-/** Origin town pin with its name neatly above. */
+/** Four-corner royal diamond & arc filigree for the parchment map frame. */
+function CornerFiligree({ x, y, sx = 1, sy = 1 }) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(${sx} ${sy})`} stroke="#C9A24B" fill="none">
+      <path d="M0 24 C0 9, 9 0, 24 0" strokeWidth="1.4" strokeOpacity="0.85" />
+      <path d="M5 17 C5 10, 10 5, 17 5" stroke="#9E1B32" strokeWidth="0.9" strokeOpacity="0.55" />
+      <polygon points="7,3 11,7 7,11 3,7" fill="#C9A24B" fillOpacity="0.85" stroke="none" />
+      <circle cx="7" cy="7" r="1.4" fill="#9E1B32" stroke="none" />
+    </g>
+  );
+}
+
+/** Heirloom cartographic compass rose balancing the upper-left corner of the map. */
+function CompassRose({ cx, cy }) {
+  return (
+    <g transform={`translate(${cx} ${cy})`} aria-hidden="true">
+      <circle cx="0" cy="0" r="28" fill="#FFFDF7" fillOpacity="0.55" stroke="#C9A24B" strokeWidth="1" strokeOpacity="0.65" />
+      <circle cx="0" cy="0" r="22" fill="none" stroke="#9E1B32" strokeWidth="0.6" strokeOpacity="0.35" strokeDasharray="2 3" />
+      {/* Minor diagonal rays */}
+      <polygon points="0,-16 3,-3 16,0 3,3 0,16 -3,3 -16,0 -3,-3" fill="#C9A24B" fillOpacity="0.35" transform="rotate(45)" />
+      {/* Primary cardinal star — north point accented in crimson */}
+      <polygon points="0,-24 4.2,-4.2 0,0" fill="#9E1B32" />
+      <polygon points="0,-24 -4.2,-4.2 0,0" fill="#C9A24B" />
+      <polygon points="24,0 4.2,4.2 0,0" fill="#C9A24B" />
+      <polygon points="24,0 4.2,-4.2 0,0" fill="#8A6824" />
+      <polygon points="0,24 4.2,4.2 0,0" fill="#8A6824" />
+      <polygon points="0,24 -4.2,4.2 0,0" fill="#C9A24B" />
+      <polygon points="-24,0 -4.2,-4.2 0,0" fill="#C9A24B" />
+      <polygon points="-24,0 -4.2,4.2 0,0" fill="#8A6824" />
+      <circle cx="0" cy="0" r="3.2" fill="#FBF5EA" stroke="#9E1B32" strokeWidth="1.2" />
+      <text x="0" y="-31" textAnchor="middle" fontFamily="'Cormorant Garamond', serif" fontSize="11" fontWeight="700" fill="#9E1B32">N</text>
+      <text x="33" y="3.5" textAnchor="middle" fontFamily="'Cormorant Garamond', serif" fontSize="9.5" fontWeight="600" fill="#6E4E2E">E</text>
+      <text x="0" y="38" textAnchor="middle" fontFamily="'Cormorant Garamond', serif" fontSize="9.5" fontWeight="600" fill="#6E4E2E">S</text>
+      <text x="-33" y="3.5" textAnchor="middle" fontFamily="'Cormorant Garamond', serif" fontSize="9.5" fontWeight="600" fill="#6E4E2E">W</text>
+    </g>
+  );
+}
+
+/** Origin town pin (Kunri) with royal halo rings and a pill badge nestled neatly above-left. */
 function OriginTown({ x, y, label }) {
+  const pillW = 86;
+  const pillH = 34;
+  const pillX = x - 104;
+  const pillY = y - 50;
   return (
     <g>
-      <circle cx={x} cy={y} r={9} fill="#9E1B32" stroke="#C9A24B" strokeWidth="2" />
-      <circle cx={x} cy={y} r={3.4} fill="#FBF5EA" />
-      <rect x={x - 38} y={y - 42} width="76" height="28" rx="8" fill="#FBF5EA" fillOpacity="0.92" />
+      {/* Subtle connector curve from the badge corner to the town medallion */}
+      <path
+        d={`M ${pillX + pillW - 4} ${pillY + pillH - 2} Q ${x - 12} ${y - 16}, ${x - 6} ${y - 6}`}
+        fill="none"
+        stroke="#C9A24B"
+        strokeWidth="1.1"
+        strokeOpacity="0.7"
+      />
+      {/* Concentric celebratory town medallion */}
+      <circle cx={x} cy={y} r={19} fill="#E8A33D" fillOpacity="0.16" />
+      <circle cx={x} cy={y} r={12.5} fill="#FFFDF8" stroke="#C9A24B" strokeWidth="1.4" />
+      <circle cx={x} cy={y} r={8.5} fill="#9E1B32" stroke="#D4AF37" strokeWidth="1.6" />
+      <circle cx={x} cy={y} r={3.2} fill="#FBF5EA" />
+      {/* Soft elevation shadow & pill frame */}
+      <rect x={pillX + 1.5} y={pillY + 2.5} width={pillW} height={pillH} rx="17" fill="#5C331D" fillOpacity="0.1" />
+      <rect
+        x={pillX}
+        y={pillY}
+        width={pillW}
+        height={pillH}
+        rx="17"
+        fill="#FFFDF8"
+        stroke="#C9A24B"
+        strokeWidth="1.3"
+      />
+      <rect
+        x={pillX + 3}
+        y={pillY + 3}
+        width={pillW - 6}
+        height={pillH - 6}
+        rx="14"
+        fill="none"
+        stroke="#9E1B32"
+        strokeOpacity="0.22"
+        strokeWidth="0.7"
+      />
       <text
-        x={x}
-        y={y - 21}
+        x={pillX + pillW / 2}
+        y={pillY + 23}
         textAnchor="middle"
         fontFamily="'Cormorant Garamond', 'Noto Naskh Arabic', serif"
-        fontSize="24"
+        fontSize="22"
         fontWeight="700"
         fill="#3B2416"
       >
@@ -54,53 +129,100 @@ function OriginTown({ x, y, label }) {
   );
 }
 
-/** Destination pin with a flat, easy-to-read label card next to it (town, couple, date). */
-function DestinationPin({ place, couple, dateLabel, side, language }) {
+/** Destination pin with an embossed heirloom keepsake card (town, couple, and baraat date). */
+function DestinationPin({ place, couple, dateLabel, side, language, cardGradId }) {
   const { x, y, label } = place;
   const right = side === 'right';
-  const boxW = 176;
-  const boxH = 86;
+  const boxW = 196;
+  const boxH = 98;
   const boxX = right ? x + 16 : x - 16 - boxW;
-  const boxY = y - 43;
-  const textX = right ? boxX + 12 : boxX + boxW - 12;
+  const boxY = y - boxH / 2;
+  const textX = right ? boxX + 22 : boxX + boxW - 22;
+  const lineX1 = right ? boxX + 22 : boxX + 16;
+  const lineX2 = right ? boxX + boxW - 16 : boxX + boxW - 22;
   const anchor = right ? 'start' : 'end';
 
   return (
     <g>
-      <circle cx={x} cy={y} r={10} fill="#9E1B32" stroke="#C9A24B" strokeWidth="2.2" />
+      {/* Connector stem linking destination medallion to its card */}
+      <line
+        x1={x}
+        y1={y}
+        x2={right ? boxX : boxX + boxW}
+        y2={y}
+        stroke="#C9A24B"
+        strokeWidth="1.4"
+        strokeOpacity="0.75"
+      />
+      {/* Concentric destination medallion */}
+      <circle cx={x} cy={y} r={17} fill="#9E1B32" fillOpacity="0.11" />
+      <circle cx={x} cy={y} r={10.5} fill="#9E1B32" stroke="#D4AF37" strokeWidth="2.2" />
       <circle cx={x} cy={y} r={3.6} fill="#FBF5EA" />
+
+      {/* Offset drop shadow */}
+      <rect x={boxX + 2} y={boxY + 4} width={boxW} height={boxH} rx="12" fill="#5C331D" fillOpacity="0.09" />
+      {/* Parchment keepsake card */}
       <rect
         x={boxX}
         y={boxY}
         width={boxW}
         height={boxH}
-        rx="10"
-        fill="#FBF5EA"
-        fillOpacity="0.94"
+        rx="12"
+        fill={`url(#${cardGradId})`}
         stroke="#C9A24B"
-        strokeOpacity="0.65"
-        strokeWidth="1.2"
+        strokeOpacity="0.82"
+        strokeWidth="1.35"
+      />
+      {/* Delicate inner hairline rule & side crimson accent bar */}
+      <rect
+        x={boxX + 4}
+        y={boxY + 4}
+        width={boxW - 8}
+        height={boxH - 8}
+        rx="8.5"
+        fill="none"
+        stroke="#9E1B32"
+        strokeOpacity="0.2"
+        strokeWidth="0.75"
+      />
+      <rect
+        x={right ? boxX + 10 : boxX + boxW - 12.5}
+        y={boxY + 14}
+        width="2.5"
+        height={boxH - 28}
+        rx="1.25"
+        fill="#9E1B32"
+        fillOpacity="0.72"
       />
       <text
         x={textX}
-        y={boxY + 26}
+        y={boxY + 31}
         textAnchor={anchor}
         fontFamily="'Cormorant Garamond', 'Noto Naskh Arabic', serif"
-        fontSize="24"
+        fontSize="23"
         fontWeight="700"
         fill="#3B2416"
       >
         {label}
       </text>
+      <line
+        x1={lineX1}
+        y1={boxY + 40}
+        x2={lineX2}
+        y2={boxY + 40}
+        stroke="#C9A24B"
+        strokeOpacity="0.4"
+        strokeWidth="0.85"
+      />
       {couple && (
         <text
           x={textX}
-          y={boxY + 52}
+          y={boxY + 61}
           textAnchor={anchor}
           direction="ltr"
           unicodeBidi="bidi-override"
           fontFamily="'Cormorant Garamond', serif"
-          fontSize="21"
+          fontSize="19.5"
           fontWeight="700"
           fill="#9E1B32"
         >
@@ -110,11 +232,11 @@ function DestinationPin({ place, couple, dateLabel, side, language }) {
       {dateLabel && (
         <text
           x={textX}
-          y={boxY + 75}
+          y={boxY + 84}
           textAnchor={anchor}
           direction={language === 'en' ? 'ltr' : 'rtl'}
           fontFamily="'Cormorant Garamond', 'Noto Naskh Arabic', serif"
-          fontSize="19"
+          fontSize="18"
           fontWeight="600"
           fill="#5C3A1E"
         >
@@ -231,6 +353,10 @@ function Horse() {
 export default function BaraatRoutes({ wedding }) {
   const { t, language } = useLanguage();
   const reduce = useReducedMotion();
+  const rawUid = useId();
+  const uid = rawUid.replace(/:/g, '');
+  const bgGradId = `${uid}-parchment`;
+  const cardGradId = `${uid}-card`;
   const sectionRef = useRef(null);
   const [p, setP] = useState(reduce ? 1 : 0); // 0 at start-of-viewport, 1 when centred
 
@@ -270,7 +396,7 @@ export default function BaraatRoutes({ wedding }) {
     <section
       ref={sectionRef}
       id="baraat-routes"
-      className="relative bg-ivory px-5 py-14 sm:px-8 sm:py-20"
+      className="relative bg-ivory px-4 py-14 sm:px-8 sm:py-20"
       aria-labelledby="baraat-routes-heading"
     >
       <div className="mx-auto max-w-4xl">
@@ -280,30 +406,113 @@ export default function BaraatRoutes({ wedding }) {
           title={t('baraatRoutesTitle')}
           intro={t('baraatRoutesIntro')}
         />
-        <div className="mx-auto mt-8 w-full max-w-2xl">
+        <div className="mx-auto mt-8 w-full max-w-3xl rounded-[1.5rem] border border-gold/70 bg-gradient-to-b from-[#F8ECD6] to-[#EEDBB8] p-1.5 shadow-[0_24px_60px_rgba(80,30,10,0.13)] sm:p-2">
           <svg
-            viewBox="0 0 600 480"
+            viewBox="0 0 640 480"
             direction="ltr"
-            className="h-auto w-full"
+            className="h-auto w-full rounded-[1.25rem]"
             role="img"
             aria-label={t('baraatRoutesAlt')}
           >
-            {/* Soft parchment plane */}
-            <rect x="0" y="0" width="600" height="480" rx="14" fill="#FBF5EA" />
-            <rect x="6" y="6" width="588" height="468" rx="10" fill="none" stroke="#C9A24B" strokeOpacity="0.45" strokeWidth="1.2" strokeDasharray="5 6" />
-            {/* Dotted routes, drawn behind the towns and horses */}
+            <defs>
+              <radialGradient id={bgGradId} cx="50%" cy="46%" r="64%">
+                <stop offset="0%" stopColor="#FFFDF8" />
+                <stop offset="58%" stopColor="#F9EFE0" />
+                <stop offset="100%" stopColor="#EFE0C2" />
+              </radialGradient>
+              <linearGradient id={cardGradId} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#FFFDF9" />
+                <stop offset="100%" stopColor="#F7EBDA" />
+              </linearGradient>
+            </defs>
+
+            {/* Warm illuminated parchment background */}
+            <rect x="0" y="0" width="640" height="480" rx="18" fill={`url(#${bgGradId})`} />
+
+            {/* Subtle geographic washes: Thar sands northeast & Arabian Sea delta southwest */}
+            <path
+              d="M365 14 L626 14 L626 260 C555 245, 485 185, 415 110 C388 78, 372 44, 365 14 Z"
+              fill="#E8A33D"
+              fillOpacity="0.065"
+            />
+            <path
+              d="M14 275 C65 305, 118 355, 155 412 C170 434, 182 452, 195 466 L14 466 Z"
+              fill="#3B5875"
+              fillOpacity="0.065"
+            />
+            {/* Delicate Thar dune & Arabian Sea contour lines */}
+            <g fill="none" stroke="#C9A24B" strokeWidth="0.9" strokeOpacity="0.32" strokeLinecap="round">
+              <path d="M470 54 Q502 42 536 54 T602 52" />
+              <path d="M510 210 Q542 198 574 210" />
+              <path d="M460 296 Q492 284 524 296" />
+            </g>
+            <g fill="none" stroke="#3B5875" strokeWidth="0.9" strokeOpacity="0.22" strokeLinecap="round">
+              <path d="M36 426 Q64 418 92 426 T148 426" />
+              <path d="M48 442 Q76 434 104 442" />
+            </g>
+
+            {/* Faint atlas meridian & parallel gridlines */}
+            <g stroke="#C9A24B" strokeOpacity="0.18" strokeWidth="0.75" strokeDasharray="3 7">
+              <line x1="160" y1="16" x2="160" y2="464" />
+              <line x1="320" y1="16" x2="320" y2="464" />
+              <line x1="480" y1="16" x2="480" y2="464" />
+              <line x1="16" y1="120" x2="624" y2="120" />
+              <line x1="16" y1="240" x2="624" y2="240" />
+              <line x1="16" y1="360" x2="624" y2="360" />
+            </g>
+
+            {/* Double cartographic border & four-corner royal filigree */}
+            <rect x="8" y="8" width="624" height="464" rx="14" fill="none" stroke="#C9A24B" strokeOpacity="0.7" strokeWidth="1.4" />
+            <rect x="14" y="14" width="612" height="452" rx="10" fill="none" stroke="#9E1B32" strokeOpacity="0.32" strokeWidth="0.9" />
+            <CornerFiligree x={14} y={14} sx={1} sy={1} />
+            <CornerFiligree x={626} y={14} sx={-1} sy={1} />
+            <CornerFiligree x={14} y={466} sx={1} sy={-1} />
+            <CornerFiligree x={626} y={466} sx={-1} sy={-1} />
+
+            {/* Compass rose in upper-left & traditional diamond scale ornament in lower-right */}
+            <CompassRose cx={78} cy={78} />
+            <g transform="translate(520 416)" aria-hidden="true" opacity="0.72">
+              <line x1="-58" y1="0" x2="58" y2="0" stroke="#C9A24B" strokeWidth="1" />
+              <line x1="-58" y1="5" x2="58" y2="5" stroke="#9E1B32" strokeOpacity="0.45" strokeWidth="0.8" />
+              <rect x="-58" y="0" width="29" height="5" fill="#9E1B32" fillOpacity="0.45" />
+              <rect x="0" y="0" width="29" height="5" fill="#C9A24B" fillOpacity="0.55" />
+              <polygon points="0,-16 5,-9 0,-2 -5,-9" fill="none" stroke="#9E1B32" strokeWidth="1.1" />
+              <circle cx="0" cy="-9" r="1.8" fill="#C9A24B" />
+              <circle cx="-58" cy="2.5" r="2" fill="#C9A24B" />
+              <circle cx="58" cy="2.5" r="2" fill="#C9A24B" />
+            </g>
+
+            {/* Illuminated processional routes behind towns & horses */}
             {routes.map((r) => (
-              <path
-                key={r.id}
-                d={r.d}
-                fill="none"
-                stroke="#9E1B32"
-                strokeWidth="2.8"
-                strokeLinecap="round"
-                strokeDasharray="1 8"
-              />
+              <g key={r.id}>
+                <path
+                  d={r.d}
+                  fill="none"
+                  stroke="#E8A33D"
+                  strokeOpacity="0.22"
+                  strokeWidth="9"
+                  strokeLinecap="round"
+                />
+                <path
+                  d={r.d}
+                  fill="none"
+                  stroke="#C9A24B"
+                  strokeOpacity="0.45"
+                  strokeWidth="1.2"
+                  strokeLinecap="round"
+                />
+                <path
+                  d={r.d}
+                  fill="none"
+                  stroke="#9E1B32"
+                  strokeWidth="3"
+                  strokeLinecap="round"
+                  strokeDasharray="1 9"
+                />
+              </g>
             ))}
-            {/* Destination pins and flat couple + date labels */}
+
+            {/* Destination pins and embossed couple + date keepsake cards */}
             {routes.map((r) => (
               <DestinationPin
                 key={r.id + '-pin'}
@@ -312,11 +521,14 @@ export default function BaraatRoutes({ wedding }) {
                 dateLabel={r.dateLabel}
                 side={r.labelSide}
                 language={language}
+                cardGradId={cardGradId}
               />
             ))}
+
             {/* Origin pin */}
             <OriginTown {...PLACES.kunri} />
-            {/* The horses with grooms — one per route, positioned along it at `p` of the way */}
+
+            {/* Royal baraat ghodi + groom trotting along each curve on scroll */}
             {routes.map((r) => (
               <HorseOnPath key={r.id + '-horse'} d={r.d} p={p} />
             ))}
@@ -327,7 +539,7 @@ export default function BaraatRoutes({ wedding }) {
   );
 }
 
-/** Puts a horse and groom along the SVG path `d` (from 14% to 84%), facing the way it's moving. */
+/** Puts a horse and groom along the SVG path `d` (from 20% to 68%), facing the way it's moving. */
 function HorseOnPath({ d, p }) {
   const [pt, setPt] = useState(null);
   const pathRef = useRef(null);
@@ -335,7 +547,7 @@ function HorseOnPath({ d, p }) {
     const path = pathRef.current;
     if (!path) return;
     const len = path.getTotalLength();
-    const pos = 0.14 + p * 0.65;
+    const pos = 0.20 + p * 0.48;
     const at = len * pos;
     const t0 = Math.max(0, Math.min(len - 2, at - 1));
     const t1 = Math.min(len, t0 + 2);
