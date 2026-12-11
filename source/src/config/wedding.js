@@ -70,6 +70,7 @@ export const wedding = {
     eyebrow: 'Our native village',
     title: 'Om Chowk',
     place: 'Chelhar',
+    region: 'Sindh',
     alt: 'Om Chowk in Chelhar: two large red Om symbols under white arches, ringed by a gold-tipped railing',
   },
 

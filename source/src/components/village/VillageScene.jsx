@@ -1,14 +1,33 @@
-import { useRef, useState } from 'react';
-import { motion, useScroll, useTransform } from 'framer-motion';
+import { useEffect, useRef, useState } from 'react';
+import { motion, useMotionValueEvent, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import Toran from '../hero/art/Toran';
 import { OmMedallion } from '../ui/SacredEmblem';
 import { useAmbient } from '../../hooks/useAmbient';
 
-/* Two views of the chowk in public/art/village/ (relative paths, so the card also works from disk) */
+/* Two pictures of the chowk in public/art/village/ (relative paths, so the card also works from disk) */
 const TOP = { webp: 'art/village/om-chowk-top.webp', fallback: 'art/village/om-chowk-top.png', width: 1240, height: 1122 };
 const FRONT = { webp: 'art/village/om-chowk.webp', fallback: 'art/village/om-chowk.png', width: 1240, height: 1015 };
 
-function View({ image, alt, onError }) {
+/**
+ * The 3D chowk (src/village3d/) is built as its own file, art/village/chowk3d.js, and fetched only
+ * when the page is near, so three.js stays out of the card itself.
+ */
+function loadChowk() {
+  if (import.meta.env.DEV) return import('../../village3d/chowk3d.js');
+  return import(/* @vite-ignore */ new URL('art/village/chowk3d.js', document.baseURI).href);
+}
+
+/** The pictures stand in where 3D would struggle or can't load: opened from disk, data saver, very weak phones */
+function canFly() {
+  if (typeof window === 'undefined' || window.location.protocol === 'file:') return false;
+  const nav = window.navigator;
+  if (nav.connection?.saveData) return false;
+  if (nav.hardwareConcurrency && nav.hardwareConcurrency <= 2) return false;
+  if (nav.deviceMemory && nav.deviceMemory < 2) return false;
+  return typeof window.WebGLRenderingContext !== 'undefined';
+}
+
+function View({ image, alt, onError, lazy = true, className = '' }) {
   return (
     <picture>
       <source srcSet={image.webp} type="image/webp" />
@@ -17,63 +36,230 @@ function View({ image, alt, onError }) {
         alt={alt}
         width={image.width}
         height={image.height}
-        loading="lazy"
+        loading={lazy ? 'lazy' : 'eager'}
         decoding="async"
         draggable="false"
         onError={onError}
-        className="h-auto w-full drop-shadow-[0_18px_28px_rgba(110,50,20,0.28)]"
+        className={`h-auto w-full drop-shadow-[0_18px_28px_rgba(110,50,20,0.28)] ${className}`}
       />
     </picture>
   );
 }
 
 /**
- * Our native village: Om Chowk in Chelhar, told by the camera alone.
+ * The chowk in 3D, with the page's scroll flying the camera round it. Loads when the page is
+ * within two screens, draws only while it is on screen, and reports back if it can't run.
+ */
+function Chowk3D({ sectionRef, p, onReady, onFail }) {
+  const canvasRef = useRef(null);
+  const chowkRef = useRef(null);
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    const canvas = canvasRef.current;
+    let cancelled = false;
+    let resizer;
+    let watcher;
+
+    const start = () =>
+      loadChowk()
+        .then(({ createChowk }) => {
+          if (cancelled) return;
+          const lite = window.matchMedia('(max-width: 767px), (pointer: coarse)').matches;
+          const chowk = createChowk(canvas, { lite, onReady, onLost: onFail });
+          chowkRef.current = chowk;
+          chowk.resize();
+          chowk.setTarget(p.get());
+          resizer = new ResizeObserver(() => chowk.resize());
+          resizer.observe(canvas);
+          watcher = new IntersectionObserver(([e]) => chowk.setVisible(e.isIntersecting), { rootMargin: '10% 0px' });
+          watcher.observe(section);
+        })
+        .catch(() => {
+          if (!cancelled) onFail();
+        });
+
+    const near = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return;
+        near.disconnect();
+        start();
+      },
+      { rootMargin: '200% 0px' },
+    );
+    near.observe(section);
+
+    return () => {
+      cancelled = true;
+      near.disconnect();
+      resizer?.disconnect();
+      watcher?.disconnect();
+      chowkRef.current?.dispose();
+      chowkRef.current = null;
+    };
+    // The callbacks are state setters and `p` a motion value: all stable
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useMotionValueEvent(p, 'change', (v) => chowkRef.current?.setTarget(v));
+
+  return <canvas ref={canvasRef} aria-hidden="true" className="absolute inset-0 h-full w-full" />;
+}
+
+/**
+ * Where 3D can't run: the earlier version, the top picture coming down and swinging round to the front one.
+ */
+function ChowkPictures({ enter, p, alt }) {
+  const [missing, setMissing] = useState(false);
+  const descendY = useTransform(enter, [0, 1], ['-45%', '0%']);
+  const descendScale = useTransform(enter, [0, 1], [1.35, 1]);
+  const topFade = useTransform(enter, [0.1, 0.55], [0, 1]);
+  const topX = useTransform(p, [0.1, 0.5], ['0%', '-42%']);
+  const topTurn = useTransform(p, [0.1, 0.5], [0, 48]);
+  const topOut = useTransform(p, [0.28, 0.36], [1, 0]);
+  const frontX = useTransform(p, [0.1, 0.5], ['42%', '0%']);
+  const frontTurn = useTransform(p, [0.1, 0.5], [-48, 0]);
+  const frontIn = useTransform(p, [0.26, 0.34], [0, 1]);
+  const frontScale = useTransform(p, [0.1, 0.5, 0.8, 1], [0.9, 1, 1.04, 0.92]);
+  const frontY = useTransform(p, [0.8, 1], ['0%', '9%']);
+
+  return (
+    <ChowkFrame>
+      <motion.div
+        style={{ y: descendY, scale: descendScale, transformOrigin: '50% 100%' }}
+        className="relative w-[min(94vw,calc(58svh*1.22),720px)] will-change-transform [perspective:1400px]"
+      >
+        <GroundShadow />
+        {missing ? (
+          <div className="flex aspect-[1240/1015] items-end justify-center pb-[8%]">
+            <OmMedallion className="w-1/2" shadow="drop-shadow-[0_8px_24px_rgba(169,50,38,0.3)]" />
+          </div>
+        ) : (
+          <>
+            <motion.div
+              style={{ x: frontX, y: frontY, rotateY: frontTurn, scale: frontScale, opacity: frontIn, transformOrigin: '50% 100%' }}
+              className="will-change-transform"
+            >
+              <View image={FRONT} alt={alt} onError={() => setMissing(true)} />
+            </motion.div>
+            <motion.div
+              aria-hidden="true"
+              style={{ x: topX, rotateY: topTurn, opacity: topOut, transformOrigin: '50% 100%' }}
+              className="absolute inset-x-0 bottom-0 will-change-transform"
+            >
+              <motion.div style={{ opacity: topFade }}>
+                <View image={TOP} alt="" />
+              </motion.div>
+            </motion.div>
+          </>
+        )}
+      </motion.div>
+    </ChowkFrame>
+  );
+}
+
+/** Centres a picture of the chowk between the toran and the floating menu, low enough to leave room for its name */
+function ChowkFrame({ children }) {
+  return (
+    <div className="absolute inset-0 z-10 flex items-end justify-center pb-[max(5rem,9svh)] pt-[clamp(70px,10vw,140px)] short:pb-4 short:pt-12">
+      {children}
+    </div>
+  );
+}
+
+function GroundShadow() {
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute -bottom-[3%] left-1/2 h-[9%] w-[92%] -translate-x-1/2 rounded-[50%] bg-[radial-gradient(ellipse,rgba(110,60,20,0.35)_0%,rgba(110,60,20,0)_70%)]"
+    />
+  );
+}
+
+/** "OM CHOWK · CHELHAR – SINDH", for the closing view */
+function ChowkName({ village, style }) {
+  return (
+    <motion.div
+      aria-hidden="true"
+      dir="ltr"
+      style={style}
+      className="pointer-events-none absolute inset-x-0 top-[calc(clamp(70px,10vw,140px)+2.5svh)] z-20 flex flex-col items-center px-4 text-center short:top-12"
+    >
+      <p className="pl-[0.16em] font-caps text-[clamp(2.3rem,8vw,5.25rem)] font-semibold uppercase leading-none tracking-[0.16em] text-crimson-dark [text-shadow:0_2px_18px_rgba(255,240,210,0.9)] short:text-[2rem]">
+        {village.title}
+      </p>
+      <div className="my-[clamp(0.6rem,1.6svh,1rem)] flex items-center gap-3" aria-hidden="true">
+        <span className="h-px w-[clamp(2.5rem,9vw,5rem)] bg-gradient-to-l from-gold-dark to-transparent" />
+        <span className="h-1.5 w-1.5 rotate-45 bg-gold-dark" />
+        <span className="h-px w-[clamp(2.5rem,9vw,5rem)] bg-gradient-to-r from-gold-dark to-transparent" />
+      </div>
+      <p className="pl-[0.38em] font-caps text-[clamp(0.85rem,2.3vw,1.3rem)] font-semibold uppercase tracking-[0.38em] text-saffron-dark">
+        {village.place} – {village.region}
+      </p>
+    </motion.div>
+  );
+}
+
+/**
+ * Our native village: Om Chowk in Chelhar, Sindh, as one continuous flight round the monument.
  *
- * As the page arrives the camera comes down from above onto the chowk (the view that shows its
- * top); then, while the screen holds, it circles round to the front and settles in close.
- * A tall section with a sticky screen inside: `enter` runs while the section scrolls into view,
- * `p` while it is pinned. Only transforms and opacity move, so phones stay smooth.
+ * A tall section with a sticky screen inside; its scroll (`p`, 0…1 while the screen holds) flies
+ * the camera: from close above the canopy, down through the arches to the Oms, out to the front,
+ * once round the chowk, and back to the front, where its name comes up above it.
+ * The chowk is drawn in 3D where the device can (see src/village3d/); elsewhere the two pictures
+ * tell the same story, and with reduced motion the front picture simply stands with its name.
  */
 export default function VillageScene({ wedding }) {
   const { village } = wedding;
   const ref = useRef(null);
   const animate = useAmbient(ref);
-  const [missing, setMissing] = useState(false);
+  const reduce = useReducedMotion();
+  // 'fly' (3D) or 'pictures'
+  const [mode, setMode] = useState(() => (canFly() ? 'fly' : 'pictures'));
+  const [ready, setReady] = useState(false);
 
   const { scrollYProgress: enter } = useScroll({ target: ref, offset: ['start end', 'start start'] });
   const { scrollYProgress: p } = useScroll({ target: ref, offset: ['start start', 'end end'] });
-
-  // 1 · Down from above onto the top view
-  const descendY = useTransform(enter, [0, 1], ['-45%', '0%']);
-  const descendScale = useTransform(enter, [0, 1], [1.35, 1]);
-  const topFade = useTransform(enter, [0.1, 0.55], [0, 1]);
-
-  // 2 · Round the chowk: the top view swings away to one side as the front view swings in from the other
-  const topX = useTransform(p, [0.12, 0.62], ['0%', '-42%']);
-  const topTurn = useTransform(p, [0.12, 0.62], [0, 48]);
-  // A short hand-over in mid-turn, so the two views never hang over each other as a double image
-  const topOut = useTransform(p, [0.36, 0.44], [1, 0]);
-  const frontX = useTransform(p, [0.12, 0.62], ['42%', '0%']);
-  const frontTurn = useTransform(p, [0.12, 0.62], [-48, 0]);
-  const frontIn = useTransform(p, [0.34, 0.42], [0, 1]);
-
-  // 3 · Settle at the front, coming in a little closer
-  const frontScale = useTransform(p, [0.12, 0.62, 1], [0.9, 1, 1.08]);
-  const glowScale = useTransform(p, [0, 1], [0.8, 1.15]);
+  const glowScale = useTransform(p, [0, 0.5, 1], [0.75, 1.1, 1]);
+  const nameIn = useTransform(p, [0.92, 0.99], [0, 1]);
+  const nameY = useTransform(p, [0.92, 0.99], [18, 0]);
 
   if (!village) return null;
+  const heading = (
+    <h2 id="village-heading" className="sr-only">
+      {village.title}, {village.place}, {village.region}: {village.eyebrow}
+    </h2>
+  );
+  const toran = (
+    <div className="pointer-events-none absolute inset-x-0 top-0 z-30 h-[clamp(70px,10vw,140px)]" aria-hidden="true">
+      <Toran className="h-full w-full" animate={animate} />
+    </div>
+  );
+  const sky = 'bg-[linear-gradient(180deg,#FFF6E8_0%,#FBE3BF_48%,#F2C48F_100%)]';
 
+  // Reduced motion: the front picture, standing still, with its name
+  if (reduce) {
+    return (
+      <section ref={ref} id="village" className={`relative h-[100svh] min-h-[34rem] overflow-hidden ${sky}`} aria-labelledby="village-heading">
+        {heading}
+        {toran}
+        <ChowkName village={village} />
+        <ChowkFrame>
+          <div className="relative w-[min(94vw,calc(50svh*1.22),680px)]">
+            <GroundShadow />
+            <View image={FRONT} alt={village.alt} />
+          </div>
+        </ChowkFrame>
+      </section>
+    );
+  }
+
+  const fly = mode === 'fly';
   return (
-    <section ref={ref} id="village" className="relative h-[260svh] sm:h-[300svh]" aria-labelledby="village-heading">
-      <h2 id="village-heading" className="sr-only">
-        {village.title}, {village.place}: {village.eyebrow}
-      </h2>
-      <div className="sticky top-0 flex h-[100svh] w-full items-center justify-center overflow-hidden bg-[linear-gradient(180deg,#FFF6E8_0%,#FBE3BF_48%,#F2C48F_100%)]">
-        {/* Marigold toran along the top edge */}
-        <div className="pointer-events-none absolute inset-x-0 top-0 z-20 h-[clamp(70px,10vw,140px)]" aria-hidden="true">
-          <Toran className="h-full w-full" animate={animate} />
-        </div>
+    <section ref={ref} id="village" className={`relative ${fly ? 'h-[460svh] sm:h-[540svh]' : 'h-[300svh] sm:h-[340svh]'}`} aria-labelledby="village-heading">
+      {heading}
+      <div className={`sticky top-0 h-[100svh] w-full overflow-hidden ${sky}`}>
+        {toran}
 
         {/* Warm light behind the chowk */}
         <motion.div
@@ -82,45 +268,26 @@ export default function VillageScene({ wedding }) {
           className="pointer-events-none absolute left-1/2 top-[55%] aspect-square w-[min(130vw,100svh,1000px)] rounded-full bg-[radial-gradient(circle,rgba(255,236,190,0.95)_0%,rgba(255,214,150,0.5)_38%,rgba(255,214,150,0)_68%)]"
         />
 
-        {/* The chowk, centred between the toran and the floating menu */}
-        <div className="relative z-10 flex w-full justify-center pb-[max(5rem,9svh)] pt-[clamp(70px,10vw,140px)] short:pb-4 short:pt-12">
-          <motion.div
-            style={{ y: descendY, scale: descendScale, transformOrigin: '50% 100%' }}
-            className="relative w-[min(94vw,calc(58svh*1.22),720px)] will-change-transform [perspective:1400px]"
-          >
-            {/* Soft shadow where the chowk meets the ground */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -bottom-[3%] left-1/2 h-[9%] w-[92%] -translate-x-1/2 rounded-[50%] bg-[radial-gradient(ellipse,rgba(110,60,20,0.35)_0%,rgba(110,60,20,0)_70%)]"
-            />
-
-            {missing ? (
-              <div className="flex aspect-[1240/1015] items-end justify-center pb-[8%]">
-                <OmMedallion className="w-1/2" shadow="drop-shadow-[0_8px_24px_rgba(169,50,38,0.3)]" />
-              </div>
-            ) : (
-              <>
-                {/* Front view: lays out the box, and is where the camera comes to rest */}
-                <motion.div
-                  style={{ x: frontX, rotateY: frontTurn, scale: frontScale, opacity: frontIn, transformOrigin: '50% 100%' }}
-                  className="will-change-transform"
-                >
-                  <View image={FRONT} alt={village.alt} onError={() => setMissing(true)} />
-                </motion.div>
-                {/* Top view: where the camera starts, looking down on the chowk */}
-                <motion.div
-                  aria-hidden="true"
-                  style={{ x: topX, rotateY: topTurn, opacity: topOut, transformOrigin: '50% 100%' }}
-                  className="absolute inset-x-0 bottom-0 will-change-transform"
-                >
-                  <motion.div style={{ opacity: topFade }}>
-                    <View image={TOP} alt="" />
-                  </motion.div>
-                </motion.div>
-              </>
+        {fly ? (
+          <>
+            <div className={`absolute inset-0 z-10 transition-opacity duration-700 ${ready ? 'opacity-100' : 'opacity-0'}`}>
+              <Chowk3D sectionRef={ref} p={p} onReady={() => setReady(true)} onFail={() => setMode('pictures')} />
+            </div>
+            {/* Until the 3D chowk is ready (usually before the page is reached), the front picture holds its place */}
+            {!ready && (
+              <ChowkFrame>
+                <div className="relative w-[min(94vw,calc(50svh*1.22),680px)]">
+                  <View image={FRONT} alt="" />
+                </div>
+              </ChowkFrame>
             )}
-          </motion.div>
-        </div>
+            <span className="sr-only">{village.alt}</span>
+          </>
+        ) : (
+          <ChowkPictures enter={enter} p={p} alt={village.alt} />
+        )}
+
+        <ChowkName village={village} style={{ opacity: nameIn, y: nameY }} />
       </div>
     </section>
   );

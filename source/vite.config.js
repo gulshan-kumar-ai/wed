@@ -70,5 +70,23 @@ export default defineConfig(({ mode }) => {
       build: { outDir: 'dist-rk', assetsInlineLimit: 100000000, rollupOptions: { input: 'rk-invite/index.html' } },
     };
   }
+  // `vite build --mode chowk3d`: the village page's 3D Om Chowk (src/village3d/), with three.js, as one
+  // file of its own. scripts/release.mjs puts it at art/village/chowk3d.js; the card fetches it only
+  // when the village page is near, so the card itself stays light.
+  if (mode === 'chowk3d') {
+    return {
+      publicDir: false,
+      build: {
+        outDir: 'dist-chowk3d',
+        target: 'es2020',
+        chunkSizeWarningLimit: 600, // three.js, on its own and fetched late
+        rollupOptions: {
+          input: 'src/village3d/chowk3d.js',
+          preserveEntrySignatures: 'strict',
+          output: { entryFileNames: 'chowk3d.js', inlineDynamicImports: true },
+        },
+      },
+    };
+  }
   return { plugins: [react(), socialMeta(mode)] };
 });

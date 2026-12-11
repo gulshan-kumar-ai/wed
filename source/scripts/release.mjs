@@ -4,6 +4,7 @@
  *   Wedding Invitation.html    the same card, to open with a double-click
  *   rk-invite/index.html       the Radha-Krishna card, a separate card on its own page,
  *                              https://gulshan-kumar-ai.github.io/wed/rk-invite/
+ *   art/village/chowk3d.js     the village page's 3D Om Chowk (vite build --mode chowk3d)
  *   + the files the cards load beside them (music, service worker, icons, pictures, preview images)
  *
  *   npm run release      then commit and push to publish
@@ -28,6 +29,12 @@ for (const file of assets) {
   copyFileSync(from(`public/${file}`), to(file));
   copied.push(file);
 }
+// The village page's 3D Om Chowk, fetched by the card when that page is near
+const chowk = from('dist-chowk3d/chowk3d.js');
+const chowkKb = Math.round(statSync(chowk).size / 1024);
+mkdirSync(to('art/village'), { recursive: true });
+copyFileSync(chowk, to('art/village/chowk3d.js'));
+copied.push(`art/village/chowk3d.js (${chowkKb} KB)`);
 // The Radha-Krishna card's page goes in after its folder's files, so it is the one that stays
 const rkBuilt = from('dist-rk/rk-invite/index.html');
 const rkKb = Math.round(statSync(rkBuilt).size / 1024);
