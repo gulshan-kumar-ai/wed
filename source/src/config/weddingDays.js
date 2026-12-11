@@ -2,7 +2,7 @@ import { formatDate } from '../components/events/calendar.js';
 
 /**
  * The two weddings, one line each on the hero, the invitation card, the share message and the page's
- * description: "Grouve & Payal — 19 January 2027 · Digree". Made from `couples` and the Vivah events
+ * description: "Grouve & Payal — 19 January 2027 · Mithi". Made from `couples` and the Vivah events
  * (phere: true, in the same order as the couples): the Vivah's date and its venue's town.
  * `w` is the wedding config, in any language (localizeWedding).
  */
@@ -19,8 +19,8 @@ export function weddingDays(w, lang = 'en') {
   });
 }
 
-/** "19 January 2027 · Digree" */
+/** "19 January 2027 · Mithi" */
 export const dayAndTown = ({ day, town }) => [day, town].filter(Boolean).join(' · ');
 
-/** "Grouve & Payal — 19 January 2027 · Digree" */
+/** "Grouve & Payal — 19 January 2027 · Mithi" */
 export const weddingDayLine = (d) => [d.couple, dayAndTown(d)].filter(Boolean).join(' — ');

@@ -21,7 +21,7 @@ function socialMeta(mode) {
   const [a, b] = wedding.couples;
   const names = `${a.groom} & ${a.bride} · ${b.groom} & ${b.bride}`;
   const title = `${wedding.subtitle} · ${names}`;
-  // "… the weddings of twin brothers: Grouve & Payal — 19 January 2027 · Digree; Gulshan & Prena — 31 January
+  // "… the weddings of twin brothers: Grouve & Payal — 19 January 2027 · Mithi; Gulshan & Prena — 31 January
   // 2027 · Karachi. Celebrations begin 16 January · Kunri, Sindh."
   const days = weddingDays(wedding).map(weddingDayLine).join('; ');
   const description = `With the blessings of Lord Ganesha, you are warmly invited to the weddings of twin brothers: ${days}. ${wedding.startLine}.`;

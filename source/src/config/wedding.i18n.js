@@ -113,9 +113,9 @@ export const weddingTranslations = {
         id: 'baraat-grouve',
         title: 'شاہی بارات — ڈاکٹر Grouve Kumar (Gaurav)',
         short: 'Grouve بارات',
-        route: { from: 'کنری', to: 'ڈگری' },
+        route: { from: 'کنری', to: 'مٹھی' },
         dressCode: 'شاہی روایتی',
-        description: 'ڈاکٹر Grouve Kumar (Gaurav) کی شاہی بارات کنری سے روانہ ہو کر ڈگری کی طرف بڑھے گی، خاندان کی خوشیاں اور دعائیں دلہن کے گھر لے جاتے ہوئے۔',
+        description: 'ڈاکٹر Grouve Kumar (Gaurav) کی شاہی بارات کنری سے روانہ ہو کر مٹھی کی طرف بڑھے گی، خاندان کی خوشیاں اور دعائیں دلہن کے گھر لے جاتے ہوئے۔',
       },
       {
         id: 'vivah-grouve',
@@ -174,10 +174,10 @@ export const weddingTranslations = {
         hosts: 'مہندی و سنگیت کی رات، جنرل دعوت اور مین دعوت',
       },
       {
-        id: 'vivah-digree',
-        tab: 'ڈگری · وِواہ',
-        town: 'ڈگری',
-        address: 'ڈگری',
+        id: 'vivah-mithi',
+        tab: 'مٹھی · وِواہ',
+        town: 'مٹھی',
+        address: 'مٹھی',
       },
       {
         id: 'vivah-karachi',
@@ -327,9 +327,9 @@ export const weddingTranslations = {
         id: 'baraat-grouve',
         title: 'شاهي جڃ — ڊاڪٽر Grouve Kumar (Gaurav)',
         short: 'Grouve جڃ',
-        route: { from: 'ڪنري', to: 'ڊگري' },
+        route: { from: 'ڪنري', to: 'مٺي' },
         dressCode: 'شاهي روايتي',
-        description: 'ڊاڪٽر Grouve Kumar (Gaurav) جي شاهي جڃ ڪنري کان نڪري ڊگري ڏانهن وڃي ٿي، خاندان جون خوشيون ۽ دعائون ڪنوار جي گهر کڻي وڃي ٿي.',
+        description: 'ڊاڪٽر Grouve Kumar (Gaurav) جي شاهي جڃ ڪنري کان نڪري مٺي ڏانهن وڃي ٿي، خاندان جون خوشيون ۽ دعائون ڪنوار جي گهر کڻي وڃي ٿي.',
       },
       {
         id: 'vivah-grouve',
@@ -388,10 +388,10 @@ export const weddingTranslations = {
         hosts: 'مهندي ۽ سنگيت جي رات، جنرل دعوت ۽ مين دعوت',
       },
       {
-        id: 'vivah-digree',
-        tab: 'ڊگري · وواهه',
-        town: 'ڊگري',
-        address: 'ڊگري',
+        id: 'vivah-mithi',
+        tab: 'مٺي · وواهه',
+        town: 'مٺي',
+        address: 'مٺي',
       },
       {
         id: 'vivah-karachi',

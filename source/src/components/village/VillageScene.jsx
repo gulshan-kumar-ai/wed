@@ -52,7 +52,7 @@ function View({ image, alt, onError, lazy = true, className = '' }) {
  * The chowk in 3D, with the page's scroll flying the camera round it. Loads when the page is
  * within two screens, draws only while it is on screen, and reports back if it can't run.
  */
-function Chowk3D({ sectionRef, p, onReady, onFail }) {
+function Chowk3D({ sectionRef, p, orbit = false, onReady, onFail }) {
   const canvasRef = useRef(null);
   const chowkRef = useRef(null);
 
@@ -68,7 +68,7 @@ function Chowk3D({ sectionRef, p, onReady, onFail }) {
         .then(({ createChowk }) => {
           if (cancelled) return;
           const lite = window.matchMedia('(max-width: 767px), (pointer: coarse)').matches;
-          const chowk = createChowk(canvas, { lite, onReady, onLost: onFail });
+          const chowk = createChowk(canvas, { lite, orbit, onReady, onLost: onFail });
           chowkRef.current = chowk;
           chowk.resize();
           chowk.setTarget(p.get());
@@ -160,10 +160,10 @@ function ChowkPictures({ enter, p, alt }) {
   );
 }
 
-/** Centres a picture of the chowk between the toran and the floating menu, low enough to leave room for its name */
+/** Centres a picture of the chowk between the toran and the floating menu */
 function ChowkFrame({ children }) {
   return (
-    <div className="absolute inset-0 z-10 flex items-end justify-center pb-[max(5rem,9svh)] pt-[clamp(70px,10vw,140px)] short:pb-4 short:pt-12">
+    <div className="absolute inset-0 z-10 flex items-center justify-center pb-[max(5rem,9svh)] pt-[clamp(70px,10vw,140px)] short:pb-4 short:pt-12">
       {children}
     </div>
   );
@@ -178,27 +178,34 @@ function GroundShadow() {
   );
 }
 
-/** "OM CHOWK · CHELHAR – SINDH", for the closing view */
-function ChowkName({ village, style }) {
+/**
+ * Phones: the chowk in a frame the size of its front picture, whole and centred. Where 3D can run it
+ * turns once round while the frame passes up the screen (the front view as it crosses the middle),
+ * the picture holding its place until the 3D is ready. Where 3D can't run the picture eases in a
+ * little as it scrolls in; with reduced motion it simply stands.
+ */
+function PhoneChowk({ sectionRef, alt, turn, still, onFail }) {
+  const [ready, setReady] = useState(false);
+  const { scrollYProgress: pass } = useScroll({ target: sectionRef, offset: ['start end', 'end start'] });
+  const easeIn = useTransform(pass, [0, 0.45], [1.08, 1]);
   return (
-    <motion.div
-      aria-hidden="true"
-      dir="ltr"
-      style={style}
-      className="pointer-events-none absolute inset-x-0 top-[calc(clamp(70px,10vw,140px)+2.5svh)] z-20 flex flex-col items-center px-4 text-center short:top-12"
-    >
-      <p className="pl-[0.16em] font-caps text-[clamp(2.3rem,8vw,5.25rem)] font-semibold uppercase leading-none tracking-[0.16em] text-crimson-dark [text-shadow:0_2px_18px_rgba(255,240,210,0.9)] short:text-[2rem]">
-        {village.title}
-      </p>
-      <div className="my-[clamp(0.6rem,1.6svh,1rem)] flex items-center gap-3" aria-hidden="true">
-        <span className="h-px w-[clamp(2.5rem,9vw,5rem)] bg-gradient-to-l from-gold-dark to-transparent" />
-        <span className="h-1.5 w-1.5 rotate-45 bg-gold-dark" />
-        <span className="h-px w-[clamp(2.5rem,9vw,5rem)] bg-gradient-to-r from-gold-dark to-transparent" />
-      </div>
-      <p className="pl-[0.38em] font-caps text-[clamp(0.85rem,2.3vw,1.3rem)] font-semibold uppercase tracking-[0.38em] text-saffron-dark">
-        {village.place} – {village.region}
-      </p>
-    </motion.div>
+    <div className="relative w-full">
+      <GroundShadow />
+      <motion.div
+        style={turn || still ? undefined : { scale: easeIn }}
+        className={`transition-opacity duration-700 ${turn && ready ? 'opacity-0' : 'opacity-100'}`}
+      >
+        <View image={FRONT} alt={turn ? '' : alt} />
+      </motion.div>
+      {turn && (
+        <>
+          <div className={`absolute inset-0 transition-opacity duration-700 ${ready ? 'opacity-100' : 'opacity-0'}`}>
+            <Chowk3D sectionRef={sectionRef} p={pass} orbit onReady={() => setReady(true)} onFail={onFail} />
+          </div>
+          <span className="sr-only">{alt}</span>
+        </>
+      )}
+    </div>
   );
 }
 
@@ -207,11 +214,11 @@ function ChowkName({ village, style }) {
  *
  * A tall section with a sticky screen inside; its scroll (`p`, 0…1 while the screen holds) flies
  * the camera: from close above the canopy, down through the arches to the Oms, out to the front,
- * once round the chowk, and back to the front, where its name comes up above it.
+ * once round the chowk, and back to the front.
  * The chowk is drawn in 3D where the device can (see src/village3d/); elsewhere the two pictures
- * tell the same story, and with reduced motion the front picture simply stands with its name.
- * On phones (held either way) the front picture stands once, centred and whole, with its caption
- * under it: a short page there, and nothing extra to download.
+ * tell the same story, and with reduced motion the front picture simply stands.
+ * On phones (held either way) the chowk stands once, centred and whole, with its caption under it,
+ * and turns once round as the page scrolls past it (PhoneChowk): a short page there.
  */
 export default function VillageScene({ wedding }) {
   const { village } = wedding;
@@ -227,8 +234,6 @@ export default function VillageScene({ wedding }) {
   const { scrollYProgress: enter } = useScroll({ target: ref, offset: ['start end', 'start start'] });
   const { scrollYProgress: p } = useScroll({ target: ref, offset: ['start start', 'end end'] });
   const glowScale = useTransform(p, [0, 0.5, 1], [0.75, 1.1, 1]);
-  const nameIn = useTransform(p, [0.92, 0.99], [0.85, 1]); // readable all the way
-  const nameY = useTransform(p, [0.92, 0.99], [18, 0]);
 
   if (!village) return null;
   const heading = (
@@ -243,7 +248,7 @@ export default function VillageScene({ wedding }) {
   );
   const sky = 'bg-[linear-gradient(180deg,#FFF6E8_0%,#FBE3BF_48%,#F2C48F_100%)]';
 
-  // Phones: "Om Chowk, Chelhar: Our native village" under the picture
+  // Phones: the chowk, turning as it passes, with "Om Chowk, Chelhar: Our native village" under it
   if (phone) {
     return (
       <section
@@ -255,10 +260,13 @@ export default function VillageScene({ wedding }) {
         {heading}
         {toran}
         <figure className="mx-auto flex w-full max-w-[30rem] flex-col items-center short:max-w-[24rem]">
-          <div className="relative w-full">
-            <GroundShadow />
-            <View image={FRONT} alt={village.alt} />
-          </div>
+          <PhoneChowk
+            sectionRef={ref}
+            alt={village.alt}
+            turn={!reduce && mode === 'fly'}
+            still={!!reduce}
+            onFail={() => setMode('pictures')}
+          />
           <figcaption className="mt-5 text-balance text-center font-display text-[clamp(1.3rem,5.6vw,1.65rem)] font-semibold italic leading-snug text-crimson-dark">
             {t('villageCaption', { name: village.title, place: village.place, what: village.eyebrow })}
           </figcaption>
@@ -267,13 +275,12 @@ export default function VillageScene({ wedding }) {
     );
   }
 
-  // Reduced motion: the front picture, standing still, with its name
+  // Reduced motion: the front picture, standing still
   if (reduce) {
     return (
       <section ref={ref} id="village" className={`relative h-[100svh] min-h-[34rem] overflow-hidden ${sky}`} aria-labelledby="village-heading">
         {heading}
         {toran}
-        <ChowkName village={village} />
         <ChowkFrame>
           <div className="relative w-[min(94vw,calc(50svh*1.22),680px)]">
             <GroundShadow />
@@ -317,7 +324,6 @@ export default function VillageScene({ wedding }) {
           <ChowkPictures enter={enter} p={p} alt={village.alt} />
         )}
 
-        <ChowkName village={village} style={{ opacity: nameIn, y: nameY }} />
       </div>
     </section>
   );

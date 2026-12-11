@@ -11,7 +11,7 @@ export const wedding = {
 
   location: 'Kunri, Sindh, Pakistan',
   // Under the couples on the hero and the invitation card: where the celebrations begin, then one line
-  // per wedding, "Grouve & Payal — 19 January 2027 · Digree". Those two lines are made from `couples`
+  // per wedding, "Grouve & Payal — 19 January 2027 · Mithi". Those two lines are made from `couples`
   // and the two Vivah events (phere: true, in the couples' order): the Vivah's date and its venue's
   // town. The page description, link preview and share message use the same lines.
   startLine: 'Celebrations begin 16 January · Kunri, Sindh',
@@ -261,11 +261,11 @@ export const wedding = {
       short: 'Grouve Baraat',
       date: '2027-01-19',
       start: '2027-01-19T09:00:00+05:00', // departs Kunri
-      end: null, // TODO: [ARRIVAL TIME] in Digree, as '2027-01-19THH:MM:00+05:00'
+      end: null, // TODO: [ARRIVAL TIME] in Mithi, as '2027-01-19THH:MM:00+05:00'
       venueId: 'residence',
-      route: { from: 'Kunri', to: 'Digree' },
+      route: { from: 'Kunri', to: 'Mithi' },
       dressCode: 'Royal Traditional',
-      description: 'Dr. Grouve Kumar (Gaurav)\'s royal baraat procession sets out from Kunri to Digree, bringing the family\'s joy and blessings to the bride\'s home.',
+      description: 'Dr. Grouve Kumar (Gaurav)\'s royal baraat procession sets out from Kunri to Mithi, bringing the family\'s joy and blessings to the bride\'s home.',
     },
     {
       id: 'vivah-grouve',
@@ -276,7 +276,7 @@ export const wedding = {
       date: '2027-01-19',
       start: null, // TODO: [START TIME] of the phere muhurat, as '2027-01-19THH:MM:00+05:00'
       end: null, // TODO: [END TIME] of the phere muhurat
-      venueId: 'vivah-digree',
+      venueId: 'vivah-mithi',
       hostedBy: 'Family of Seth Kelash Harani',
       dressCode: 'Traditional',
       description: 'The sacred pheras around the holy Agni, as Dr. Grouve and Dr. Payal take the seven vows (saat vachan) and begin their life together.',
@@ -358,11 +358,11 @@ export const wedding = {
       hosts: 'Mehndi & Sangeet Night, General Dawat & Main Dawat',
     },
     {
-      id: 'vivah-digree',
-      tab: 'Digree · Vivah', // TODO: '[Digree venue name] · Vivah' once the venue is known
-      name: null, // TODO: [VENUE NAME] in Digree
-      town: 'Digree',
-      address: 'Digree',
+      id: 'vivah-mithi',
+      tab: 'Mithi · Vivah', // TODO: '[Mithi venue name] · Vivah' once the venue is known
+      name: null, // TODO: [VENUE NAME] in Mithi
+      town: 'Mithi',
+      address: 'Mithi',
       mapQuery: null, // TODO: [GOOGLE MAPS PIN LINK or PLUS CODE] (a pin link goes in mapUrl)
     },
     {

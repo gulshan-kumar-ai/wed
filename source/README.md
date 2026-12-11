@@ -31,7 +31,7 @@ deployed. Pages usually updates within a minute of the push.
 | Swap placeholder art for illustrations | `src/config/artwork.js` (+ files in `public/art/`) |
 | Colours & fonts | `tailwind.config.js`, Google Fonts link in `index.html` |
 
-The two wedding lines under the names ("Grouve & Payal — 19 January 2027 · Digree") are made from
+The two wedding lines under the names ("Grouve & Payal — 19 January 2027 · Mithi") are made from
 `couples` and each couple's Vivah (the event with `phere: true`) and its venue, so they follow any
 change of date or place; `startLine` ("Celebrations begin 16 January · Kunri, Sindh") is the line
 above them. The page description and link preview text are built from the same values.
@@ -111,7 +111,9 @@ over through an AudioContext unlocked in the same tap.
    wall opens as the chapter scrolls in, and the chapter is only as tall as its words.
 4. **Meet the Couples** (`components/couples`): couple toggle, arch portraits, story, swipeable gallery.
 5. **Om Chowk, Chelhar** (`components/village`): our native village. Computers fly around a 3D model of
-   the chowk (`src/village3d`); phones show its picture once, centred, with the caption under it.
+   the chowk (`src/village3d`); phones show it once, centred and whole, with the caption under it, and
+   it turns once round as the page scrolls past (the picture stands in where 3D can't run, and with
+   reduced motion).
 6. **Wedding Festivities** (`components/events`): one scalloped card per ceremony (numbered in the order
    of `events`), in one swipeable carousel per wedding (arrows and dots; each wedding in
    `rsvp.weddings` takes the ceremonies up to its `to` day), then one calendar button, "Add all N events to my calendar" (`CalendarMenu`, N counted

@@ -2,7 +2,7 @@ import { useLanguage } from '../../i18n';
 import { dayAndTown, weddingDays } from '../../config/weddingDays';
 
 /**
- * The two weddings, one line each: "Grouve & Payal — 19 January 2027 · Digree".
+ * The two weddings, one line each: "Grouve & Payal — 19 January 2027 · Mithi".
  * tone="light" on the hero's ivory, tone="dark" on the red invitation card.
  */
 export default function WeddingDays({ wedding, tone = 'light', className = '' }) {

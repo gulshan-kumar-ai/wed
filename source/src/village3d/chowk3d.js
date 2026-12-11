@@ -1,13 +1,15 @@
 /**
  * Om Chowk, Chelhar, rebuilt in 3D from the two pictures of it, and a camera that the page's
  * scroll flies around it: from close above the canopy, down through the arches, out to the
- * front, once round the chowk, and back to the front for the closing view.
+ * front, once round the chowk, and back to the front for the closing view. On phones (`orbit`)
+ * there is no flight: the chowk turns once round in its frame as it passes up the screen.
  *
  * This file is built on its own (vite build --mode chowk3d → art/village/chowk3d.js) and loaded
  * only as a guest nears the village page, so three.js never weighs on the rest of the card.
  *
- *   const chowk = createChowk(canvas, { lite, onReady, onLost })
- *   chowk.setTarget(p)      scroll progress through the page, 0…1 (the camera eases towards it)
+ *   const chowk = createChowk(canvas, { lite, orbit, onReady, onLost })
+ *   chowk.setTarget(p)      scroll progress through the page (or past it, with orbit), 0…1;
+ *                           the camera eases towards it
  *   chowk.setVisible(bool)  draw only while the page is on screen
  *   chowk.resize()          after the canvas changes size
  *   chowk.dispose()
@@ -107,12 +109,19 @@ const KEYS = [
   { p: 0.61, az: 135, dist: 18.5, y: 8.2, ty: 3.9, fit: 1 },
   { p: 0.71, az: 225, dist: 17.5, y: 4.2, ty: 3.9, fit: 1 },
   { p: 0.81, az: 315, dist: 18.5, y: 8.4, ty: 3.9, fit: 1 },
-  // 5 · Back to the front, standing back with room above for the name
-  { p: 0.89, az: 405, dist: 21, y: 5.6, ty: 4.6, fit: 1 },
-  { p: 1.0, az: 405, dist: 29, y: 5.4, ty: 6.4, fit: 1 },
+  // 5 · Back to the front, settling a little further back, the whole chowk in the middle of the screen
+  { p: 0.89, az: 405, dist: 20, y: 5.4, ty: 4.2, fit: 1 },
+  { p: 1.0, az: 405, dist: 23, y: 5.6, ty: 4.2, fit: 1 },
 ];
-/* On tall, narrow screens there is room above the chowk for its name without standing so far back */
-const KEYS_TALL = KEYS.map((k) => (k.p === 1 ? { ...k, dist: 22, ty: 5.2 } : k));
+/* Phones: no flight. The chowk turns once round in its frame as it passes up the screen, whole all
+   the way, with the front picture's view as it crosses the middle (createChowk's `orbit`) */
+const ORBIT = [
+  { p: 0.0, az: -135, dist: 19, y: 6.8, ty: 4.0, fit: 1 },
+  { p: 0.25, az: -45, dist: 19, y: 5.8, ty: 4.0, fit: 1 },
+  { p: 0.5, az: 45, dist: 19, y: 5.2, ty: 4.0, fit: 1 },
+  { p: 0.75, az: 135, dist: 19, y: 5.8, ty: 4.0, fit: 1 },
+  { p: 1.0, az: 225, dist: 19, y: 6.8, ty: 4.0, fit: 1 },
+];
 const CHANNELS = ['az', 'dist', 'y', 'ty', 'fit'];
 
 /** Monotone cubic (Fritsch–Carlson) through the keyframes: smooth, and never overshoots. */
@@ -535,7 +544,7 @@ function buildChowk(lite) {
 }
 
 /* ── Stage ────────────────────────────────────────────────────────────────────────────── */
-export function createChowk(canvas, { lite = false, onReady, onLost } = {}) {
+export function createChowk(canvas, { lite = false, orbit = false, onReady, onLost } = {}) {
   const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lite ? 1.5 : 2));
   renderer.setClearColor(0x000000, 0);
@@ -591,8 +600,8 @@ export function createChowk(canvas, { lite = false, onReady, onLost } = {}) {
 
   /* Camera */
   const camera = new PerspectiveCamera(38, 1, 0.1, 200);
-  const flights = [KEYS, KEYS_TALL].map((keys) => Object.fromEntries(CHANNELS.map((c) => [c, makeTrack(keys, c)])));
-  let tracks = flights[0];
+  const keys = orbit ? ORBIT : KEYS;
+  const tracks = Object.fromEntries(CHANNELS.map((c) => [c, makeTrack(keys, c)]));
   const target = new Vector3();
   const pos = new Vector3();
   let widen = 1;
@@ -615,7 +624,6 @@ export function createChowk(canvas, { lite = false, onReady, onLost } = {}) {
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.fov = camera.aspect < 1 ? 46 : 38;
-    tracks = flights[camera.aspect < 0.8 ? 1 : 0];
     camera.updateProjectionMatrix();
     // How much wider the view must be than on a landscape screen to show the chowk's full width
     const across = Math.tan(((camera.fov / 2) * Math.PI) / 180) * camera.aspect;

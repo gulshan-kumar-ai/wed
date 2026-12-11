@@ -35,7 +35,7 @@ export const RK_CONFIG = {
     { name: 'Gaurav Binayak', icon: 'diya', date: 'Monday, 18 January 2027', time: '10:00 AM – 1:00 PM', venue: 'Pamoora House, Kunri' },
     { name: 'Ghore', icon: 'horse', date: 'Monday, 18 January 2027', time: '4:00 PM – 6:00 PM', venue: 'Pamoora House, Kunri' },
     { name: 'Main Dawat & Musical Night', icon: 'sangeet', date: 'Monday, 18 January 2027', time: '8:00 PM – 1:00 AM', venue: 'Alfateh Marriage Hall, Kunri' },
-    { name: 'Royal Baraat', who: 'Dr. Grouve Kumar (Gaurav)', icon: 'horse', date: 'Tuesday, 19 January 2027', time: '12:00 PM – 4:00 PM', venue: 'Kunri → Digree' },
+    { name: 'Royal Baraat', who: 'Dr. Grouve Kumar (Gaurav)', icon: 'horse', date: 'Tuesday, 19 January 2027', time: '12:00 PM – 4:00 PM', venue: 'Kunri → Mithi' },
     { name: 'Gulshan Binayak', icon: 'diya', date: 'Saturday, 30 January 2027', time: '3:00 PM – 6:00 PM', venue: 'Pamoora House, Kunri' },
     { name: 'Royal Baraat', who: 'Engr. Gulshan Kumar', icon: 'horse', date: 'Sunday, 31 January 2027', time: '12:00 PM – 4:00 PM', venue: 'Kunri → Karachi' },
   ],
