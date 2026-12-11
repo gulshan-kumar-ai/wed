@@ -13,6 +13,7 @@
  *   chowk.resize()          after the canvas changes size
  *   chowk.footline()        how far down the canvas the chowk's foot comes in the closing view, 0…1
  *                           (phones put its caption just under it)
+ *   chowk.warm()            draw the first frame now, even off screen (onReady follows)
  *   chowk.dispose()
  *
  * Nothing in the scene moves but the camera, and a frame is drawn only when the camera has moved.
@@ -748,6 +749,14 @@ export function createChowk(canvas, { lite = false, phone = false, onReady, onLo
     },
     resize,
     footline,
+    /** Draws the first frame at once, off screen too, so the 3D is ready before the page reaches it */
+    warm() {
+      if (ready || gone) return;
+      place(now);
+      renderer.render(scene, camera);
+      ready = true;
+      onReady?.();
+    },
     dispose() {
       gone = true;
       if (raf) cancelAnimationFrame(raf);

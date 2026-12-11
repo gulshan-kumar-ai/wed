@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, useMotionValueEvent, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import Toran from '../hero/art/Toran';
 import { OmMedallion } from '../ui/SacredEmblem';
@@ -19,19 +20,24 @@ function loadChowk() {
   return import(/* @vite-ignore */ new URL('art/village/chowk3d.js', document.baseURI).href);
 }
 
-/** The pictures stand in where 3D would struggle or can't load: opened from disk, data saver, very weak phones */
-function canFly() {
-  if (typeof window === 'undefined' || window.location.protocol === 'file:') return false;
+/**
+ * Why the chowk can't be drawn in 3D on this device, or '' when it can. The pictures stand in only
+ * where 3D can't load or would be far too heavy: the card opened from disk, no WebGL, a single core,
+ * under 1 GB of memory. Data Saver is no reason: the 3D file is about 136 KB compressed, and the
+ * hosts want every guest to see the chowk fly. Nor are 2 cores: Safari on every iPhone and iPad
+ * reports 2, whatever the device has (WebKit caps it there against fingerprinting).
+ */
+function flyBlocked() {
+  if (typeof window === 'undefined') return 'no window';
+  if (window.location.protocol === 'file:') return 'the card is opened from a file, not the web';
   const nav = window.navigator;
-  if (nav.connection?.saveData) return false;
-  // Only a single core is too weak. Not "2 or fewer": Safari on every iPhone and iPad reports 2,
-  // whatever the device has (WebKit caps it there against fingerprinting), which ruled them all out.
-  if (nav.hardwareConcurrency && nav.hardwareConcurrency < 2) return false;
-  if (nav.deviceMemory && nav.deviceMemory < 2) return false;
-  return typeof window.WebGLRenderingContext !== 'undefined';
+  if (nav.hardwareConcurrency && nav.hardwareConcurrency < 2) return 'a single processor core';
+  if (nav.deviceMemory && nav.deviceMemory < 1) return `only ${nav.deviceMemory} GB of memory`;
+  if (typeof window.WebGLRenderingContext === 'undefined') return 'no WebGL in this browser';
+  return '';
 }
 
-function View({ image, alt, onError, lazy = true, className = '' }) {
+function View({ image, alt, onError, lazy = true, shadow = true, className = '' }) {
   return (
     <picture>
       <source srcSet={image.webp} type="image/webp" />
@@ -44,7 +50,7 @@ function View({ image, alt, onError, lazy = true, className = '' }) {
         decoding="async"
         draggable="false"
         onError={onError}
-        className={`h-auto w-full drop-shadow-[0_18px_28px_rgba(110,50,20,0.28)] ${className}`}
+        className={`h-auto w-full ${shadow ? 'drop-shadow-[0_18px_28px_rgba(110,50,20,0.28)]' : ''} ${className}`}
       />
     </picture>
   );
@@ -52,7 +58,8 @@ function View({ image, alt, onError, lazy = true, className = '' }) {
 
 /**
  * The chowk in 3D, with the page's scroll flying the camera round it. Loads when the page is
- * within two screens, draws only while it is on screen, and reports back if it can't run.
+ * within two screens, draws only while it is on screen, and reports back (with the reason) if it
+ * can't run.
  * `onFoot` hears how far down the screen the chowk's foot comes in the closing view (0…1).
  */
 function Chowk3D({ sectionRef, p, phone = false, onReady, onFail, onFoot }) {
@@ -71,11 +78,12 @@ function Chowk3D({ sectionRef, p, phone = false, onReady, onFail, onFoot }) {
         .then(({ createChowk }) => {
           if (cancelled) return;
           const lite = window.matchMedia('(max-width: 767px), (pointer: coarse)').matches;
-          const chowk = createChowk(canvas, { lite, phone, onReady, onLost: onFail });
+          const chowk = createChowk(canvas, { lite, phone, onReady, onLost: () => onFail('the 3D was lost (WebGL context lost)') });
           chowkRef.current = chowk;
           chowk.resize();
           onFoot?.(chowk.footline());
           chowk.setTarget(p.get());
+          chowk.warm?.();
           resizer = new ResizeObserver(() => {
             chowk.resize();
             onFoot?.(chowk.footline());
@@ -84,8 +92,8 @@ function Chowk3D({ sectionRef, p, phone = false, onReady, onFail, onFoot }) {
           watcher = new IntersectionObserver(([e]) => chowk.setVisible(e.isIntersecting), { rootMargin: '10% 0px' });
           watcher.observe(section);
         })
-        .catch(() => {
-          if (!cancelled) onFail();
+        .catch((e) => {
+          if (!cancelled) onFail(`the 3D could not start: ${e?.message || e}`);
         });
 
     const near = new IntersectionObserver(
@@ -186,19 +194,106 @@ function GroundShadow() {
 }
 
 /**
- * Phones where 3D can't run, and with reduced motion: the front picture, whole and centred. It eases
- * in a little as it scrolls in; with reduced motion it simply stands.
+ * Phones where 3D can't run (no WebGL, the 3D file can't load, the card opened from disk), and until
+ * the 3D is ready: the same flight told with the two pictures, while the screen holds. The top
+ * picture starts close on the top of the canopy, travels down it to the Oms and draws back until the
+ * whole chowk shows, swings round to the front picture, and the front picture turns a little each
+ * way, as if walking round it. Nothing slides sideways, so nothing is cut off, and the swap is quick,
+ * so the two pictures never stand together. No drop-shadow filter on the moving pictures: on a weak
+ * phone it would be redrawn every frame. `children`: the caption under it.
  */
-function PhoneChowk({ sectionRef, alt, still }) {
-  const { scrollYProgress: pass } = useScroll({ target: sectionRef, offset: ['start end', 'end start'] });
-  const easeIn = useTransform(pass, [0, 0.45], [1.08, 1]);
+function PhonePictures({ p, alt, className = '', children }) {
+  const [missing, setMissing] = useState(false);
+  // The point looked at goes from the canopy's top (8% down the top picture) to the Oms (45%), held
+  // at 35% then 50% of the picture's height, as the view draws back to the whole picture
+  const topScale = useTransform(p, [0, 0.18, 0.36], [2.4, 1.7, 1]);
+  const topY = useTransform(p, [0, 0.18, 0.36], ['15.8%', '-26.5%', '0%']);
+  const topTurn = useTransform(p, [0.36, 0.47], [0, 40]);
+  const topOut = useTransform(p, [0.4, 0.45], [1, 0]);
+  const frontTurn = useTransform(p, [0.36, 0.47, 0.6, 0.73, 0.86], [-40, 0, 16, -16, 0]);
+  const frontIn = useTransform(p, [0.4, 0.45], [0, 1]);
+  const frontScale = useTransform(p, [0.47, 0.66, 0.86], [1, 1.05, 1]);
   return (
-    <div className="relative w-full">
-      <GroundShadow />
-      <motion.div style={still ? undefined : { scale: easeIn }}>
-        <View image={FRONT} alt={alt} />
-      </motion.div>
+    <div
+      className={`absolute inset-0 z-10 flex flex-col items-center justify-center px-4 pb-[max(5rem,9svh)] pt-[clamp(70px,10vw,140px)] short:pb-3 short:pt-12 ${className}`}
+    >
+      <div className="relative w-[min(92vw,calc((100svh-16rem)*1.22),560px)] [perspective:1200px] short:w-[min(55vw,calc((100svh-9rem)*1.22))]">
+        <GroundShadow />
+        {missing ? (
+          <div className="flex aspect-[1240/1015] items-end justify-center pb-[8%]">
+            <OmMedallion className="w-1/2" shadow="drop-shadow-[0_8px_24px_rgba(169,50,38,0.3)]" />
+          </div>
+        ) : (
+          <>
+            <motion.div
+              style={{ rotateY: frontTurn, scale: frontScale, opacity: frontIn, transformOrigin: '50% 100%' }}
+              className="will-change-transform"
+            >
+              <View image={FRONT} alt={alt} shadow={false} onError={() => setMissing(true)} />
+            </motion.div>
+            <motion.div
+              aria-hidden="true"
+              style={{ rotateY: topTurn, opacity: topOut, transformOrigin: '50% 100%' }}
+              className="absolute inset-x-0 bottom-0 will-change-transform"
+            >
+              <motion.div style={{ scale: topScale, y: topY, transformOrigin: '47.5% 0%' }} className="will-change-transform">
+                <View image={TOP} alt="" shadow={false} />
+              </motion.div>
+            </motion.div>
+          </>
+        )}
+      </div>
+      {children}
     </div>
+  );
+}
+
+/**
+ * `?chowk` added to the card's link: a note at the top of the screen saying how the chowk is shown
+ * on this device and, if it isn't flying in 3D, why. For checking a guest's phone; guests never see it.
+ */
+function ChowkCheck({ mode, ready, why, reduce, phone }) {
+  const [open, setOpen] = useState(true);
+  const [gl2] = useState(() => {
+    try {
+      const gl = document.createElement('canvas').getContext('webgl2');
+      gl?.getExtension('WEBGL_lose_context')?.loseContext();
+      return !!gl;
+    } catch {
+      return false;
+    }
+  });
+  if (!open) return null;
+  const nav = window.navigator;
+  const shown = reduce
+    ? 'the still picture'
+    : mode !== 'fly'
+      ? 'the two pictures, moving with the scroll'
+      : ready
+        ? '3D, flying with the scroll'
+        : '3D, getting ready (it starts as you scroll near the chowk)';
+  const lines = [
+    `Om Chowk on this device: ${shown}`,
+    reduce && 'Why: "Remove animations" (reduce motion) is on in the phone\'s settings',
+    !reduce && why && `Why not 3D: ${why}`,
+    `WebGL2 ${gl2 ? 'yes' : 'no'} · cores ${nav.hardwareConcurrency ?? '?'} · memory ${nav.deviceMemory ?? '?'} GB · Data Saver ${nav.connection?.saveData ? 'on' : 'off'}`,
+    `Screen ${window.innerWidth}×${window.innerHeight} · ${phone ? 'phone' : 'computer'} layout`,
+    '(tap to close)',
+  ].filter(Boolean);
+  return createPortal(
+    <button
+      type="button"
+      role="status"
+      onClick={() => setOpen(false)}
+      className="fixed inset-x-2 top-2 z-[2147483647] rounded-lg bg-black/85 p-3 text-left font-mono text-[11px] leading-snug text-white"
+    >
+      {lines.map((l) => (
+        <span key={l} className="block">
+          {l}
+        </span>
+      ))}
+    </button>,
+    document.body,
   );
 }
 
@@ -212,8 +307,9 @@ function PhoneChowk({ sectionRef, alt, still }) {
  * tell the same story, and with reduced motion the front picture simply stands.
  * Phones and small windows fly the same way in a shorter run of scroll (300svh), framed for a tall
  * screen, and end on the whole chowk with "Om Chowk, Chelhar: Our native village" rising in under it.
- * Where 3D can't run there, or with reduced motion, the front picture stands once, centred and
- * whole, with the caption under it (PhoneChowk): a short page.
+ * Where 3D can't run there, the two pictures make the same journey in the same held screen
+ * (PhonePictures); only with reduced motion does the front picture stand still, once, centred and
+ * whole, with the caption under it: a short page.
  */
 export default function VillageScene({ wedding }) {
   const { village } = wedding;
@@ -222,17 +318,24 @@ export default function VillageScene({ wedding }) {
   const reduce = useReducedMotion();
   const { t } = useLanguage();
   const phone = useMediaQuery('(max-width: 767px), (orientation: landscape) and (max-height: 500px)');
-  // 'fly' (3D) or 'pictures'
-  const [mode, setMode] = useState(() => (canFly() ? 'fly' : 'pictures'));
+  // Why 3D can't run here ('' if it can), and 'fly' (3D) or 'pictures'
+  const [why, setWhy] = useState(flyBlocked);
+  const [mode, setMode] = useState(() => (why ? 'pictures' : 'fly'));
   const [ready, setReady] = useState(false);
-  // Phones: the 3D was running and then dropped out (iOS can drop it when Safari is backgrounded).
-  // The page keeps its length and the front picture takes the chowk's place, so nothing jumps.
-  const [lost, setLost] = useState(false);
-  const readyRef = useRef(false);
-  const onReady = () => {
-    readyRef.current = true;
-    setReady(true);
+  // The 3D couldn't start, or dropped out (iOS can drop it when Safari is backgrounded): the pictures
+  // take over. On phones they play in the same held screen, so the page keeps its length.
+  const onFail = (reason) => {
+    setWhy(reason);
+    setMode('pictures');
   };
+  // Phones: the 3D has faded in over the moving pictures, which can go
+  const [handedOver, setHandedOver] = useState(false);
+  useEffect(() => {
+    if (!ready) return undefined;
+    const wait = setTimeout(() => setHandedOver(true), 800);
+    return () => clearTimeout(wait);
+  }, [ready]);
+  const [check] = useState(() => typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('chowk'));
   // Phones: how far down the screen the chowk's foot comes in the closing view, for its caption
   const [foot, setFoot] = useState(null);
 
@@ -274,46 +377,62 @@ export default function VillageScene({ wedding }) {
   );
   const fly = mode === 'fly';
 
-  // Phones and small windows, with 3D: the flight, the screen holding while it plays, ending on the
-  // whole chowk across the screen with its caption under it (a phone held sideways flies as a
-  // computer does, standing a little further back: see chowk3d.js)
-  if (phone && fly && !reduce) {
+  const checkNote = check && <ChowkCheck mode={mode} ready={ready} why={why} reduce={!!reduce} phone={phone} />;
+
+  // Phones and small windows: the flight, the screen holding while it plays, ending on the whole
+  // chowk across the screen with its caption under it. In 3D where the phone can (a phone held
+  // sideways flies as a computer does, standing a little further back: see chowk3d.js), otherwise
+  // with the two pictures, which also fly until the 3D is ready and fade out as it fades in; the same
+  // length of page either way.
+  if (phone && !reduce) {
+    const in3D = fly && ready;
     return (
       // The section's own colour is the sky's foot, so when the browser's bars slide away and the
       // screen grows past the held stage (100svh), the strip below it matches
       <section ref={ref} id="village" className="relative h-[300svh] bg-[#F2C48F]" aria-labelledby="village-heading">
         {heading}
+        {checkNote}
         <div className={`sticky top-0 h-[100svh] w-full overflow-hidden ${sky}`}>
           {toran}
           {glow}
-          <div className={`absolute inset-0 z-10 transition-opacity duration-700 ${ready && !lost ? 'opacity-100' : 'opacity-0'}`}>
-            <Chowk3D
-              sectionRef={ref}
+          {fly && (
+            <div className={`absolute inset-0 z-10 transition-opacity duration-700 ${ready ? 'opacity-100' : 'opacity-0'}`}>
+              <Chowk3D sectionRef={ref} p={p} phone onReady={() => setReady(true)} onFail={onFail} onFoot={setFoot} />
+            </div>
+          )}
+          {!(fly && handedOver) && (
+            <PhonePictures
               p={p}
-              phone
-              onReady={onReady}
-              onFail={() => (readyRef.current ? setLost(true) : setMode('pictures'))}
-              onFoot={setFoot}
-            />
-          </div>
-          {(!ready || lost) && placeholder}
-          <span className="sr-only">{village.alt}</span>
-          {/* Just under the chowk's foot once the 3D tells where that is, and never into the floating menu */}
-          <motion.p
-            style={{
-              y: captionY,
-              ...(foot !== null && { top: `min(calc(${(foot * 100).toFixed(2)}% + 0.6rem), calc(100% - 7.5rem))`, bottom: 'auto' }),
-            }}
-            className={`absolute inset-x-0 top-[calc(50%+44vw)] z-20 px-6 short:bottom-3 short:top-auto ${captionCls}`}
-          >
-            {caption}
-          </motion.p>
+              alt={in3D ? '' : village.alt}
+              className={`transition-opacity duration-700 ${in3D ? 'pointer-events-none opacity-0' : ''}`}
+            >
+              {/* Kept in place (only hidden) as the 3D takes over, so the fading picture doesn't move */}
+              <motion.p style={{ y: captionY }} className={`mt-4 px-2 ${captionCls} ${in3D ? 'invisible' : ''}`}>
+                {caption}
+              </motion.p>
+            </PhonePictures>
+          )}
+          {in3D && (
+            <>
+              <span className="sr-only">{village.alt}</span>
+              {/* Just under the chowk's foot once the 3D tells where that is, and never into the floating menu */}
+              <motion.p
+                style={{
+                  y: captionY,
+                  ...(foot !== null && { top: `min(calc(${(foot * 100).toFixed(2)}% + 0.6rem), calc(100% - 7.5rem))`, bottom: 'auto' }),
+                }}
+                className={`absolute inset-x-0 top-[calc(50%+44vw)] z-20 px-6 short:bottom-3 short:top-auto ${captionCls}`}
+              >
+                {caption}
+              </motion.p>
+            </>
+          )}
         </div>
       </section>
     );
   }
 
-  // Phones and small windows without 3D, or with reduced motion: the picture once, whole and
+  // Phones and small windows with reduced motion: the picture once, standing still, whole and
   // centred, with "Om Chowk, Chelhar: Our native village" under it
   if (phone) {
     return (
@@ -324,9 +443,13 @@ export default function VillageScene({ wedding }) {
         aria-labelledby="village-heading"
       >
         {heading}
+        {checkNote}
         {toran}
         <figure className="mx-auto flex w-full max-w-[30rem] flex-col items-center short:max-w-[24rem]">
-          <PhoneChowk sectionRef={ref} alt={village.alt} still={!!reduce} />
+          <div className="relative w-full">
+            <GroundShadow />
+            <View image={FRONT} alt={village.alt} />
+          </div>
           <figcaption className={`mt-5 ${captionCls}`}>{caption}</figcaption>
         </figure>
       </section>
@@ -338,6 +461,7 @@ export default function VillageScene({ wedding }) {
     return (
       <section ref={ref} id="village" className={`relative h-[100svh] min-h-[34rem] overflow-hidden ${sky}`} aria-labelledby="village-heading">
         {heading}
+        {checkNote}
         {toran}
         <ChowkFrame>
           <div className="relative w-[min(94vw,calc(50svh*1.22),680px)]">
@@ -352,6 +476,7 @@ export default function VillageScene({ wedding }) {
   return (
     <section ref={ref} id="village" className={`relative ${fly ? 'h-[460svh] sm:h-[540svh]' : 'h-[300svh] sm:h-[340svh]'}`} aria-labelledby="village-heading">
       {heading}
+      {checkNote}
       <div className={`sticky top-0 h-[100svh] w-full overflow-hidden ${sky}`}>
         {toran}
         {glow}
@@ -359,7 +484,7 @@ export default function VillageScene({ wedding }) {
         {fly ? (
           <>
             <div className={`absolute inset-0 z-10 transition-opacity duration-700 ${ready ? 'opacity-100' : 'opacity-0'}`}>
-              <Chowk3D sectionRef={ref} p={p} onReady={() => setReady(true)} onFail={() => setMode('pictures')} />
+              <Chowk3D sectionRef={ref} p={p} onReady={() => setReady(true)} onFail={onFail} />
             </div>
             {!ready && placeholder}
             <span className="sr-only">{village.alt}</span>
