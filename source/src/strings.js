@@ -23,6 +23,19 @@ export const strings = {
     invitationAria: 'Wedding invitation',
     formalInvitation: 'Formal invitation', ganesha: 'Lord Ganesha',
 
+    blessingsTitle: 'With the blessings of our elders',
+    blessingsBody: 'With the eternal blessings of Late Shri {paternal} and Late Shri {maternal}.',
+
+    saatVachanEyebrow: 'Saat Vachan', saatVachanTitle: 'The Seven Promises of the Phere',
+    saatVachanIntro: 'The seven sacred promises spoken by the bride and groom as they walk around the holy fire, one circle for each promise.',
+    vachan1Title: 'The first circle', vachan1Meaning: 'Together we will live a life that is pure, respectful and committed to each other.',
+    vachan2Title: 'The second circle', vachan2Meaning: 'May our home be prosperous, nourished with love, and open to our families and our guests.',
+    vachan3Title: 'The third circle', vachan3Meaning: 'May we walk in dharma, so our path together is honest and righteous.',
+    vachan4Title: 'The fourth circle', vachan4Meaning: 'May our children, our elders and our friends know the warmth of our shared home.',
+    vachan5Title: 'The fifth circle', vachan5Meaning: 'May we be each other\'s strength through every season of life.',
+    vachan6Title: 'The sixth circle', vachan6Meaning: 'May we always share our joys, our sorrows and our dreams with one another.',
+    vachan7Title: 'The seventh circle', vachan7Meaning: 'May we be true companions, together for seven lifetimes, inseparable and beloved.',
+
     meetEyebrow: 'Two brothers · Two brides', meetTitle: 'Meet the Couples', twins: 'The twins',
     chooseCouple: 'Choose a couple', theGroom: 'The Groom', theBride: 'The Bride',
     brideDaughterOf: '{bride} is the daughter of {parents}.',
@@ -115,6 +128,19 @@ export const strings = {
     invitationAria: 'شادی کا دعوت نامہ',
     formalInvitation: 'رسمی دعوت نامہ', ganesha: 'بھگوان گنیش',
 
+    blessingsTitle: 'ہمارے بزرگوں کی دعاؤں کے ساتھ',
+    blessingsBody: 'مرحوم جناب {paternal} اور مرحوم جناب {maternal} کی لازوال دعاؤں کے ساتھ۔',
+
+    saatVachanEyebrow: 'سات وچن', saatVachanTitle: 'پھیروں کے سات مقدس وعدے',
+    saatVachanIntro: 'پھیرے کے دوران دولہا اور دلہن ایک دوسرے سے سات مقدس وعدے کرتے ہیں — ہر پھیرے کے ساتھ ایک وعدہ۔',
+    vachan1Title: 'پہلا پھیرا', vachan1Meaning: 'ہم ایک دوسرے کا احترام کرتے ہوئے پاکیزہ اور وفادار زندگی گزاریں گے۔',
+    vachan2Title: 'دوسرا پھیرا', vachan2Meaning: 'ہمارا گھر خوشحال، محبت سے بھرپور اور اپنے خاندان اور مہمانوں کے لیے کھلا ہوگا۔',
+    vachan3Title: 'تیسرا پھیرا', vachan3Meaning: 'ہم دھرم کی راہ پر چلیں گے، تاکہ ہمارا ساتھ ایمانداری اور نیکی کا ہو۔',
+    vachan4Title: 'چوتھا پھیرا', vachan4Meaning: 'ہمارے بچے، بزرگ اور دوست ہمارے مشترکہ گھر کی گرم جوشی محسوس کریں۔',
+    vachan5Title: 'پانچواں پھیرا', vachan5Meaning: 'ہم زندگی کی ہر رُت میں ایک دوسرے کی طاقت بنیں۔',
+    vachan6Title: 'چھٹا پھیرا', vachan6Meaning: 'ہم اپنی خوشیاں، غم اور خواب ہمیشہ ایک دوسرے کے ساتھ بانٹیں۔',
+    vachan7Title: 'ساتواں پھیرا', vachan7Meaning: 'ہم سچے ساتھی رہیں، سات جنموں تک ایک دوسرے سے جدا نہ ہوں۔',
+
     meetEyebrow: 'دو بھائی · دو دلہنیں', meetTitle: 'جوڑوں سے ملیے', twins: 'جڑواں بھائی',
     chooseCouple: 'جوڑا منتخب کریں', theGroom: 'دولہا', theBride: 'دلہن',
     brideDaughterOf: '{bride}، {parents} کی صاحبزادی ہیں۔',
@@ -206,6 +232,19 @@ export const strings = {
     sonsOf: '{name} جا پٽ', daughterOf: '{name} جي ڌيءَ',
     invitationAria: 'شاديءَ جو دعوت نامو',
     formalInvitation: 'رسمي دعوت نامو', ganesha: 'ڀڳوان گڻيش',
+
+    blessingsTitle: 'اسان جي وڏن جي دعائن سان',
+    blessingsBody: 'مرحوم شري {paternal} ۽ مرحوم شري {maternal} جي ابدي دعائن سان.',
+
+    saatVachanEyebrow: 'ست وچن', saatVachanTitle: 'ڦيرن جا ست مقدس واعدا',
+    saatVachanIntro: 'ڦيرن دوران گهوٽ ۽ ڪنوار هڪ ٻئي سان ست مقدس واعدا ڪن ٿا — هر ڦيري سان هڪ واعدو.',
+    vachan1Title: 'پهريون ڦيرو', vachan1Meaning: 'اسين هڪ ٻئي جو احترام ڪندي، پاڪ ۽ وفادار زندگي گذارينداسين.',
+    vachan2Title: 'ٻيو ڦيرو', vachan2Meaning: 'اسان جو گهر خوشحال، محبت سان ڀريل ۽ خاندان ۽ مهمانن لاءِ کليل هوندو.',
+    vachan3Title: 'ٽيون ڦيرو', vachan3Meaning: 'اسين ڌرم جي راهه تي هلنداسين، تنهن ڪري اسان جو ساٿ ايمانداري ۽ نيڪيءَ وارو هوندو.',
+    vachan4Title: 'چوٿون ڦيرو', vachan4Meaning: 'اسان جا ٻار، وڏا ۽ دوست اسان جي گڏيل گهر جي گرمجوشي محسوس ڪن.',
+    vachan5Title: 'پنجون ڦيرو', vachan5Meaning: 'اسين زندگيءَ جي هر رت ۾ هڪ ٻئي جي طاقت بڻجي وڃون.',
+    vachan6Title: 'ڇهون ڦيرو', vachan6Meaning: 'اسين پنهنجون خوشيون، ڏک ۽ خواب هميشه هڪ ٻئي سان ونڊينداسين.',
+    vachan7Title: 'ستون ڦيرو', vachan7Meaning: 'اسين سچا ساٿي رهنداسين، ست جنمن تائين هڪ ٻئي کان جدا نه ٿينداسين.',
 
     meetEyebrow: 'ٻه ڀائر · ٻه ڪنوارون', meetTitle: 'جوڙن سان ملو', twins: 'جاڙا ڀائر',
     chooseCouple: 'جوڙو چونڊيو', theGroom: 'گهوٽ', theBride: 'ڪنوار',

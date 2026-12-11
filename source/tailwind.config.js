@@ -8,29 +8,39 @@ export default {
   theme: {
     extend: {
       colors: {
+        // The one palette, also set as CSS variables in src/index.css
+        sindoor: '#9E1B32',
+        marigold: {
+          DEFAULT: '#E8A33D',
+          deep: '#C27A1F',
+        },
+        'maroon-night': '#2A0F14',
+        ink: '#3B2416',
+        // The saffron, crimson, gold, ivory and charcoal names are kept for the pieces that have
+        // not been converted yet; their values track the new palette so the look stays consistent
         saffron: {
-          DEFAULT: '#E67E22',
-          light: '#F3A65A',
-          dark: '#B85F12',
+          DEFAULT: '#E8A33D', // marigold
+          light: '#F0B966',
+          dark: '#C27A1F',
         },
         crimson: {
-          DEFAULT: '#A93226',
-          light: '#C8553F',
-          dark: '#7A1F17',
+          DEFAULT: '#9E1B32', // sindoor
+          light: '#B83A52',
+          dark: '#7A1225',
         },
         gold: {
-          DEFAULT: '#D4AF37',
-          light: '#EBD488',
-          pale: '#F6EBC4',
-          dark: '#9C7A1E',
+          DEFAULT: '#C9A24B',
+          light: '#E2CA82',
+          pale: '#F2E3B8',
+          dark: '#8B6B1F',
         },
         ivory: {
-          DEFAULT: '#FDF8F0',
-          deep: '#F6EBDA',
+          DEFAULT: '#FBF5EA',
+          deep: '#F3E8D0',
         },
         charcoal: {
-          DEFAULT: '#2C221E',
-          soft: '#4A3A33',
+          DEFAULT: '#3B2416', // ink
+          soft: '#5A3D2A',
         },
       },
       fontFamily: {

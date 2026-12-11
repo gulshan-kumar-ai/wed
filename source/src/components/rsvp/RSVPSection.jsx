@@ -522,7 +522,7 @@ export default function RSVPSection({ wedding, guest }) {
                   <button
                     type="submit"
                     disabled={status === 'sending'}
-                    className="group relative inline-flex max-w-full items-center justify-center gap-3 overflow-hidden rounded-full bg-gradient-to-r from-crimson via-crimson-light to-saffron px-6 py-4 text-center font-sans text-[15px] font-semibold text-white shadow-[0_14px_30px_rgba(169,50,38,0.35)] transition hover:brightness-110 disabled:opacity-70 sm:px-10 sm:text-base focus:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-ivory"
+                    className="group relative inline-flex max-w-full items-center justify-center gap-3 overflow-hidden rounded-full border border-gold bg-sindoor px-6 py-4 text-center font-sans text-[15px] font-semibold text-ivory shadow-[0_12px_28px_rgba(158,27,50,0.3)] transition hover:brightness-110 disabled:opacity-70 sm:px-10 sm:text-base focus:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-ivory"
                   >
                     {!rsvp.endpoint && <WhatsAppIcon />}
                     {submitLabel}

@@ -136,7 +136,7 @@ export default function QuickNav() {
                 className={
                   replied
                     ? `${item(active === 'rsvp')} inline-flex items-center gap-1`
-                    : 'min-h-[44px] rounded-full bg-gradient-to-r from-crimson via-crimson-light to-saffron px-4 py-2.5 font-sans text-[13px] font-semibold uppercase tracking-[0.1em] text-white shadow-[0_6px_16px_rgba(169,50,38,0.35)] transition hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-ivory sm:px-6 sm:tracking-[0.16em]'
+                    : 'min-h-[44px] rounded-full border border-gold bg-sindoor px-4 py-2.5 font-sans text-[13px] font-semibold text-ivory shadow-[0_6px_16px_rgba(158,27,50,0.3)] transition hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-ivory sm:px-6'
                 }
               >
                 {replied && (

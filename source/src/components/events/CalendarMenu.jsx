@@ -56,7 +56,7 @@ export default function CalendarMenu({ events, label, fileName, calendarName }) 
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-controls={menuId}
-        className="inline-flex min-h-[48px] items-center gap-2.5 rounded-full bg-gradient-to-r from-saffron to-saffron-dark px-6 py-3.5 font-sans text-[13px] font-semibold uppercase tracking-[0.12em] text-white shadow-[0_8px_20px_rgba(184,95,18,0.3)] transition hover:brightness-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-crimson focus-visible:ring-offset-2 focus-visible:ring-offset-ivory sm:text-sm"
+        className="inline-flex min-h-[48px] items-center gap-2.5 rounded-full border border-gold bg-sindoor px-6 py-3.5 font-sans text-[13px] font-semibold text-ivory shadow-[0_8px_20px_rgba(158,27,50,0.3)] transition hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-ivory sm:text-sm"
       >
         <CalendarIcon />
         {label}

@@ -7,6 +7,34 @@ import { MOTIFS } from '../ui/MotifIcons';
 import CalendarMenu from './CalendarMenu';
 import { formatDayRange, formatEventDay, formatEventShortDay, formatTime, formatTimeRange, guestDate } from './calendar';
 
+// A small colour chip per colour of the ceremony's dress code (item 15 of the spec):
+// shown next to the dress code text, so a guest sees at a glance what to wear
+const DRESS_CHIPS = {
+  sindoor: 'var(--sindoor)',
+  marigold: 'var(--marigold)',
+  gold: 'var(--gold)',
+  ivory: 'var(--ivory)',
+  yellow: '#F2C94C',
+  green: '#3A7A4F',
+  pink: '#D97090',
+};
+
+function DressDots({ colors, ariaLabel }) {
+  if (!colors?.length) return null;
+  return (
+    <span className="ms-2 inline-flex translate-y-[2px] items-center gap-1 align-middle" aria-label={ariaLabel} role="img">
+      {colors.map((c, i) => (
+        <span
+          key={i}
+          aria-hidden="true"
+          className="inline-block h-[0.7em] w-[0.7em] rounded-full border border-gold/60"
+          style={{ backgroundColor: DRESS_CHIPS[c] || c }}
+        />
+      ))}
+    </span>
+  );
+}
+
 function Detail({ label, children }) {
   return (
     // Label above value, left-aligned, same consistent sizes across every event card
@@ -142,7 +170,12 @@ function EventCard({ event, venue, timeZone, index, confirmed }) {
             {!confirmed && <ProvisionalTag />}
           </Detail>
         )}
-        {event.dressCode && <Detail label={t('dressCode')}>{event.dressCode}</Detail>}
+        {event.dressCode && (
+          <Detail label={t('dressCode')}>
+            <span>{event.dressCode}</span>
+            <DressDots colors={event.dressColors} ariaLabel={t('dressCode') + ': ' + event.dressCode} />
+          </Detail>
+        )}
       </dl>
     </ScallopedFrame>
   );

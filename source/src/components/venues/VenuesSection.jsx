@@ -47,7 +47,7 @@ function VenuePanel({ venue }) {
               href={directions}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-crimson to-crimson-light px-6 py-3 font-sans text-[13px] font-semibold uppercase tracking-[0.14em] text-white shadow-[0_8px_20px_rgba(169,50,38,0.3)] transition hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-saffron focus-visible:ring-offset-2"
+              className="inline-flex items-center gap-2 rounded-full border border-gold bg-sindoor px-6 py-3 font-sans text-[13px] font-semibold text-ivory shadow-[0_8px_20px_rgba(158,27,50,0.3)] transition hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-marigold focus-visible:ring-offset-2"
             >
               <svg viewBox="0 0 24 24" className="h-4 w-4 rtl:-scale-x-100" aria-hidden="true"><path d="M3 11l18-8-8 18-2-8-8-2z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" /></svg>
               {t('directions')}

@@ -48,7 +48,7 @@ export default function FinaleScene({ wedding }) {
   return (
     <section
       ref={ref}
-      className="stage relative flex min-h-[max(100svh,560px)] w-full flex-col overflow-hidden bg-[#17122A] sm:min-h-[max(100svh,640px)]"
+      className="stage relative flex min-h-[max(100svh,560px)] w-full flex-col overflow-hidden bg-[#1A0810] sm:min-h-[max(100svh,640px)]"
       aria-labelledby="finale-heading"
     >
       <ArtLayer image={f.sky} style={{ y: skyY }}>
@@ -105,7 +105,7 @@ export default function FinaleScene({ wedding }) {
         {/* Closing blessing + couple names + share */}
         <motion.div style={{ opacity: textOpacity }} className="flex justify-center">
           {/* A solid card, so the fairy lights strung across the pavilion never run through the words */}
-          <div className="flex w-full max-w-[26rem] flex-col items-center rounded-[1.75rem] border border-gold/40 bg-[rgba(18,19,46,0.95)] px-5 py-5 min-[360px]:px-6 text-center shadow-[0_18px_50px_rgba(0,0,0,0.45)] sm:px-10 md:bg-[rgba(18,19,46,0.72)] md:backdrop-blur-sm">
+          <div className="flex w-full max-w-[26rem] flex-col items-center rounded-[1.75rem] border border-gold/40 bg-[rgba(42,15,20,0.95)] px-5 py-5 min-[360px]:px-6 text-center shadow-[0_18px_50px_rgba(0,0,0,0.45)] sm:px-10 md:bg-[rgba(42,15,20,0.72)] md:backdrop-blur-sm">
             <Ornament className="h-2.5 w-36" />
             <p className="mt-2 font-display text-base italic text-ivory/90 sm:text-lg">{finale.regards}</p>
             <p className="mt-0.5 text-balance font-display text-[clamp(1.3rem,3.2vw,2rem)] font-semibold leading-tight text-gold-light">{finale.family}</p>

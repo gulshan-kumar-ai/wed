@@ -18,7 +18,7 @@ function remaining(target) {
 function Unit({ value, label, short, pad = 2 }) {
   const text = String(value).padStart(pad, '0');
   return (
-    <div className="countdown-unit flex min-w-0 flex-col items-center rounded-2xl border border-gold/60 bg-[rgba(18,19,46,0.74)] px-1.5 py-3 shadow-[0_10px_30px_rgba(0,0,0,0.3)] sm:px-5 sm:py-4 md:bg-[rgba(18,19,46,0.55)] md:backdrop-blur-sm">
+    <div className="countdown-unit flex min-w-0 flex-col items-center rounded-2xl border border-gold/60 bg-[rgba(42,15,20,0.78)] px-1.5 py-3 shadow-[0_10px_30px_rgba(0,0,0,0.3)] sm:px-5 sm:py-4 md:bg-[rgba(42,15,20,0.6)] md:backdrop-blur-sm">
       <span className="relative flex h-[1.1em] items-center justify-center overflow-hidden font-display text-[clamp(2rem,8vw,3.75rem)] font-semibold leading-none tabular-nums text-gold-light">
         <AnimatePresence mode="popLayout" initial={false}>
           <motion.span

@@ -38,6 +38,16 @@ export const wedding = {
     },
   },
 
+  /* ── Elders' blessings (Blessings section, before Meet the Couples) ───── */
+
+  // The two late grandfathers whose blessings open the Meet-the-Couples chapter.
+  // Shown in English letters in every language; both must be filled in to show the section.
+  elders: {
+    // TODO: [PATERNAL GRANDFATHER'S NAME — father's father, as it should be printed]
+    paternal: 'Prem Chand',
+    maternal: 'Jeevraj Mal',
+  },
+
   /* ── Formal invitation ───────────────────────────────────── */
 
   // The grooms' parents: the hosts of the invitation
@@ -174,6 +184,7 @@ export const wedding = {
       end: '2027-01-16T13:00:00+05:00',
       venueId: 'hall',
       dressCode: 'Traditional',
+      dressColors: ['sindoor', 'gold'],
       description: 'The auspicious Lagan ceremony marks the formal beginning of the wedding rituals, with sacred rites and blessings from the family elders.',
     },
     {
@@ -185,6 +196,7 @@ export const wedding = {
       end: '2027-01-16T17:00:00+05:00',
       venueId: 'hall',
       dressCode: 'Yellow & Marigold',
+      dressColors: ['yellow', 'marigold'],
       description: 'Turmeric, blessings and laughter — the grooms are showered with haldi by family and friends.',
       image: {
         fallback: 'photos/haldi.png',
@@ -203,6 +215,7 @@ export const wedding = {
       end: '2027-01-17T23:00:00+05:00',
       venueId: 'hall',
       dressCode: 'Festive',
+      dressColors: ['marigold', 'sindoor'],
       description: 'A joyful dinner gathering for family and guests to celebrate the beginning of the festivities.',
     },
     {
@@ -214,6 +227,7 @@ export const wedding = {
       end: '2027-01-18T03:00:00+05:00',
       venueId: 'hall',
       dressCode: 'Vibrant Festive',
+      dressColors: ['green', 'pink'],
       description: 'A midnight mehndi celebration with henna, dholki and Sindhi folk songs into the early hours.',
     },
     {
@@ -225,6 +239,7 @@ export const wedding = {
       end: '2027-01-18T13:00:00+05:00',
       venueId: 'residence',
       dressCode: 'Traditional',
+      dressColors: ['sindoor', 'gold'],
       description: 'The sacred Binayak (Vinayak Puja) ceremony for Dr. Grouve Kumar (Gaurav) — seeking Lord Ganesha\'s blessings before the baraat.',
     },
     {
@@ -236,6 +251,7 @@ export const wedding = {
       end: '2027-01-18T18:00:00+05:00',
       venueId: 'residence',
       dressCode: 'Royal Traditional',
+      dressColors: ['sindoor', 'gold'],
       description: 'The groom mounts the decorated horse to the sounds of the dhol — the royal baraat procession prepares to set out.',
       image: {
         fallback: 'photos/ghori.png',
@@ -254,6 +270,7 @@ export const wedding = {
       end: '2027-01-19T01:00:00+05:00',
       venueId: 'hall',
       dressCode: 'Traditional Formal',
+      dressColors: ['sindoor', 'gold'],
       description: 'The grand wedding dinner followed by a spectacular musical night — celebrate with family and friends under the stars.',
     },
     {
@@ -267,6 +284,7 @@ export const wedding = {
       venueId: 'residence',
       route: { from: 'Kunri', to: 'Mithi' },
       dressCode: 'Royal Traditional',
+      dressColors: ['sindoor', 'gold'],
       description: 'Dr. Grouve Kumar (Gaurav)\'s royal baraat procession sets out from Kunri to Mithi, bringing the family\'s joy and blessings to the bride\'s home.',
     },
     {
@@ -281,6 +299,7 @@ export const wedding = {
       venueId: 'vivah-mithi',
       hostedBy: 'Family of Seth Kelash Harani',
       dressCode: 'Traditional',
+      dressColors: ['sindoor', 'gold'],
       description: 'The sacred pheras around the holy Agni, as Dr. Grouve and Dr. Payal take the seven vows (saat vachan) and begin their life together.',
     },
     {
@@ -292,6 +311,7 @@ export const wedding = {
       end: '2027-01-30T18:00:00+05:00',
       venueId: 'residence',
       dressCode: 'Traditional',
+      dressColors: ['sindoor', 'gold'],
       description: 'The sacred Binayak (Vinayak Puja) ceremony for Engr. Gulshan Kumar — seeking Lord Ganesha\'s blessings before the baraat to Karachi.',
     },
     {
@@ -305,6 +325,7 @@ export const wedding = {
       venueId: 'residence',
       route: { from: 'Kunri', to: 'Karachi' },
       dressCode: 'Royal Traditional',
+      dressColors: ['sindoor', 'gold'],
       description: 'Engr. Gulshan Kumar\'s royal baraat travels from Kunri to Karachi, bringing the family\'s love and blessings to celebrate with the bride\'s family.',
     },
     {
@@ -319,6 +340,7 @@ export const wedding = {
       venueId: 'vivah-karachi',
       hostedBy: 'Family of Seth Tarachand Dedha',
       dressCode: 'Traditional',
+      dressColors: ['sindoor', 'gold'],
       description: 'The sacred pheras around the holy Agni, as Engr. Gulshan and Dr. Prena take the seven vows (saat vachan) and begin their life together.',
     },
   ],

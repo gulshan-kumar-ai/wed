@@ -2,12 +2,31 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ─── One palette for the whole card ───
+   sindoor: the main red of buttons, headings and accents
+   marigold: the warm accent
+   gold: hair-thin lines and card borders
+   ivory: the page's own warm off-white
+   maroon-night: the deep crimson-black of the countdown/finale (replaces the old navy)
+   ink: body text
+   The Tailwind palette (tailwind.config.js) also carries these as 'sindoor', 'marigold',
+   'maroon-night' etc., so classes like bg-sindoor and text-sindoor work alongside the vars. */
+:root {
+  --sindoor: #9E1B32;
+  --marigold: #E8A33D;
+  --gold: #C9A24B;
+  --ivory: #FBF5EA;
+  --maroon-night: #2A0F14;
+  --ink: #3B2416;
+  --whatsapp-green: #1F7A4D;
+}
+
 @layer base {
   html {
     color-scheme: only light;
     overflow-x: hidden;
-    background: #fdf8f0;
-    color: #2c221e;
+    background: var(--ivory);
+    color: var(--ink);
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }

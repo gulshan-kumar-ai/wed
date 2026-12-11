@@ -29,7 +29,7 @@ function CoupleToggle({ couples, active, onChange }) {
             {selected && (
               <motion.span
                 layoutId="couple-pill"
-                className="absolute inset-0 rounded-full bg-gradient-to-r from-crimson to-crimson-light shadow-md"
+                className="absolute inset-0 rounded-full bg-sindoor shadow-md"
                 transition={{ type: 'spring', stiffness: 380, damping: 32 }}
               />
             )}
