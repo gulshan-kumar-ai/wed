@@ -61,7 +61,7 @@ function View({ image, alt, onError, lazy = true, shadow = true, className = '' 
  * can't run.
  * `onFoot` hears how far down the screen the chowk's foot comes in the closing view (0…1).
  */
-function Chowk3D({ sectionRef, p, phone = false, onReady, onFail, onFoot }) {
+function Chowk3D({ sectionRef, p, phone = false, onReady, onFail }) {
   const canvasRef = useRef(null);
   const chowkRef = useRef(null);
   const azRef = useRef(0);
@@ -82,13 +82,11 @@ function Chowk3D({ sectionRef, p, phone = false, onReady, onFail, onFoot }) {
           const chowk = createChowk(canvas, { lite, phone, onReady, onLost: () => onFail('the 3D was lost (WebGL context lost)') });
           chowkRef.current = chowk;
           chowk.resize();
-          onFoot?.(chowk.footline());
           chowk.setTarget(p.get());
           chowk.setAzOffset?.(azRef.current);
           chowk.warm?.();
           resizer = new ResizeObserver(() => {
             chowk.resize();
-            onFoot?.(chowk.footline());
           });
           resizer.observe(canvas);
           watcher = new IntersectionObserver(([e]) => chowk.setVisible(e.isIntersecting), { rootMargin: '10% 0px' });
@@ -104,7 +102,7 @@ function Chowk3D({ sectionRef, p, phone = false, onReady, onFail, onFoot }) {
         near.disconnect();
         start();
       },
-      { rootMargin: '200% 0px' },
+      { rootMargin: '250% 0px' },
     );
     near.observe(section);
 
@@ -160,100 +158,25 @@ function Chowk3D({ sectionRef, p, phone = false, onReady, onFail, onFoot }) {
 }
 
 /**
- * Where 3D can't run: the earlier version, the top picture coming down and swinging round to the front one.
+ * Where 3D can't run (opened from disk, no WebGL, or while 3D warms up): the same top-to-bottom
+ * descent and orbit told with the two pictures on every screen size. The top picture starts close
+ * on the canopy roof, travels down through the arches to the Oms, swings round to the front
+ * picture, and gently turns side to side.
  */
-function ChowkPictures({ enter, p, alt }) {
+function PictureFlight({ p, alt, className = '', children }) {
   const [missing, setMissing] = useState(false);
-  const descendY = useTransform(enter, [0, 1], ['-45%', '0%']);
-  const descendScale = useTransform(enter, [0, 1], [1.35, 1]);
-  const topFade = useTransform(enter, [0.1, 0.55], [0, 1]);
-  const topX = useTransform(p, [0.1, 0.5], ['0%', '-42%']);
-  const topTurn = useTransform(p, [0.1, 0.5], [0, 48]);
-  const topOut = useTransform(p, [0.28, 0.36], [1, 0]);
-  const frontX = useTransform(p, [0.1, 0.5], ['42%', '0%']);
-  const frontTurn = useTransform(p, [0.1, 0.5], [-48, 0]);
-  const frontIn = useTransform(p, [0.26, 0.34], [0, 1]);
-  const frontScale = useTransform(p, [0.1, 0.5, 0.8, 1], [0.9, 1, 1.04, 0.92]);
-  const frontY = useTransform(p, [0.8, 1], ['0%', '9%']);
-
-  return (
-    <ChowkFrame>
-      <motion.div
-        style={{ y: descendY, scale: descendScale, transformOrigin: '50% 100%' }}
-        className="relative w-[min(94vw,calc(58svh*1.22),720px)] will-change-transform [perspective:1400px]"
-      >
-        <GroundShadow />
-        {missing ? (
-          <div className="flex aspect-[1240/1015] items-end justify-center pb-[8%]">
-            <OmMedallion className="w-1/2" shadow="drop-shadow-[0_8px_24px_rgba(169,50,38,0.3)]" />
-          </div>
-        ) : (
-          <>
-            <motion.div
-              style={{ x: frontX, y: frontY, rotateY: frontTurn, scale: frontScale, opacity: frontIn, transformOrigin: '50% 100%' }}
-              className="will-change-transform"
-            >
-              <View image={FRONT} alt={alt} onError={() => setMissing(true)} />
-            </motion.div>
-            <motion.div
-              aria-hidden="true"
-              style={{ x: topX, rotateY: topTurn, opacity: topOut, transformOrigin: '50% 100%' }}
-              className="absolute inset-x-0 bottom-0 will-change-transform"
-            >
-              <motion.div style={{ opacity: topFade }}>
-                <View image={TOP} alt="" />
-              </motion.div>
-            </motion.div>
-          </>
-        )}
-      </motion.div>
-    </ChowkFrame>
-  );
-}
-
-/** Centres a picture of the chowk between the toran and the floating menu */
-function ChowkFrame({ children }) {
-  return (
-    <div className="absolute inset-0 z-10 flex items-center justify-center pb-[max(5rem,9svh)] pt-[clamp(70px,10vw,140px)] short:pb-4 short:pt-12">
-      {children}
-    </div>
-  );
-}
-
-function GroundShadow() {
+  const topScale = useTransform(p, [0, 0.2, 0.38], [2.3, 1.6, 1]);
+  const topY = useTransform(p, [0, 0.2, 0.38], ['15%', '-24%', '0%']);
+  const topTurn = useTransform(p, [0.38, 0.48], [0, 40]);
+  const topOut = useTransform(p, [0.41, 0.46], [1, 0]);
+  const frontTurn = useTransform(p, [0.38, 0.48, 0.62, 0.76, 0.9], [-40, 0, 18, -18, 0]);
+  const frontIn = useTransform(p, [0.41, 0.46], [0, 1]);
+  const frontScale = useTransform(p, [0.48, 0.68, 0.9], [1, 1.05, 1]);
   return (
     <div
-      aria-hidden="true"
-      className="pointer-events-none absolute -bottom-[3%] left-1/2 h-[9%] w-[92%] -translate-x-1/2 rounded-[50%] bg-[radial-gradient(ellipse,rgba(110,60,20,0.35)_0%,rgba(110,60,20,0)_70%)]"
-    />
-  );
-}
-
-/**
- * Phones where 3D can't run (no WebGL, the 3D file can't load, the card opened from disk), and until
- * the 3D is ready: the same flight told with the two pictures, while the screen holds. The top
- * picture starts close on the top of the canopy, travels down it to the Oms and draws back until the
- * whole chowk shows, swings round to the front picture, and the front picture turns a little each
- * way, as if walking round it. Nothing slides sideways, so nothing is cut off, and the swap is quick,
- * so the two pictures never stand together. No drop-shadow filter on the moving pictures: on a weak
- * phone it would be redrawn every frame. `children`: the caption under it.
- */
-function PhonePictures({ p, alt, className = '', children }) {
-  const [missing, setMissing] = useState(false);
-  // The point looked at goes from the canopy's top (8% down the top picture) to the Oms (45%), held
-  // at 35% then 50% of the picture's height, as the view draws back to the whole picture
-  const topScale = useTransform(p, [0, 0.18, 0.36], [2.4, 1.7, 1]);
-  const topY = useTransform(p, [0, 0.18, 0.36], ['15.8%', '-26.5%', '0%']);
-  const topTurn = useTransform(p, [0.36, 0.47], [0, 40]);
-  const topOut = useTransform(p, [0.4, 0.45], [1, 0]);
-  const frontTurn = useTransform(p, [0.36, 0.47, 0.6, 0.73, 0.86], [-40, 0, 16, -16, 0]);
-  const frontIn = useTransform(p, [0.4, 0.45], [0, 1]);
-  const frontScale = useTransform(p, [0.47, 0.66, 0.86], [1, 1.05, 1]);
-  return (
-    <div
-      className={`absolute inset-0 z-10 flex flex-col items-center justify-center px-4 pb-[max(5rem,9svh)] pt-[clamp(70px,10vw,140px)] short:pb-3 short:pt-12 ${className}`}
+      className={`absolute inset-0 z-10 flex flex-col items-center justify-center px-4 pb-[max(5.5rem,11svh)] pt-[clamp(70px,10vw,140px)] short:pb-6 short:pt-12 ${className}`}
     >
-      <div className="relative w-[min(92vw,calc((100svh-16rem)*1.22),560px)] [perspective:1200px] short:w-[min(55vw,calc((100svh-9rem)*1.22))]">
+      <div className="relative w-[min(92vw,calc((100svh-15rem)*1.22),620px)] [perspective:1300px] short:w-[min(54vw,calc((100svh-8rem)*1.22))]">
         <GroundShadow />
         {missing ? (
           <div className="flex aspect-[1240/1015] items-end justify-center pb-[8%]">
@@ -378,10 +301,9 @@ export default function VillageScene({ wedding }) {
     return () => clearTimeout(wait);
   }, [ready]);
   const [check] = useState(() => typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('chowk'));
-  // Phones: how far down the screen the chowk's foot comes in the closing view, for its caption
-  const [foot, setFoot] = useState(null);
 
-  const { scrollYProgress: enter } = useScroll({ target: ref, offset: ['start end', 'start start'] });
+  // Always run the scroll-driven top-to-bottom + orbit flight across phones, tablets, and desktops:
+  // the scroll flight is the essence of this section and only moves in direct response to scroll.
   const { scrollYProgress: p } = useScroll({ target: ref, offset: ['start start', 'end end'] });
   const glowScale = useTransform(p, [0, 0.5, 1], [0.75, 1.1, 1]);
 
@@ -405,108 +327,52 @@ export default function VillageScene({ wedding }) {
       className="pointer-events-none absolute left-1/2 top-[55%] aspect-square w-[min(130vw,100svh,1000px)] rounded-full bg-[radial-gradient(circle,rgba(255,236,190,0.95)_0%,rgba(255,214,150,0.5)_38%,rgba(255,214,150,0)_68%)]"
     />
   );
-  // Until the 3D chowk is ready (usually before the page is reached), the front picture holds its place
-  const placeholder = (
-    <ChowkFrame>
-      <div className="relative w-[min(94vw,calc(50svh*1.22),680px)]">
-        <View image={FRONT} alt="" />
-      </div>
-    </ChowkFrame>
-  );
   const fly = mode === 'fly';
+  const in3D = fly && ready;
 
   const checkNote = check && <ChowkCheck mode={mode} ready={ready} why={why} reduce={!!reduce} phone={phone} />;
-  const badge = (isPhone) => (
-    <div
-      className={`pointer-events-none absolute inset-x-4 z-20 flex justify-center ${
-        isPhone ? 'bottom-[max(4.9rem,9.5svh)] short:bottom-3' : 'bottom-6'
-      }`}
-    >
+  const badge = (
+    <div className="pointer-events-none absolute inset-x-4 bottom-[max(4.9rem,9.5svh)] z-20 flex justify-center sm:bottom-[5.25rem] short:bottom-auto short:top-[clamp(62px,13svh,86px)]">
       <div className="inline-flex max-w-full flex-wrap items-center justify-center gap-x-2.5 gap-y-0.5 rounded-full border border-gold/60 bg-ivory/90 px-4 py-1.5 text-center shadow-[0_8px_24px_rgba(80,30,10,0.16)] md:backdrop-blur-md">
         <span className="font-display text-sm font-semibold text-crimson sm:text-base">
           {village.title}, {village.place}
         </span>
         <span className="font-sans text-[11px] font-semibold uppercase tracking-[0.14em] text-saffron-dark">
-          {fly && ready ? t('villageDragHint') : village.eyebrow}
+          {in3D ? t('villageDragHint') : village.eyebrow}
         </span>
       </div>
     </div>
   );
 
-  // Phones and small windows: the flight, the screen holding while it plays, ending on the whole
-  // chowk across the screen with its caption under it. In 3D where the phone can (a phone held
-  // sideways flies as a computer does, standing a little further back: see chowk3d.js), otherwise
-  // with the two pictures, which also fly until the 3D is ready and fade out as it fades in; the same
-  // length of page either way.
-  if (phone) {
-    const in3D = fly && ready;
-    return (
-      // The section's own colour is the sky's foot, so when the browser's bars slide away and the
-      // screen grows past the held stage (100svh), the strip below it matches
-      <section ref={ref} id="village" className="relative h-[300svh] bg-[#F2C48F]" aria-labelledby="village-heading">
-        {heading}
-        <div className={`sticky top-0 h-[100svh] w-full overflow-hidden ${sky}`}>
-          {toran}
-          {checkNote}
-          {glow}
-          {fly && (
-            <div className={`absolute inset-0 z-10 transition-opacity duration-700 ${ready ? 'opacity-100' : 'opacity-0'}`}>
-              <Chowk3D sectionRef={ref} p={p} phone onReady={() => setReady(true)} onFail={onFail} onFoot={setFoot} />
-            </div>
-          )}
-          {!(fly && handedOver) && (
-            <PhonePictures
-              p={p}
-              alt={in3D ? '' : village.alt}
-              className={`transition-opacity duration-700 ${in3D ? 'pointer-events-none opacity-0' : ''}`}
-            />
-          )}
-          {badge(true)}
-          {in3D && <span className="sr-only">{village.alt}</span>}
-        </div>
-      </section>
-    );
-  }
-
-  // Reduced motion: the front picture, standing still
-  if (reduce) {
-    return (
-      <section ref={ref} id="village" className={`relative h-[100svh] min-h-[34rem] overflow-hidden ${sky}`} aria-labelledby="village-heading">
-        {heading}
-        {checkNote}
-        {toran}
-        <ChowkFrame>
-          <div className="relative w-[min(94vw,calc(50svh*1.22),680px)]">
-            <GroundShadow />
-            <View image={FRONT} alt={village.alt} />
-          </div>
-        </ChowkFrame>
-        {badge(false)}
-      </section>
-    );
-  }
-
+  // Unified sticky flight across phones (300svh), tablets, and desktops (460–540svh):
+  // the 3D scene drives the top-to-bottom + 360° orbit camera on scroll, with PictureFlight
+  // seamlessly covering warm-up and non-WebGL / file:// fallbacks.
   return (
-    <section ref={ref} id="village" className={`relative ${fly ? 'h-[460svh] sm:h-[540svh]' : 'h-[300svh] sm:h-[340svh]'}`} aria-labelledby="village-heading">
+    <section
+      ref={ref}
+      id="village"
+      className={`relative bg-[#F2C48F] ${phone ? 'h-[300svh]' : fly ? 'h-[460svh] sm:h-[540svh]' : 'h-[300svh] sm:h-[340svh]'}`}
+      aria-labelledby="village-heading"
+    >
       {heading}
       <div className={`sticky top-0 h-[100svh] w-full overflow-hidden ${sky}`}>
         {toran}
         {checkNote}
         {glow}
-
-        {fly ? (
-          <>
-            <div className={`absolute inset-0 z-10 transition-opacity duration-700 ${ready ? 'opacity-100' : 'opacity-0'}`}>
-              <Chowk3D sectionRef={ref} p={p} onReady={() => setReady(true)} onFail={onFail} />
-            </div>
-            {!ready && placeholder}
-            <span className="sr-only">{village.alt}</span>
-          </>
-        ) : (
-          <ChowkPictures enter={enter} p={p} alt={village.alt} />
+        {fly && (
+          <div className={`absolute inset-0 z-10 transition-opacity duration-700 ${ready ? 'opacity-100' : 'opacity-0'}`}>
+            <Chowk3D sectionRef={ref} p={p} phone={phone} onReady={() => setReady(true)} onFail={onFail} />
+          </div>
         )}
-        {badge(false)}
-
+        {!(fly && handedOver) && (
+          <PictureFlight
+            p={p}
+            alt={in3D ? '' : village.alt}
+            className={`transition-opacity duration-700 ${in3D ? 'pointer-events-none opacity-0' : ''}`}
+          />
+        )}
+        {badge}
+        {in3D && <span className="sr-only">{village.alt}</span>}
       </div>
     </section>
   );

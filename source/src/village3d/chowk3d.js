@@ -99,9 +99,9 @@ const COLORS = {
  */
 const KEYS = [
   // 1 · Close above the canopy, looking down on its gravel top
-  { p: 0.0, az: -10, dist: 0.7, y: 15.2, ty: CANOPY_TOP, fit: 0 },
+  { p: 0.0, az: -10, dist: 0.7, y: 15.2, ty: CANOPY_TOP, fit: 0.45 },
   // …rising a little and turning, so the whole round top and the arches below it come into view
-  { p: 0.14, az: 12, dist: 3.6, y: 17.4, ty: 6.6, fit: 0.35 },
+  { p: 0.14, az: 12, dist: 3.6, y: 17.4, ty: 6.6, fit: 0.5 },
   // 2 · Down past the canopy's edge, between two arches
   { p: 0.27, az: 32, dist: 6.2, y: 10.8, ty: 4.6, fit: 0.5 },
   // …in among the arches, face to face with the Oms
