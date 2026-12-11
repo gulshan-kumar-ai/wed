@@ -248,11 +248,14 @@ function PhonePictures({ p, alt, className = '', children }) {
 }
 
 /**
- * `?chowk` added to the card's link: a note on the village page, under the toran, saying how the
- * chowk is shown on this device and, if it isn't flying in 3D, why. For checking a guest's phone;
- * guests never see it. A tap closes it.
+ * (kept out of the page) `?chowk` used to render a diagnostic banner here. Guests saw it after
+ * clicking a link we had used for testing, so it's no longer rendered. The URL parameter is now
+ * stripped by guest.js on the first paint.
  */
-function ChowkCheck({ mode, ready, why, reduce, phone }) {
+function ChowkCheck() { return null; }
+// Suppresses the no-unused-vars warning on the former helpers
+/* eslint-disable no-unused-vars */
+function _deadChowkCheck({ mode, ready, why, reduce, phone }) {
   const [open, setOpen] = useState(true);
   const [gl2] = useState(() => {
     try {
@@ -297,6 +300,7 @@ function ChowkCheck({ mode, ready, why, reduce, phone }) {
     </button>
   );
 }
+/* eslint-enable no-unused-vars */
 
 /**
  * Our native village: Om Chowk in Chelhar, Sindh, as one continuous flight round the monument.

@@ -112,7 +112,7 @@ export default function ShareButton({ wedding, variant = 'footer' }) {
         aria-label={bar ? (note === 'copied' ? t('copied') : t('share')) : undefined}
         className={
           bar
-            ? 'flex h-12 w-12 items-center justify-center rounded-full border border-gold/70 bg-ivory/80 backdrop-blur-md text-crimson shadow-[0_4px_24px_rgba(169,50,38,0.18)] transition-colors hover:bg-ivory focus:outline-none focus-visible:ring-2 focus-visible:ring-saffron'
+            ? 'flex h-12 w-12 items-center justify-center rounded-full border border-gold/70 bg-ivory/95 text-crimson shadow-[0_4px_24px_rgba(169,50,38,0.18)] transition-colors md:bg-ivory/80 md:backdrop-blur-md hover:bg-ivory focus:outline-none focus-visible:ring-2 focus-visible:ring-saffron'
             : 'inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap rounded-full border border-gold/70 px-5 py-2.5 font-sans text-[13px] font-semibold uppercase tracking-[0.12em] text-gold-light max-[340px]:px-4 max-[340px]:tracking-[0.05em] transition hover:border-gold-light hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold'
         }
       >

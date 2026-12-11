@@ -94,8 +94,8 @@ export function getBoot(maxGuests) {
     hash: SECTION_IDS.includes(hashId) ? hashId : null,
   };
 
-  if (['to', 'n', 'intro'].some((k) => params.has(k))) {
-    ['to', 'n', 'intro'].forEach((k) => params.delete(k));
+  if (['to', 'n', 'intro', 'chowk'].some((k) => params.has(k))) {
+    ['to', 'n', 'intro', 'chowk'].forEach((k) => params.delete(k));
     const qs = params.toString();
     window.history.replaceState(null, '', `${window.location.pathname}${qs ? `?${qs}` : ''}${window.location.hash}`);
   }
