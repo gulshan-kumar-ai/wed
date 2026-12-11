@@ -29,8 +29,10 @@ try {
   const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto(url, { waitUntil: 'networkidle' });
+  // Past the opening card, straight to the hero
+  await page.locator('[data-gate-action="skip"]').click();
   // Hide the floating music button and the scroll cue
-  await page.addStyleTag({ content: '.fixed, [class*="bottom-[max(1.25rem"] { display: none !important; }' });
+  await page.addStyleTag({ content: '.fixed, [data-scroll-cue] { display: none !important; }' });
   await page.waitForTimeout(3500);
   await page.screenshot({ path: `${publicDir}og-image.jpg`, type: 'jpeg', quality: 84 });
 

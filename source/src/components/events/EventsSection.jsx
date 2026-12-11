@@ -75,7 +75,12 @@ function EventCard({ event, venue, timeZone, index, confirmed }) {
     );
 
   return (
-    <ScallopedFrame className="h-full" contentClassName="flex h-full flex-col items-center px-6 pb-7 pt-8 text-center sm:px-8">
+    // A tighter shadow than the frame's own: the carousel's scrolling row clips anything wider
+    <ScallopedFrame
+      className="h-full"
+      contentClassName="flex h-full flex-col items-center px-6 pb-7 pt-8 text-center sm:px-8"
+      shadow="md:drop-shadow-[0_10px_14px_rgba(80,30,10,0.15)]"
+    >
       <span className="font-sans text-xs font-semibold uppercase tracking-[0.28em] text-saffron-dark">
         {t('ceremony')} {String(index + 1).padStart(2, '0')}
       </span>
@@ -215,11 +220,13 @@ function Carousel({ labelledBy, numbers, children }) {
 
   return (
     <div>
+      {/* Computers: room above and below for the cards' shadow (a scrolling row clips whatever
+          spills out of it); the negative margins keep the spacing as it was */}
       <ol
         ref={listRef}
         aria-labelledby={labelledBy}
         tabIndex={0}
-        className="-mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain px-5 pb-3 pt-1 [scrollbar-width:none] focus:outline-none focus-visible:ring-2 focus-visible:ring-saffron sm:-mx-8 sm:px-8 md:gap-6 [&::-webkit-scrollbar]:hidden"
+        className="-mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain px-5 pb-3 pt-1 [scrollbar-width:none] focus:outline-none focus-visible:ring-2 focus-visible:ring-saffron sm:-mx-8 sm:px-8 md:-mb-8 md:-mt-4 md:gap-6 md:pb-12 md:pt-5 [&::-webkit-scrollbar]:hidden"
       >
         {children}
       </ol>

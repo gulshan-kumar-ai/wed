@@ -23,7 +23,8 @@ function scallopPath(w, h, r) {
 
 /**
  * Ivory card with a scalloped edge, a thin gold outline and an inset double gold rule.
- * Pass `shimmer` to add a periodic gold-foil light-sweep across the border.
+ * Pass `shimmer` to add a periodic gold-foil light-sweep across the border, and `shadow` to change
+ * the drop shadow (computers only), e.g. a tighter one where a scrolling row would cut it off.
  */
 export default function ScallopedFrame({
   children,
@@ -35,6 +36,7 @@ export default function ScallopedFrame({
   stroke = '#D4AF37',
   corners = true,
   shimmer = false,
+  shadow = 'md:drop-shadow-[0_18px_40px_rgba(80,30,10,0.16)]',
 }) {
   const ref = useRef(null);
   const { width: w, height: h } = useElementSize(ref);
@@ -47,7 +49,7 @@ export default function ScallopedFrame({
     <div ref={ref} className={`relative ${className}`}>
       {d && (
         <svg
-          className="pointer-events-none absolute inset-0 h-full w-full overflow-visible md:drop-shadow-[0_18px_40px_rgba(80,30,10,0.16)]"
+          className={`pointer-events-none absolute inset-0 h-full w-full overflow-visible ${shadow}`}
           viewBox={`0 0 ${w} ${h}`}
           aria-hidden="true"
         >

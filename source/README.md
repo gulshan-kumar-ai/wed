@@ -31,6 +31,11 @@ deployed. Pages usually updates within a minute of the push.
 | Swap placeholder art for illustrations | `src/config/artwork.js` (+ files in `public/art/`) |
 | Colours & fonts | `tailwind.config.js`, Google Fonts link in `index.html` |
 
+The two wedding lines under the names ("Grouve & Payal — 19 January 2027 · Digree") are made from
+`couples` and each couple's Vivah (the event with `phere: true`) and its venue, so they follow any
+change of date or place; `startLine` ("Celebrations begin 16 January · Kunri, Sindh") is the line
+above them. The page description and link preview text are built from the same values.
+
 ## Languages
 
 English, Urdu (اردو) and Sindhi (سنڌي). Guests choose on the opening doors or with the globe
@@ -102,17 +107,21 @@ over through an AudioContext unlocked in the same tap.
 2. **Garden courtyard** (`components/garden`): mehrab arcade, peacocks on the balustrade, with the
    formal invitation card (`components/invitation`) scrolling over it.
 3. **Floral mandap passage** (`components/mandap`): a flower wall with a scalloped arch you zoom through;
-   the twins' story rises in beneath the heading as the wall clears.
+   the twins' story rises in beneath the heading as the wall clears. On phones nothing is pinned: the
+   wall opens as the chapter scrolls in, and the chapter is only as tall as its words.
 4. **Meet the Couples** (`components/couples`): couple toggle, arch portraits, story, swipeable gallery.
-5. **Wedding Festivities** (`components/events`): one scalloped card per ceremony (numbered in the order
-   of `events`), then one calendar button, "Add all N events to my calendar" (`CalendarMenu`, N counted
+5. **Om Chowk, Chelhar** (`components/village`): our native village. Computers fly around a 3D model of
+   the chowk (`src/village3d`); phones show its picture once, centred, with the caption under it.
+6. **Wedding Festivities** (`components/events`): one scalloped card per ceremony (numbered in the order
+   of `events`), in one swipeable carousel per wedding (arrows and dots; each wedding in
+   `rsvp.weddings` takes the ceremonies up to its `to` day), then one calendar button, "Add all N events to my calendar" (`CalendarMenu`, N counted
    from `events`): a single `pamoora-wedding.ics` with every ceremony (Apple Calendar, Outlook, Samsung
    and most phones), plus a Google Calendar link per ceremony (Google Calendar adds one event per link).
-6. **Venues & Directions** (`components/venues`): tabbed locations with Google Maps embed and directions.
-7. **Things to Know** (`components/guide`): travel & arrival, and who to contact.
-8. **Confirm Your Presence** (`components/rsvp`): RSVP on a royal scroll, sent on WhatsApp (or to a
+7. **Venues & Directions** (`components/venues`): tabbed locations with Google Maps embed and directions.
+8. **Things to Know** (`components/guide`): travel & arrival, and who to contact.
+9. **Confirm Your Presence** (`components/rsvp`): RSVP on a royal scroll, sent on WhatsApp (or to a
    Google Sheet), with a festive confirmation.
-9. **Grand finale** (`components/finale`): lit pavilion over a lotus pond at dusk, floating diyas,
+10. **Grand finale** (`components/finale`): lit pavilion over a lotus pond at dusk, floating diyas,
    elephants, a live countdown to `finale.countdownTo` and the family blessing.
 
 **Ceremonies whose details are not final** (`events` in `wedding.js`): leave `start`/`end` as `null` and
@@ -201,8 +210,15 @@ stored it on the guest's phone) is detected and the guest is asked to send it ag
 
 ## Personal links & the opening doors
 
-Every first visit opens on a pair of carved doors. Tapping **Open the Invitation** swings them open
-and starts the music (browsers only allow music after a tap); **Open without music** stays silent.
+Every visit opens on the greeting card over a pair of carved doors. The card (invocation, names,
+**Open the Invitation** and the language choice) is part of the page itself: the build renders it into
+`index.html` in all three languages (`src/boot/`, the `staticGate` step in `vite.config.js`), so it is
+on screen at once, before the rest of the page has loaded. A tap made before then is kept and acted on
+as soon as the page is ready.
+
+Tapping **Open the Invitation** swings the doors open (about 1.2 s) and starts the music (browsers only
+allow music after a tap); **Open without music** stays silent. **Skip**, or a tap anywhere on the doors,
+goes straight in. For visitors who prefer reduced motion the doors don't swing: the card just fades.
 
 Add the guest's name (and party size) to the link to greet them personally:
 
@@ -213,14 +229,11 @@ https://your-site/?to=Sharma+Family&n=4
 - `to`: shown as "Dear Sharma Family," on the doors and pre-filled as the RSVP name
 - `n`: pre-fills the number of guests (capped at `rsvp.maxGuests`)
 - `#invitation`, `#events`, `#venues`, `#rsvp`: open straight at that section
-- `?intro`: always show the doors (for previewing)
 
 The name is remembered on the guest's phone and then removed from the address bar, so a link they
 copy and forward doesn't greet someone else by their name.
 
-Returning guests skip the doors and the walk-in and land on the invitation card, with a
-"Welcome back" note that can replay the entrance. Once past the opening scene, a dock at the
-bottom (Invite · Events · Venue · RSVP) jumps between sections; RSVP stays a bright pill
+Once past the opening scene, a dock at the bottom (Invite · Events · Venue · RSVP) jumps between sections; RSVP stays a bright pill
 until the guest has replied on that device.
 
 ## Sharing on WhatsApp
@@ -249,11 +262,13 @@ on both Safari's engine, WebKit, and Chrome's, Chromium).
   with a mouse (no "stuck" highlights after a tap), and quick taps never trigger double-tap zoom.
 - Fixed controls keep clear of the notch, the status bar and the home indicator (`env(safe-area-inset-*)`).
 - No background blur behind fixed controls on phones (it stutters on cheaper Android phones); computers keep it.
-- A small Om badge shows while the page loads, and fonts load without delaying the first paint.
+- The opening card is in the page itself, so it shows before the app's script has loaded; fonts load
+  without delaying the first paint.
 - Countdown labels shorten (Hrs, Min, Sec) on narrow phones instead of being cut off.
 - Older iPhones that don't know the `svh` unit get a `vh` fallback for every rule that uses it
   (a small PostCSS step in `postcss.config.js`).
-- The service worker leaves music streaming (range requests) to the network.
+- There is no service worker (on a weak connection its update checks put a script error in the
+  console). A guest who still has the old one loses it, and the copies it kept, on their next visit.
 - Pinned scenes use `svh` units, so the pinned scenes don't jump when the phone's address bar shows or hides.
 - Ambient loops (diya flames, garlands, petals, lanterns) pause while their scene is off screen,
   and are switched off entirely for visitors who prefer reduced motion.
