@@ -32,7 +32,7 @@ export default function FinaleScene({ wedding }) {
   const small = useIsSmallScreen();
   const animateBig = animate && !small;
   const f = artwork.finale;
-  const { finale, couples, footer, music } = wedding;
+  const { finale, couples, footer } = wedding;
   const { t } = useLanguage();
 
   const { scrollYProgress: p } = useScroll({ target: ref, offset: ['start end', 'end end'] });
@@ -135,19 +135,6 @@ export default function FinaleScene({ wedding }) {
             <div className="mt-3">
               <ShareButton wedding={wedding} />
             </div>
-            {music?.credit && (
-              <p className="mt-4 max-w-[22rem] font-sans text-[11px] leading-relaxed text-ivory/50">
-                {t('musicCredit')}:{' '}
-                <a href={music.credit.source} target="_blank" rel="noopener noreferrer" className="underline decoration-ivory/25 underline-offset-2 hover:text-ivory">
-                  <bdi>{music.credit.title}</bdi>
-                </a>{' '}
-                · <bdi>{music.credit.artist}</bdi> ·{' '}
-                <a href={music.credit.licenseUrl} target="_blank" rel="noopener noreferrer license" className="underline decoration-ivory/25 underline-offset-2 hover:text-ivory">
-                  {music.credit.license}
-                </a>{' '}
-                ({t('edited')})
-              </p>
-            )}
           </div>
         </motion.div>
       </div>
