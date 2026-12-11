@@ -76,6 +76,7 @@ function CouplePanel({ couple, index }) {
             role={t('theBride')}
             photo={couple.bridePhoto}
             alt={t('portraitOf', { name: brideFull(couple) })}
+            monogram={couple.bride}
             tone="crimson"
             className="lg:order-3"
           />
