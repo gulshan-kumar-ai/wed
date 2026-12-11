@@ -46,7 +46,7 @@ export const wedding = {
   invitation: {
     mantra: 'Om Shree Ganeshaye Namah',
     request: 'With the blessings of ancestors and grace of the Almighty, we cordially invite you to join us for the Wedding Ceremony of our beloved Sons.',
-    dateLine: 'Monday, 18th January 2027',
+    dateLine: '16 – 31 January 2027', // shown on the invitation card, under the couples
     closing: 'Your presence will make the celebrations complete.',
     quote: 'Saj-dhaj kar aana, khushiyaan sang laana, mere judwa bhaiyon ki shaadi mein zaroor-zaroor aana.',
     quoteBy: 'Chohiet Pamoora',
@@ -63,6 +63,15 @@ export const wedding = {
 
   twinStory:
     'Born together and raised together in Kunri, they have shared everything: a cradle, a classroom and countless dreams. One became a doctor, the other an engineer. Now, on the same auspicious day, each begins a new life beside the person who completes him.',
+
+  /* ── Our native village (its own page, after the couples) ── */
+
+  village: {
+    eyebrow: 'Our native village',
+    title: 'Om Chowk',
+    place: 'Chelhar',
+    alt: 'Om Chowk in Chelhar: two large red Om symbols under white arches, ringed by a gold-tipped railing',
+  },
 
   // Couple order matters: [0] is Groom 1 / Bride 1, [1] is Groom 2 / Bride 2.
   //   groom / bride            short first names (toggle, footer, link preview)

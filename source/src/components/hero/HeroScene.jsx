@@ -81,15 +81,21 @@ export default function HeroScene({ wedding }) {
   const whiteout = useTransform(p, small ? [0.6, 0.9] : [0.75, 0.97], [0, 0.8]);
 
   // On a short phone screen (or with large text) the names and dates can reach down to the
-  // "Scroll to Enter" cue. Measure the layout boxes (not the animated ones) and drop the cue then.
+  // "Scroll to Enter" cue. Measure the layout boxes (not the animated ones): where the words
+  // don't fit, a small gold arrow takes their place; where even that doesn't, no cue.
   const stageRef = useRef(null);
-  const [cueFits, setCueFits] = useState(true);
+  const [cueMode, setCueMode] = useState('full');
   useEffect(() => {
     const stage = stageRef.current;
     const title = stage?.querySelector('[data-hero-title]');
     const cue = stage?.querySelector('[data-scroll-cue]');
     if (!title || !cue || !('ResizeObserver' in window)) return undefined;
-    const check = () => setCueFits(title.offsetTop + title.offsetHeight + 8 <= cue.offsetTop);
+    const check = () => {
+      const bottom = title.offsetTop + title.offsetHeight;
+      if (bottom + 8 <= cue.offsetTop) setCueMode('full');
+      else if (bottom + 8 <= stage.clientHeight - 56) setCueMode('compact');
+      else setCueMode('none');
+    };
     const ro = new ResizeObserver(check);
     ro.observe(stage);
     ro.observe(title);
@@ -172,7 +178,9 @@ export default function HeroScene({ wedding }) {
         {/* Typography overlay */}
         <HeroTitle wedding={wedding} style={{ opacity: titleOpacity, y: titleY, scale: titleScale }} />
 
-        <ScrollIndicator style={{ opacity: cueOpacity, visibility: cueFits ? undefined : 'hidden' }} onClick={enter} />
+        {/* The full cue stays laid out (hidden) as the measure for the check above */}
+        <ScrollIndicator style={{ opacity: cueOpacity, visibility: cueMode === 'full' ? undefined : 'hidden' }} onClick={enter} />
+        {cueMode === 'compact' && <ScrollIndicator compact style={{ opacity: cueOpacity }} onClick={enter} />}
 
         {/* Light pouring from the doorway, then fade to ivory */}
         <motion.div

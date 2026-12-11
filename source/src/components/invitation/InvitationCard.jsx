@@ -249,6 +249,11 @@ export default function InvitationCard({ wedding }) {
 
             {/* Closing */}
             <motion.div variants={reveal} className="inv-close mt-[0.8em] flex flex-col items-center">
+              {invitation.dateLine && (
+                <p className="mb-[0.55em] font-caps text-[1.05em] font-semibold uppercase tracking-[0.2em] text-gold-light rtl:font-sans rtl:text-[1.15em] rtl:tracking-normal">
+                  {invitation.dateLine}
+                </p>
+              )}
               <p className="font-display text-[1em] italic text-ivory/90">{invitation.closing}</p>
               {invitation.quote && (
                 <blockquote className="mt-[0.6em] w-full max-w-[28em] border-y border-gold/40 px-[0.6em] py-[0.55em]">
@@ -263,7 +268,7 @@ export default function InvitationCard({ wedding }) {
                 </blockquote>
               )}
               {invitation.compliments && (
-                <p className="mt-[0.6em] font-caps text-[12px] font-semibold tracking-[0.12em] text-gold-light">
+                <p className="mt-[0.6em] text-balance font-caps text-[12px] font-semibold tracking-[0.12em] text-gold-light rtl:tracking-normal">
                   {invitation.compliments}
                 </p>
               )}

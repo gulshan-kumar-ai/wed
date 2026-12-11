@@ -1,10 +1,35 @@
 import { motion } from 'framer-motion';
 import { useLanguage } from '../../i18n';
 
-/** "Scroll to Enter" cue with a gold bead travelling down a fine line. */
-export default function ScrollIndicator({ style, onClick, label }) {
+/** Gold arrow in a ring: the cue where the words would crowd the text above them. */
+function CompactCue({ style, onClick, cue }) {
+  return (
+    <motion.div
+      className="absolute inset-x-0 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 flex justify-center short:hidden"
+      style={style}
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: 2.2, duration: 1 }}
+    >
+      <button
+        type="button"
+        onClick={onClick}
+        aria-label={cue}
+        className="flex h-11 w-11 items-center justify-center rounded-full border border-gold/70 bg-ivory/85 text-crimson shadow-[0_4px_18px_rgba(169,50,38,0.2)] focus:outline-none focus-visible:ring-2 focus-visible:ring-saffron"
+      >
+        <svg viewBox="0 0 24 24" className="amb amb-nudge h-5 w-5" style={{ '--dur': '1.8s' }} aria-hidden="true">
+          <path d="M6 9.5l6 6 6-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </button>
+    </motion.div>
+  );
+}
+
+/** "Scroll to Enter" cue with a gold bead travelling down a fine line; `compact` gives just a gold arrow. */
+export default function ScrollIndicator({ style, onClick, label, compact = false }) {
   const { t } = useLanguage();
   const cue = label || t('scroll');
+  if (compact) return <CompactCue style={style} onClick={onClick} cue={cue} />;
   return (
     <motion.div
       data-scroll-cue=""

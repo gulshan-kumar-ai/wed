@@ -66,10 +66,45 @@ export function formatShortDay(isoDate, lang = 'en') {
   return `${n.weekdays[d.weekday]} ${d.day} ${n.months[d.month]}`;
 }
 
-/** 7:00 PM · شام 7:00 · رات 11:30 */
+/* An event starting after midnight (before 4 am) is "that night" to a guest: the Mehndi at 00:00 on
+   Monday the 18th is Sunday night. On screen such events are dated to the evening before, so nobody
+   arrives a day late; calendar files keep the exact time. */
+const NIGHT_ENDS_HOUR = 4;
+const NIGHT_OF = { ur: (w) => `${w} کی رات`, sd: (w) => `${w} جي رات` };
+const startsAfterMidnight = (iso, timeZone) => !/^\d{4}-\d{2}-\d{2}$/.test(iso) && parts(iso, timeZone).hour < NIGHT_ENDS_HOUR;
+/** YYYY-MM-DD of the day a guest would name for this start. */
+function guestDate(iso, timeZone) {
+  const at = startsAfterMidnight(iso, timeZone) ? new Date(Date.parse(iso) - 6 * 3600 * 1000).toISOString() : iso;
+  const d = parts(at, timeZone);
+  return `${d.year}-${String(d.month + 1).padStart(2, '0')}-${String(d.day).padStart(2, '0')}`;
+}
+
+/** An event's day: "Sunday night, 17 January 2027" for one starting at midnight on the 18th, else as formatDay. */
+export function formatEventDay(iso, timeZone, lang = 'en') {
+  if (!startsAfterMidnight(iso, timeZone)) return formatDay(iso, timeZone, lang);
+  const d = parts(guestDate(iso, timeZone));
+  const n = NAMES[lang];
+  if (!n) {
+    const month = new Intl.DateTimeFormat('en-GB', { month: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(d.year, d.month, 1)));
+    const weekday = new Intl.DateTimeFormat('en-GB', { weekday: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(d.year, d.month, d.day)));
+    return `${weekday} night, ${d.day} ${month} ${d.year}`;
+  }
+  return `${NIGHT_OF[lang](n.weekdays[d.weekday])}، ${d.day} ${n.months[d.month]} ${d.year}`;
+}
+
+/** Short form for lists: "Sun 17 Jan" or, after midnight, "Sun 17 Jan, night". */
+export function formatEventShortDay(iso, timeZone, lang = 'en') {
+  const day = formatShortDay(guestDate(iso, timeZone), lang);
+  if (!startsAfterMidnight(iso, timeZone)) return day;
+  return NAMES[lang] ? `${day}، ${NAMES[lang].periods.night}` : `${day}, night`;
+}
+
+/** 7:00 PM · Midnight · شام 7:00 · رات 11:30 */
 export function formatTime(iso, timeZone, lang = 'en') {
   const n = NAMES[lang];
   if (!n) {
+    const { hour, minute } = parts(iso, timeZone);
+    if (hour === 0 && minute === 0) return 'Midnight';
     return new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone }).format(new Date(iso));
   }
   const { hour, minute } = parts(iso, timeZone);

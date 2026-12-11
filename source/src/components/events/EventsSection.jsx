@@ -4,7 +4,7 @@ import ScallopedFrame from '../ui/ScallopedFrame';
 import SectionHeading from '../ui/SectionHeading';
 import { MOTIFS } from '../ui/MotifIcons';
 import CalendarMenu from './CalendarMenu';
-import { formatDay, formatShortDay, formatTimeRange } from './calendar';
+import { formatEventDay, formatEventShortDay, formatTimeRange } from './calendar';
 
 function Detail({ label, children }) {
   return (
@@ -87,7 +87,7 @@ function EventCard({ event, venue, timeZone, index, confirmed }) {
         )}
 
         <dl className="mt-6 w-full max-w-sm">
-          <Detail label={t('date')}>{formatDay(event.start, timeZone, language)}</Detail>
+          <Detail label={t('date')}>{formatEventDay(event.start, timeZone, language)}</Detail>
           <Detail label={t('time')}>
             {formatTimeRange(event.start, event.end, timeZone, language)}
             {!confirmed && <ProvisionalTag />}
@@ -129,7 +129,7 @@ export default function EventsSection({ wedding }) {
   const calendarEvents = events.map((e) => ({
     ...toCalendarEvent(e, venueById[e.venueId], { t, language, timeZone, confirmed }),
     short: e.short,
-    day: formatShortDay(e.start.slice(0, 10), language),
+    day: formatEventShortDay(e.start, timeZone, language),
   }));
 
   return (

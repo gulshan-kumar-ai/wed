@@ -32,7 +32,7 @@ export default function FinaleScene({ wedding }) {
   const small = useIsSmallScreen();
   const animateBig = animate && !small;
   const f = artwork.finale;
-  const { finale, couples, footer } = wedding;
+  const { finale, couples, footer, music } = wedding;
   const { t } = useLanguage();
 
   const { scrollYProgress: p } = useScroll({ target: ref, offset: ['start end', 'end end'] });
@@ -58,6 +58,16 @@ export default function FinaleScene({ wedding }) {
         <ArtLayer image={f.pavilion} style={{ y: pondY }}>
           {/* The pond fills a phone screen: its shimmer would repaint all of it on every frame */}
           <PavilionPondArt animate={animateBig} />
+          {/* …so on phones a soft band of evening light glides over the water instead, moved by the GPU.
+              The water starts at art row 660 of 900, i.e. 73% down this layer. */}
+          {animate && small && (
+            <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 top-[73%] overflow-hidden">
+              <div
+                className="amb amb-sweep absolute inset-y-0 left-0 w-[55%] bg-[linear-gradient(100deg,rgba(255,217,160,0)_0%,rgba(255,217,160,0.18)_50%,rgba(255,217,160,0)_100%)]"
+                style={{ '--dur': '11s', '--delay': '1s' }}
+              />
+            </div>
+          )}
         </ArtLayer>
         <ArtLayer image={f.foreground} style={{ y: lotusY }}>
           <LotusForegroundArt animate={animateBig} />
@@ -93,10 +103,11 @@ export default function FinaleScene({ wedding }) {
 
         {/* Closing blessing + couple names + share */}
         <motion.div style={{ opacity: textOpacity }} className="flex justify-center">
-          <div className="flex flex-col items-center rounded-[2rem] bg-[radial-gradient(ellipse_at_center,rgba(18,19,46,0.85)_0%,rgba(18,19,46,0.6)_60%,rgba(18,19,46,0)_100%)] px-10 py-4 text-center">
+          {/* A solid card, so the fairy lights strung across the pavilion never run through the words */}
+          <div className="flex w-full max-w-[26rem] flex-col items-center rounded-[1.75rem] border border-gold/40 bg-[rgba(18,19,46,0.95)] px-5 py-5 min-[360px]:px-6 text-center shadow-[0_18px_50px_rgba(0,0,0,0.45)] sm:px-10 md:bg-[rgba(18,19,46,0.72)] md:backdrop-blur-sm">
             <Ornament className="h-2.5 w-36" />
             <p className="mt-2 font-display text-base italic text-ivory/90 sm:text-lg">{finale.regards}</p>
-            <p className="mt-0.5 font-display text-[clamp(1.3rem,3.2vw,2rem)] font-semibold text-gold-light">{finale.family}</p>
+            <p className="mt-0.5 text-balance font-display text-[clamp(1.3rem,3.2vw,2rem)] font-semibold leading-tight text-gold-light">{finale.family}</p>
 
             <div className="mt-3 h-px w-28 bg-gold/30" />
 
@@ -105,19 +116,37 @@ export default function FinaleScene({ wedding }) {
               <OmMedallion className="h-8 w-8" />
               <Swastika className="h-3 w-3 text-gold/70" />
             </div>
-            <p dir="ltr" className="mt-2 font-display text-[clamp(1rem,2.4vw,1.4rem)] font-semibold text-gold-light">
-              {couples[0].groom} &amp; {couples[0].bride}{' '}
-              <span className="text-ivory/50">·</span>{' '}
-              {couples[1].groom} &amp; {couples[1].bride}
+            {/* One couple per line on a phone, side by side when there is room; never broken mid-couple */}
+            <p dir="ltr" className="mt-2 flex flex-col items-center font-display text-[clamp(1.05rem,2.4vw,1.4rem)] font-semibold leading-snug text-gold-light sm:flex-row sm:gap-3">
+              <span className="whitespace-nowrap">
+                {couples[0].groom} &amp; {couples[0].bride}
+              </span>
+              <span aria-hidden="true" className="my-1 h-1.5 w-1.5 rotate-45 bg-gold/70 sm:my-0" />
+              <span className="whitespace-nowrap">
+                {couples[1].groom} &amp; {couples[1].bride}
+              </span>
             </p>
             {footer?.hashtag && (
-              <p dir="ltr" className="mt-1 font-sans text-xs font-semibold tracking-[0.18em] text-saffron-light">
+              <p dir="ltr" className="mt-2.5 font-sans text-xs font-semibold tracking-[0.18em] text-saffron-light">
                 {footer.hashtag}
               </p>
             )}
             <div className="mt-3">
               <ShareButton wedding={wedding} />
             </div>
+            {music?.credit && (
+              <p className="mt-4 max-w-[22rem] font-sans text-[11px] leading-relaxed text-ivory/50">
+                {t('musicCredit')}:{' '}
+                <a href={music.credit.source} target="_blank" rel="noopener noreferrer" className="underline decoration-ivory/25 underline-offset-2 hover:text-ivory">
+                  <bdi>{music.credit.title}</bdi>
+                </a>{' '}
+                · <bdi>{music.credit.artist}</bdi> ·{' '}
+                <a href={music.credit.licenseUrl} target="_blank" rel="noopener noreferrer license" className="underline decoration-ivory/25 underline-offset-2 hover:text-ivory">
+                  {music.credit.license}
+                </a>{' '}
+                ({t('edited')})
+              </p>
+            )}
           </div>
         </motion.div>
       </div>

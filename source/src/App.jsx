@@ -10,6 +10,7 @@ import VenuesSection from './components/venues/VenuesSection';
 
 import GuestGuide from './components/guide/GuestGuide';
 import FinaleScene from './components/finale/FinaleScene';
+import VillageScene from './components/village/VillageScene';
 import Footer from './components/layout/Footer';
 import TopBar from './components/ui/TopBar';
 import QuickNav from './components/ui/QuickNav';
@@ -31,7 +32,7 @@ import { TWINS_PORTRAIT, preloadPhotos } from './photos';
 // The parts of the page after the hero: the garden, mandap, couples, events, venues, guest guide, finale
 // and the footer. Behind the opening doors they are built one at a time, so the doors appear sooner and
 // stay quick to answer while the rest of the page is being prepared.
-const LATER_PARTS = 8;
+const LATER_PARTS = 9;
 const whenIdle = (fn) =>
   window.requestIdleCallback ? window.requestIdleCallback(fn, { timeout: 400 }) : window.setTimeout(fn, 40);
 const cancelIdle = (id) => (window.cancelIdleCallback ? window.cancelIdleCallback(id) : window.clearTimeout(id));
@@ -122,6 +123,8 @@ function AppContent() {
         storyBy={`${t('twins')} · ${w.couples[0].groom} & ${w.couples[1].groom}`}
       />,
       <CouplesSection key="couples" wedding={w} />,
+      /* Our native village: Om Chowk, Chelhar */
+      <VillageScene key="village" wedding={w} />,
       /* Phase 3 · Timeline, venues, RSVP */
       <EventsSection key="events" wedding={w} />,
       <VenuesSection key="venues" wedding={w} />,

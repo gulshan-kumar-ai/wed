@@ -11,9 +11,9 @@ const ITEMS = [
   ['venues', 'navVenue'],
 ];
 
-/** Which section is under the reading line, and whether we are past the hero. */
+/** Which section is under the reading line, whether we are past the hero, and whether at the very end. */
 function useScrollState() {
-  const [state, setState] = useState({ past: false, active: null });
+  const [state, setState] = useState({ past: false, active: null, end: false });
   useEffect(() => {
     let frame = 0;
     const measure = () => {
@@ -30,7 +30,10 @@ function useScrollState() {
         const r = range.getBoundingClientRect();
         if (r.top <= line && r.bottom > line) active = id;
       }
-      setState((s) => (s.past === past && s.active === active ? s : { past, active }));
+      // The last screen (elephants framing the blessing) is left whole: the dock steps away there
+      const root = document.documentElement;
+      const end = root.scrollHeight - (window.scrollY + window.innerHeight) < window.innerHeight * 0.2;
+      setState((s) => (s.past === past && s.active === active && s.end === end ? s : { past, active, end }));
     };
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(measure);
@@ -71,13 +74,13 @@ function useTyping() {
  */
 export default function QuickNav() {
   const { t } = useLanguage();
-  const { past, active } = useScrollState();
+  const { past, active, end } = useScrollState();
   const typing = useTyping();
   // A phone held sideways is only ~350 px tall: there the dock steps aside while scrolling down
   const sideways = useMediaQuery('(orientation: landscape) and (max-height: 500px)');
   const navRef = useRef(null);
   const tucked = useHideOnScroll(navRef, sideways);
-  const show = past && !typing && !tucked;
+  const show = past && !end && !typing && !tucked;
 
   const item = (selected) =>
     `relative min-h-[44px] rounded-full px-3 py-2.5 font-sans text-[13px] font-semibold uppercase tracking-[0.06em] transition-colors sm:px-5 sm:tracking-[0.12em] focus:outline-none focus-visible:ring-2 focus-visible:ring-saffron ${

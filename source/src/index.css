@@ -383,6 +383,28 @@ svg .amb {
     opacity: 0;
   }
 }
+/* Phones: a band of evening light gliding across the finale's pond */
+.amb-sweep {
+  animation-name: amb-sweep;
+  animation-timing-function: linear;
+}
+@keyframes amb-sweep {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(185%);
+  }
+}
+/* The small "scroll" arrow nudging downwards */
+.amb-nudge {
+  animation-name: amb-nudge;
+}
+@keyframes amb-nudge {
+  50% {
+    transform: translateY(3px);
+  }
+}
 /* The "scroll to enter" bead travelling down its line */
 .amb-bead {
   animation: amb-bead 1.8s cubic-bezier(0.65, 0, 0.35, 1) infinite;
