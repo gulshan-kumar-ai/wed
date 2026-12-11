@@ -4,7 +4,6 @@ import Toran from '../hero/art/Toran';
 import { OmMedallion } from '../ui/SacredEmblem';
 import { useAmbient } from '../../hooks/useAmbient';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
-import { useLanguage } from '../../i18n';
 
 /* Two pictures of the chowk in public/art/village/ (relative paths, so the card also works from disk) */
 const TOP = { webp: 'art/village/om-chowk-top.webp', fallback: 'art/village/om-chowk-top.png', width: 1240, height: 1122 };
@@ -157,6 +156,15 @@ function Chowk3D({ sectionRef, p, phone = false, onReady, onFail }) {
   );
 }
 
+function GroundShadow() {
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute -bottom-[3%] left-1/2 h-[9%] w-[92%] -translate-x-1/2 rounded-[50%] bg-[radial-gradient(ellipse,rgba(110,60,20,0.35)_0%,rgba(110,60,20,0)_70%)]"
+    />
+  );
+}
+
 /**
  * Where 3D can't run (opened from disk, no WebGL, or while 3D warms up): the same top-to-bottom
  * descent and orbit told with the two pictures on every screen size. The top picture starts close
@@ -281,7 +289,6 @@ export default function VillageScene({ wedding }) {
   const ref = useRef(null);
   const animate = useAmbient(ref);
   const reduce = useReducedMotion();
-  const { t } = useLanguage();
   const phone = useMediaQuery('(max-width: 767px), (orientation: landscape) and (max-height: 500px)');
   // Why 3D can't run here ('' if it can), and 'fly' (3D) or 'pictures'
   const [why, setWhy] = useState(flyBlocked);
@@ -331,18 +338,6 @@ export default function VillageScene({ wedding }) {
   const in3D = fly && ready;
 
   const checkNote = check && <ChowkCheck mode={mode} ready={ready} why={why} reduce={!!reduce} phone={phone} />;
-  const badge = (
-    <div className="pointer-events-none absolute inset-x-4 bottom-[max(4.9rem,9.5svh)] z-20 flex justify-center sm:bottom-[5.25rem] short:bottom-auto short:top-[clamp(62px,13svh,86px)]">
-      <div className="inline-flex max-w-full flex-wrap items-center justify-center gap-x-2.5 gap-y-0.5 rounded-full border border-gold/60 bg-ivory/90 px-4 py-1.5 text-center shadow-[0_8px_24px_rgba(80,30,10,0.16)] md:backdrop-blur-md">
-        <span className="font-display text-sm font-semibold text-crimson sm:text-base">
-          {village.title}, {village.place}
-        </span>
-        <span className="font-sans text-[11px] font-semibold uppercase tracking-[0.14em] text-saffron-dark">
-          {in3D ? t('villageDragHint') : village.eyebrow}
-        </span>
-      </div>
-    </div>
-  );
 
   // Unified sticky flight across phones (300svh), tablets, and desktops (460–540svh):
   // the 3D scene drives the top-to-bottom + 360° orbit camera on scroll, with PictureFlight
@@ -371,7 +366,6 @@ export default function VillageScene({ wedding }) {
             className={`transition-opacity duration-700 ${in3D ? 'pointer-events-none opacity-0' : ''}`}
           />
         )}
-        {badge}
         {in3D && <span className="sr-only">{village.alt}</span>}
       </div>
     </section>
