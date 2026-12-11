@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
 import { motion, useMotionValueEvent, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import Toran from '../hero/art/Toran';
 import { OmMedallion } from '../ui/SacredEmblem';
@@ -249,8 +248,9 @@ function PhonePictures({ p, alt, className = '', children }) {
 }
 
 /**
- * `?chowk` added to the card's link: a note at the top of the screen saying how the chowk is shown
- * on this device and, if it isn't flying in 3D, why. For checking a guest's phone; guests never see it.
+ * `?chowk` added to the card's link: a note on the village page, under the toran, saying how the
+ * chowk is shown on this device and, if it isn't flying in 3D, why. For checking a guest's phone;
+ * guests never see it. A tap closes it.
  */
 function ChowkCheck({ mode, ready, why, reduce, phone }) {
   const [open, setOpen] = useState(true);
@@ -280,20 +280,19 @@ function ChowkCheck({ mode, ready, why, reduce, phone }) {
     `Screen ${window.innerWidth}×${window.innerHeight} · ${phone ? 'phone' : 'computer'} layout`,
     '(tap to close)',
   ].filter(Boolean);
-  return createPortal(
+  return (
     <button
       type="button"
       role="status"
       onClick={() => setOpen(false)}
-      className="fixed inset-x-2 top-2 z-[2147483647] rounded-lg bg-black/85 p-3 text-left font-mono text-[11px] leading-snug text-white"
+      className="absolute inset-x-2 top-[calc(clamp(70px,10vw,140px)+0.5rem)] z-40 rounded-lg bg-black/85 p-3 text-left font-mono text-[11px] leading-snug text-white"
     >
       {lines.map((l) => (
         <span key={l} className="block">
           {l}
         </span>
       ))}
-    </button>,
-    document.body,
+    </button>
   );
 }
 
@@ -391,9 +390,9 @@ export default function VillageScene({ wedding }) {
       // screen grows past the held stage (100svh), the strip below it matches
       <section ref={ref} id="village" className="relative h-[300svh] bg-[#F2C48F]" aria-labelledby="village-heading">
         {heading}
-        {checkNote}
         <div className={`sticky top-0 h-[100svh] w-full overflow-hidden ${sky}`}>
           {toran}
+          {checkNote}
           {glow}
           {fly && (
             <div className={`absolute inset-0 z-10 transition-opacity duration-700 ${ready ? 'opacity-100' : 'opacity-0'}`}>
@@ -476,9 +475,9 @@ export default function VillageScene({ wedding }) {
   return (
     <section ref={ref} id="village" className={`relative ${fly ? 'h-[460svh] sm:h-[540svh]' : 'h-[300svh] sm:h-[340svh]'}`} aria-labelledby="village-heading">
       {heading}
-      {checkNote}
       <div className={`sticky top-0 h-[100svh] w-full overflow-hidden ${sky}`}>
         {toran}
+        {checkNote}
         {glow}
 
         {fly ? (
