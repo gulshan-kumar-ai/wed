@@ -1,6 +1,6 @@
 import { startTransition, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { AnimatePresence, MotionConfig } from 'framer-motion';
+import { AnimatePresence, MotionConfig, motion, useScroll } from 'framer-motion';
 import HeroScene from './components/hero/HeroScene';
 import GardenCourtyardScene from './components/garden/GardenCourtyardScene';
 import MandapPassage from './components/mandap/MandapPassage';
@@ -175,10 +175,22 @@ function AppContent() {
   );
 }
 
+function ReadingProgress() {
+  const { scrollYProgress } = useScroll();
+  return (
+    <motion.div
+      aria-hidden="true"
+      className="pointer-events-none fixed inset-x-0 top-0 z-50 h-[2.5px] origin-left bg-gradient-to-r from-gold-dark via-gold-light to-sindoor"
+      style={{ scaleX: scrollYProgress }}
+    />
+  );
+}
+
 export default function App() {
   return (
     <LanguageProvider>
       <AudioProvider src={wedding.music.src} volume={wedding.music.volume} title={wedding.music.credit?.title} artist={wedding.music.credit?.artist}>
+        <ReadingProgress />
         <AppContent />
       </AudioProvider>
     </LanguageProvider>

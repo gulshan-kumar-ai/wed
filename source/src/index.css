@@ -470,8 +470,13 @@ svg .amb {
    Everything inside is sized in em from this one font size; --fit (set by
    InvitationCard) shrinks the whole card so it fits on one screen. */
 .inv-card {
-  --inv-base: 13px;
+  --inv-base: 12px;
   font-size: calc(var(--inv-base) * var(--fit, 1));
+}
+@media (min-width: 360px) {
+  .inv-card {
+    --inv-base: 13px;
+  }
 }
 /* Portrait default: stack everything vertically, centred */
 .inv-grid {
@@ -502,7 +507,7 @@ svg .amb {
 /* Phone on its side: an open, two-page card (the request and the closing words beside the couples) */
 @media (orientation: landscape) and (max-height: 500px) {
   .inv-card {
-    --inv-base: 14px;
+    --inv-base: 12px;
   }
   .inv-grid {
     display: grid;

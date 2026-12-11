@@ -113,7 +113,7 @@ export default function HeroScene({ wedding }) {
   // Phones walk in through 60svh of scrolling, computers 160svh. Either way the garden
   // (GardenCourtyardScene, -mt-[130svh]) fades in over the last 30vh of it.
   return (
-    <section ref={ref} className="cv-auto relative h-[160svh] bg-[#D9A577] sm:h-[260svh]" aria-label={t('invitationAria')}>
+    <section ref={ref} className="relative h-[160svh] bg-[#D9A577] sm:h-[260svh]" aria-label={t('invitationAria')}>
       <div ref={stageRef} className="stage sticky top-0 h-[100svh] w-full overflow-hidden bg-ivory">
         {/* 1 · Sky */}
         <ArtLayer image={artwork.sky} style={{ y: skyY, scale: skyScale, transformOrigin: '50% 100%' }}>

@@ -1,5 +1,5 @@
-import { useLayoutEffect, useRef } from 'react';
-import { motion, useMotionValue, useTransform, useSpring } from 'framer-motion';
+import { Fragment, useLayoutEffect, useRef } from 'react';
+import { motion, useMotionTemplate, useMotionValue, useScroll, useSpring, useTransform } from 'framer-motion';
 import ScrollBanner from '../ui/ScrollBanner';
 import GaneshaEmblem from '../ui/GaneshaEmblem';
 import Ornament from '../ui/Ornament';
@@ -14,8 +14,8 @@ const reveal = {
 };
 
 const SHORT_SCREEN = '(orientation: landscape) and (max-height: 500px)';
-const reserveFor = (short) => (short ? 24 : 100);
-const MIN_FIT = 0.86;
+const reserveFor = (short) => (short ? 24 : 88);
+const MIN_FIT = 0.72;
 
 function useFitToScreen(ref, key) {
   useLayoutEffect(() => {
@@ -88,21 +88,23 @@ function AnimatedLetters({ text, className }) {
         const wordStart = globalIndex;
         globalIndex += chars.length + 1;
         return (
-          <span key={wi} style={{ display: 'inline-block', whiteSpace: 'nowrap' }}>
-            {chars.map((ch, ci) => (
-              <motion.span
-                key={wordStart + ci}
-                variants={{
-                  hidden: { y: 7 },
-                  show: { opacity: 1, y: 0, transition: { duration: 0.38, ease: [0.22, 1, 0.36, 1] } },
-                }}
-                style={{ display: 'inline-block' }}
-              >
-                {ch}
-              </motion.span>
-            ))}
+          <Fragment key={wi}>
+            <span style={{ display: 'inline-block', whiteSpace: 'nowrap' }}>
+              {chars.map((ch, ci) => (
+                <motion.span
+                  key={wordStart + ci}
+                  variants={{
+                    hidden: { y: 7 },
+                    show: { opacity: 1, y: 0, transition: { duration: 0.38, ease: [0.22, 1, 0.36, 1] } },
+                  }}
+                  style={{ display: 'inline-block' }}
+                >
+                  {ch}
+                </motion.span>
+              ))}
+            </span>
             {wi < words.length - 1 && ' '}
-          </span>
+          </Fragment>
         );
       })}
     </motion.span>
@@ -177,31 +179,41 @@ export default function InvitationCard({ wedding }) {
   const cardRef = useRef(null);
   useFitToScreen(cardRef, language);
 
-  /* 3-D tilt on cursor (desktop only) */
+  /* 3-D tilt on cursor & touch + subtle scroll-linked entrance pitch */
+  const { scrollYProgress } = useScroll({ target: cardRef, offset: ['start end', 'center center'] });
+  const scrollPitch = useTransform(scrollYProgress, [0, 1], [5, 0]);
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
-  const rotateX = useSpring(useTransform(mouseY, [-0.5, 0.5], [4, -4]), { stiffness: 180, damping: 28 });
-  const rotateY = useSpring(useTransform(mouseX, [-0.5, 0.5], [-4, 4]), { stiffness: 180, damping: 28 });
+  const pointerRotateX = useSpring(useTransform(mouseY, [-0.5, 0.5], [4.5, -4.5]), { stiffness: 180, damping: 26 });
+  const rotateX = useTransform([pointerRotateX, scrollPitch], ([px, sx]) => px + sx);
+  const rotateY = useSpring(useTransform(mouseX, [-0.5, 0.5], [-5, 5]), { stiffness: 180, damping: 26 });
+  const sheenX = useSpring(useTransform(mouseX, [-0.5, 0.5], [20, 80]), { stiffness: 160, damping: 26 });
+  const sheenY = useSpring(useTransform(mouseY, [-0.5, 0.5], [18, 72]), { stiffness: 160, damping: 26 });
+  const sheenBg = useMotionTemplate`radial-gradient(circle at ${sheenX}% ${sheenY}%, rgba(255,235,170,0.14) 0%, rgba(255,235,170,0) 60%)`;
 
-  const handleMouseMove = (e) => {
+  const handlePointerMove = (e) => {
     const r = e.currentTarget.getBoundingClientRect();
-    mouseX.set((e.clientX - r.left) / r.width - 0.5);
-    mouseY.set((e.clientY - r.top) / r.height - 0.5);
+    mouseX.set(Math.max(-0.5, Math.min(0.5, (e.clientX - r.left) / r.width - 0.5)));
+    mouseY.set(Math.max(-0.5, Math.min(0.5, (e.clientY - r.top) / r.height - 0.5)));
   };
-  const handleMouseLeave = () => { mouseX.set(0); mouseY.set(0); };
+  const handlePointerLeave = () => { mouseX.set(0); mouseY.set(0); };
 
   return (
     <div
       ref={cardRef}
-      className="inv-card mx-auto w-full max-w-[min(520px,calc(100vw-24px))] lg:max-w-[min(560px,calc(100vw-24px))] short:max-w-[820px]"
+      className="inv-card mx-auto w-full max-w-[min(520px,calc(100vw-24px))] lg:max-w-[min(560px,calc(100vw-24px))] short:max-w-[min(820px,calc(100vw-24px))]"
       style={{ perspective: '1200px' }}
     >
       <motion.div
-        style={{ rotateX, rotateY, transformStyle: 'preserve-3d' }}
-        onMouseMove={handleMouseMove}
-        onMouseLeave={handleMouseLeave}
+        style={{ rotateX, rotateY, transformStyle: 'preserve-3d', touchAction: 'pan-y' }}
+        onPointerMove={handlePointerMove}
+        onPointerLeave={handlePointerLeave}
+        onPointerCancel={handlePointerLeave}
       >
-        <ScrollBanner contentClassName="px-[1.2em] py-[1.8em] sm:px-[2.2em] sm:py-[2.3em] short:px-[2.4em] short:py-[1.7em]">
+        <ScrollBanner
+          sheenStyle={{ background: sheenBg }}
+          contentClassName="px-[1.2em] py-[1.8em] sm:px-[2.2em] sm:py-[2.3em] short:px-[2em] short:py-[1.3em]"
+        >
 
           {/* Om watermark — subtly visible on the dark red */}
           <div className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden" aria-hidden="true">

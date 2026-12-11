@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import ArchPortrait from './ArchPortrait';
 import GalleryCarousel from './GalleryCarousel';
 import Ornament from '../ui/Ornament';
+import Tilt3D from '../ui/Tilt3D';
 import { brideFormal, brideFull, groomFull } from '../ui/names';
 import { useLanguage } from '../../i18n';
 import { TWINS_PORTRAIT } from '../../photos';
@@ -22,7 +23,7 @@ function CoupleToggle({ couples, active, onChange }) {
             aria-selected={selected}
             aria-controls="couple-panel"
             onClick={() => onChange(i)}
-            className={`relative flex-1 rounded-full px-4 py-3 font-display text-lg font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-saffron sm:text-xl ${
+            className={`relative flex-1 rounded-full px-2.5 py-2.5 font-display text-[15px] font-semibold whitespace-nowrap transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-saffron min-[380px]:text-lg sm:px-4 sm:py-3 sm:text-xl ${
               selected ? 'text-ivory' : 'text-crimson hover:text-crimson-dark'
             }`}
           >
@@ -60,7 +61,7 @@ function CouplePanel({ couple, index }) {
       transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
     >
       <div className="grid items-center gap-7 sm:gap-10 lg:grid-cols-[1fr_1.15fr_1fr] lg:gap-12">
-        <div className="mx-auto grid w-full max-w-md grid-cols-2 gap-5 lg:contents">
+        <div className="mx-auto grid w-full max-w-md grid-cols-2 items-start gap-3.5 sm:gap-5 lg:contents">
           <ArchPortrait
             name={groomFull(couple)}
             title={couple.groomTitle}
@@ -116,7 +117,7 @@ export default function CouplesSection({ wedding }) {
       </h2>
       <div className="mx-auto max-w-6xl">
 
-        {/* Twin grooms portrait — centred, introduced before the per-couple toggle */}
+        {/* Twin grooms portrait — centred, with interactive 3D tilt */}
         <motion.div
           initial={{ y: 28 }}
           whileInView={{ y: 0 }}
@@ -124,19 +125,21 @@ export default function CouplesSection({ wedding }) {
           transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
           className="mb-6 flex justify-center sm:mb-14"
         >
-          {/* the smaller WebP copy where the browser takes it; display: contents keeps the layout as it was */}
-          <picture style={{ display: 'contents' }}>
-            <source srcSet={TWINS_PORTRAIT.webp} type="image/webp" />
-            <img
-              src={TWINS_PORTRAIT.fallback}
-              alt="Grouve (Gaurav) and Gulshan Kumar — the twin grooms"
-              width={540}
-              height={540}
-              loading="lazy"
-              decoding="async"
-              className="w-full max-w-[min(380px,80vw)] rounded-2xl shadow-[0_18px_60px_rgba(80,30,10,0.18)] sm:max-w-[440px]"
-            />
-          </picture>
+          <Tilt3D maxTilt={6}>
+            {/* the smaller WebP copy where the browser takes it; display: contents keeps the layout as it was */}
+            <picture style={{ display: 'contents' }}>
+              <source srcSet={TWINS_PORTRAIT.webp} type="image/webp" />
+              <img
+                src={TWINS_PORTRAIT.fallback}
+                alt="Grouve (Gaurav) and Gulshan Kumar — the twin grooms"
+                width={540}
+                height={540}
+                loading="lazy"
+                decoding="async"
+                className="w-full max-w-[min(380px,82vw)] rounded-2xl shadow-[0_18px_60px_rgba(80,30,10,0.18)] sm:max-w-[440px]"
+              />
+            </picture>
+          </Tilt3D>
         </motion.div>
 
         <CoupleToggle couples={couples} active={active} onChange={setActive} />

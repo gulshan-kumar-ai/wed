@@ -12,9 +12,9 @@ export default function WeddingDays({ wedding, tone = 'light', className = '' })
     <ul className={`flex flex-col items-center gap-[0.15em] ${className}`}>
       {weddingDays(wedding, language).map((d) => (
         <li key={d.couple} className="max-w-full text-balance">
-          <bdi className={`font-display text-[1.22em] font-semibold italic ${dark ? 'text-ivory' : 'text-crimson'}`}>{d.couple}</bdi>
+          <bdi className={`font-display text-[1.18em] font-semibold italic ${dark ? 'text-ivory' : 'text-crimson'}`}>{d.couple}</bdi>
           <span className={dark ? 'text-gold-light' : 'text-saffron-dark'}> — </span>
-          <span className="whitespace-nowrap">{dayAndTown(d)}</span>
+          <span className="inline-block max-w-full">{dayAndTown(d)}</span>
         </li>
       ))}
     </ul>

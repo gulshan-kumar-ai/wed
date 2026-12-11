@@ -266,7 +266,7 @@ function Carousel({ labelledBy, numbers, children }) {
           ref={listRef}
           aria-labelledby={labelledBy}
           tabIndex={0}
-          className="flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain px-5 pb-3 pt-1 [scrollbar-width:none] focus:outline-none focus-visible:ring-2 focus-visible:ring-saffron sm:px-8 md:-mb-8 md:-mt-4 md:gap-6 md:pb-12 md:pt-5 [&::-webkit-scrollbar]:hidden"
+          className="flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain scroll-px-5 px-5 pb-3 pt-1 [-webkit-overflow-scrolling:touch] [scrollbar-width:none] focus:outline-none focus-visible:ring-2 focus-visible:ring-saffron sm:scroll-px-8 sm:px-8 md:-mb-8 md:-mt-4 md:gap-6 md:pb-12 md:pt-5 [&::-webkit-scrollbar]:hidden"
         >
           {children}
         </ol>

@@ -120,14 +120,14 @@ function TopRod() {
  * decorative gold border with corner ornaments, a tassel and a crimson fabric body.
  * Replaces the ivory ScallopedFrame for the invitation card.
  */
-export default function ScrollBanner({ children, contentClassName = '' }) {
+export default function ScrollBanner({ children, contentClassName = '', sheenStyle }) {
   const bodyRef = useRef(null);
   const { width: w, height: h } = useElementSize(bodyRef);
-  const inView = useInView(bodyRef, { once: true, amount: 0 });
+  const inView = useInView(bodyRef, { once: true, margin: '220px 0px', amount: 0 });
 
   return (
     <div
-      className="relative mx-auto w-full max-w-[min(520px,calc(100vw-24px))] lg:max-w-[min(560px,calc(100vw-24px))]"
+      className="relative mx-auto w-full max-w-[min(520px,calc(100vw-24px))] lg:max-w-[min(560px,calc(100vw-24px))] short:max-w-[min(820px,calc(100vw-24px))]"
       style={{ filter: 'drop-shadow(0 28px 60px rgba(80,10,10,0.55))' }}
     >
       {/* Rod fades + drops in just before the scroll unfurls */}
@@ -144,17 +144,23 @@ export default function ScrollBanner({ children, contentClassName = '' }) {
       <motion.div
         ref={bodyRef}
         className="relative overflow-hidden"
-        /* Starts 40% unrolled, so the hosts' line and "We cordially invite you…" are readable the
-           moment the section comes into view; then it finishes unrolling. No blank crimson frame. */
-        initial={{ clipPath: 'inset(0 0 60% 0)' }}
-        animate={{ clipPath: inView ? 'inset(0 0 0% 0)' : 'inset(0 0 60% 0)' }}
-        transition={{ duration: 1.1, ease: [0.76, 0, 0.24, 1], delay: inView ? 0.1 : 0 }}
+        initial={{ clipPath: 'inset(0 0 18% 0)' }}
+        animate={{ clipPath: inView ? 'inset(0 0 0% 0)' : 'inset(0 0 18% 0)' }}
+        transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
         style={{
           marginTop: '-2px',
           background: 'radial-gradient(ellipse at 50% 18%, #C53030 0%, #8B1A1A 48%, #5E0F0F 100%)',
           boxShadow: 'inset 0 0 60px rgba(0,0,0,0.35)',
         }}
       >
+        {/* Subtle dynamic gold sheen reacting to 3D tilt */}
+        {sheenStyle && (
+          <motion.div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-10"
+            style={sheenStyle}
+          />
+        )}
         {/* Rolled-up shadow at top — suggests the scroll comes from under the rod */}
         <div className="pointer-events-none absolute inset-x-0 top-0 h-6 z-10"
              style={{ background: 'linear-gradient(to bottom, rgba(0,0,0,0.35), transparent)' }} />

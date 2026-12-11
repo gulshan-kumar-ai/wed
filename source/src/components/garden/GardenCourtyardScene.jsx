@@ -11,6 +11,7 @@ import PetalRain from '../ui/PetalRain';
 import InvitationCard from '../invitation/InvitationCard';
 import { artwork } from '../../config/artwork';
 import { useAmbient } from '../../hooks/useAmbient';
+import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { useLanguage } from '../../i18n';
 import { useReducedMotion } from 'framer-motion';
 
@@ -55,7 +56,7 @@ export default function GardenCourtyardScene({ wedding }) {
   const toranY = useTransform(p, [0.15, 0.5], ['0%', '-130%']);
   // On narrow screens the card is taller relative to the viewport, so dim a bit more
   // so the moving peacocks and foliage don't distract while the card is being read.
-  const isNarrow = typeof window !== 'undefined' && window.innerWidth < 640;
+  const isNarrow = useMediaQuery('(max-width: 639px)');
   const dimMax = isNarrow ? 0.28 : 0.18;
   const dim = useTransform(p, [0.3, 0.45, 0.75, 0.85], [0, dimMax, dimMax, 0]);
 
@@ -109,7 +110,7 @@ export default function GardenCourtyardScene({ wedding }) {
       </motion.div>
 
       {/* Scrolling content over the backdrop */}
-      <div className="relative z-10 -mt-[100svh] px-3 pb-6 pt-[100svh] sm:px-6 sm:pb-[45svh] sm:pt-[122svh]">
+      <div className="relative z-10 -mt-[100svh] px-3 pb-16 pt-[100svh] sm:px-6 sm:pb-[45svh] sm:pt-[122svh]">
         <div id="invitation">
           <InvitationCard wedding={wedding} />
         </div>

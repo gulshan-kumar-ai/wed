@@ -627,9 +627,11 @@ export function createChowk(canvas, { lite = false, phone = false, onReady, onLo
   let widen = 1;
   let lift = 0; // a phone held sideways: how far the whole-chowk views are raised, as a share of the height
   let size = [1, 1];
+  let azOffset = 0;
+  let azTarget = 0;
 
   function place(p) {
-    const az = (tracks.az(p) * Math.PI) / 180;
+    const az = ((tracks.az(p) + azOffset) * Math.PI) / 180;
     const dist = tracks.dist(p);
     target.set(0, tracks.ty(p), 0);
     pos.set(Math.sin(az) * dist, tracks.y(p), Math.cos(az) * dist);
@@ -711,6 +713,12 @@ export function createChowk(canvas, { lite = false, phone = false, onReady, onLo
       if (Math.abs(goal - now) < 0.00005) now = goal;
       dirty = true;
     }
+    const azGap = azTarget - azOffset;
+    if (Math.abs(azGap) > 0.02) {
+      azOffset += azGap * (1 - Math.exp(-dt * 9));
+      if (Math.abs(azTarget - azOffset) <= 0.02) azOffset = azTarget;
+      dirty = true;
+    }
     if (dirty) {
       place(now);
       renderer.render(scene, camera);
@@ -738,6 +746,10 @@ export function createChowk(canvas, { lite = false, phone = false, onReady, onLo
     setTarget(p) {
       goal = Math.min(1, Math.max(0, p));
       if (!ready) now = goal; // the first frame starts where the page is, not from the top
+      wake();
+    },
+    setAzOffset(deg) {
+      azTarget = deg;
       wake();
     },
     setVisible(v) {

@@ -21,7 +21,7 @@ export default function SaatVachanSection() {
         <SectionHeading id="saat-vachan-heading" eyebrow={t('saatVachanEyebrow')} title={t('saatVachanTitle')} intro={t('saatVachanIntro')} />
         <ol
           aria-label={t('saatVachanTitle')}
-          className="-mx-5 mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain px-5 pb-3 pt-1 [scrollbar-width:none] sm:-mx-8 sm:px-8 md:gap-6 [&::-webkit-scrollbar]:hidden"
+          className="-mx-5 mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain scroll-px-5 px-5 pb-3 pt-1 [-webkit-overflow-scrolling:touch] [scrollbar-width:none] sm:-mx-8 sm:scroll-px-8 sm:px-8 md:gap-6 [&::-webkit-scrollbar]:hidden"
         >
           {vachans.map((v) => (
             <li

@@ -172,8 +172,8 @@ export default function OpeningGate({ wedding, guest, onOpen, onDone }) {
         className="absolute inset-0 z-20 flex flex-col overflow-y-auto overscroll-contain px-4 pb-[max(2svh,env(safe-area-inset-bottom))] pt-[clamp(56px,10svh,150px)] text-center short:px-6 short:pt-3"
         style={phase === 'swing' ? { opacity: 0, transform: 'scale(1.04)', pointerEvents: 'none', transition: 'opacity 0.35s ease, transform 0.35s ease' } : undefined}
       >
-        <div className="m-auto flex w-full max-w-[22rem] flex-col items-center rounded-[2rem] border border-gold/50 bg-[rgba(52,12,9,0.88)] px-4 py-[clamp(0.85rem,2.4svh,2.5rem)] shadow-[0_0_0_6px_rgba(52,12,9,0.35),0_30px_80px_rgba(0,0,0,0.5)] sm:max-w-md sm:px-10 md:backdrop-blur-[3px] lg:max-w-xl lg:px-14 short:max-w-3xl short:flex-row short:items-center short:gap-8 short:px-8 short:py-4">
-          <div className="flex flex-col items-center short:flex-1">
+        <div className="m-auto flex w-full max-w-[min(22rem,calc(100vw-1.5rem))] flex-col items-center rounded-[2rem] border border-gold/50 bg-[rgba(52,12,9,0.88)] px-4 py-[clamp(0.85rem,2.4svh,2.5rem)] shadow-[0_0_0_6px_rgba(52,12,9,0.35),0_30px_80px_rgba(0,0,0,0.5)] sm:max-w-md sm:px-10 md:backdrop-blur-[3px] lg:max-w-xl lg:px-14 short:max-w-[min(42rem,calc(100vw-2rem))] short:flex-row short:items-center short:gap-5 short:px-6 short:py-4">
+          <div className="flex min-w-0 flex-col items-center short:flex-1">
             <LanguageSwitcher tone="dark" />
 
             <OmMedallion className="mt-[1.6svh] h-[clamp(2.25rem,6.5svh,5.5rem)] w-[clamp(2.25rem,6.5svh,5.5rem)] short:hidden" shadow="drop-shadow-[0_4px_14px_rgba(0,0,0,0.45)]" />
@@ -188,7 +188,7 @@ export default function OpeningGate({ wedding, guest, onOpen, onDone }) {
               {guest && (
                 <div data-gate-guest="" className="contents">
                   <p className="mt-[1.6svh] font-display text-[clamp(1rem,2.8svh,1.9rem)] italic leading-snug text-gold-light/95 short:mt-1 short:text-base">{t('gateDear')}</p>
-                  <p className="max-w-[16ch] font-display text-[clamp(1.6rem,min(9vw,5.6svh),4rem)] font-semibold leading-[1.1] text-ivory [text-wrap:balance] short:text-[clamp(1.25rem,7svh,1.8rem)]">
+                  <p className="max-w-[min(20ch,100%)] font-display text-[clamp(1.45rem,min(8vw,5.2svh),3.8rem)] font-semibold leading-[1.1] text-ivory [text-wrap:balance] short:text-[clamp(1.15rem,6.5svh,1.7rem)]">
                     <bdi data-guest-name="">{guest.to}</bdi>
                     {t('comma').trim()}
                   </p>
@@ -214,13 +214,13 @@ export default function OpeningGate({ wedding, guest, onOpen, onDone }) {
             <Ornament className="mt-[1.8svh] h-3 w-44 [@media(max-height:740px)]:hidden" />
           </div>
 
-          <div className="flex flex-col items-center short:shrink-0">
+          <div className="flex min-w-0 flex-col items-center short:shrink-0">
             <button
               ref={buttonRef}
               type="button"
               data-gate-action="open"
               onClick={() => open(true)}
-              className="group relative mt-[2.4svh] inline-flex min-h-[3rem] items-center gap-3 rounded-full bg-ivory px-8 py-[clamp(0.75rem,2svh,1rem)] font-sans text-sm font-semibold uppercase tracking-[0.16em] text-crimson shadow-[0_0_0_3px_rgba(212,175,55,0.75),0_14px_34px_rgba(0,0,0,0.45)] transition hover:bg-gold-pale focus:outline-none focus-visible:ring-4 focus-visible:ring-gold-light lg:px-10 short:mt-0"
+              className="group relative mt-[2.4svh] inline-flex min-h-[3rem] items-center gap-3 rounded-full bg-ivory px-6 py-[clamp(0.75rem,2svh,1rem)] font-sans text-sm font-semibold uppercase tracking-[0.14em] text-crimson shadow-[0_0_0_3px_rgba(212,175,55,0.75),0_14px_34px_rgba(0,0,0,0.45)] transition hover:bg-gold-pale focus:outline-none focus-visible:ring-4 focus-visible:ring-gold-light sm:px-8 lg:px-10 short:mt-0 short:px-6 short:text-xs"
             >
               {!reduce && (
                 <span

@@ -1,6 +1,7 @@
 import { useId } from 'react';
 import { mehrabPath } from '../layout/mehrab';
 import { LotusIcon, MarigoldIcon } from '../ui/MotifIcons';
+import Tilt3D from '../ui/Tilt3D';
 
 const W = 200;
 const H = 280;
@@ -44,7 +45,7 @@ function Caption({ title, name, role }) {
           {title}
         </span>
       )}
-      <span dir="ltr" className="mt-1 block font-display text-[clamp(1.35rem,3.2vw,1.9rem)] font-semibold leading-tight text-crimson">
+      <span dir="ltr" className="mt-1 block text-balance font-display text-[clamp(1.08rem,4.1vw,1.85rem)] font-semibold leading-tight text-crimson">
         {name}
       </span>
       <span className="mt-2 block font-sans text-xs font-semibold uppercase tracking-[0.24em] text-saffron-dark">{role}</span>
@@ -67,18 +68,20 @@ export default function ArchPortrait({ name, title, role, photo, alt, monogram, 
     const letter = monogram ? monogram.trim()[0]?.toUpperCase() : null;
     return (
       <figure className={`flex flex-col items-center ${className}`}>
-        <div className="relative w-[min(9.5rem,70%)]" aria-hidden="true">
-          <svg viewBox={`-6 -10 ${W + 12} ${H + 16}`} className="w-full">
-            <path d={outer} fill="#FFFCF5" stroke="#D4AF37" strokeWidth="2.5" />
-            <path d={inner} fill={tone === 'crimson' ? '#A93226' : '#E67E22'} fillOpacity="0.07" stroke="#D4AF37" strokeWidth="1.2" strokeDasharray="2 5" />
-          </svg>
-          {/* Brides' cards: a gold monogram letter in place of the lotus silhouette */}
-          {tone === 'crimson' && letter ? (
-            <BrideMonogram letter={letter} />
-          ) : (
-            <Motif className="absolute left-1/2 top-[56%] h-[42%] w-[60%] -translate-x-1/2 -translate-y-1/2" />
-          )}
-        </div>
+        <Tilt3D className="w-[min(9.5rem,78%)]" maxTilt={7}>
+          <div className="relative w-full" aria-hidden="true">
+            <svg viewBox={`-6 -10 ${W + 12} ${H + 16}`} className="w-full">
+              <path d={outer} fill="#FFFCF5" stroke="#D4AF37" strokeWidth="2.5" />
+              <path d={inner} fill={tone === 'crimson' ? '#A93226' : '#E67E22'} fillOpacity="0.07" stroke="#D4AF37" strokeWidth="1.2" strokeDasharray="2 5" />
+            </svg>
+            {/* Brides' cards: a gold monogram letter in place of the lotus silhouette */}
+            {tone === 'crimson' && letter ? (
+              <BrideMonogram letter={letter} />
+            ) : (
+              <Motif className="absolute left-1/2 top-[56%] h-[42%] w-[60%] -translate-x-1/2 -translate-y-1/2" />
+            )}
+          </div>
+        </Tilt3D>
         <Caption title={title} name={name} role={role} />
       </figure>
     );
@@ -86,19 +89,21 @@ export default function ArchPortrait({ name, title, role, photo, alt, monogram, 
 
   return (
     <figure className={`flex flex-col items-center ${className}`}>
-      <svg viewBox={`-22 -26 ${W + 44} ${H + 30}`} className="w-full drop-shadow-[0_16px_28px_rgba(80,30,10,0.22)]" role="img" aria-label={alt}>
-        <defs>
-          <clipPath id={`clip-${uid}`}>
-            <path d={inner} />
-          </clipPath>
-        </defs>
-        <path d={outer} fill="#FFFCF5" stroke="#D4AF37" strokeWidth="2" />
-        <g clipPath={`url(#clip-${uid})`}>
-          <image href={photo} x="-30" y="-30" width={W + 60} height={H + 60} preserveAspectRatio="xMidYMid slice" />
-        </g>
-        <path d={inner} fill="none" stroke="#D4AF37" strokeWidth="3" />
-        <path d={inner} fill="none" stroke="#FFF3C4" strokeWidth="0.8" />
-      </svg>
+      <Tilt3D className="w-full" maxTilt={7}>
+        <svg viewBox={`-22 -26 ${W + 44} ${H + 30}`} className="w-full drop-shadow-[0_16px_28px_rgba(80,30,10,0.22)]" role="img" aria-label={alt}>
+          <defs>
+            <clipPath id={`clip-${uid}`}>
+              <path d={inner} />
+            </clipPath>
+          </defs>
+          <path d={outer} fill="#FFFCF5" stroke="#D4AF37" strokeWidth="2" />
+          <g clipPath={`url(#clip-${uid})`}>
+            <image href={photo} x="-30" y="-30" width={W + 60} height={H + 60} preserveAspectRatio="xMidYMid slice" />
+          </g>
+          <path d={inner} fill="none" stroke="#D4AF37" strokeWidth="3" />
+          <path d={inner} fill="none" stroke="#FFF3C4" strokeWidth="0.8" />
+        </svg>
+      </Tilt3D>
       <Caption title={title} name={name} role={role} />
     </figure>
   );

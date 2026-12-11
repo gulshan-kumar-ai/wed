@@ -64,6 +64,8 @@ function View({ image, alt, onError, lazy = true, shadow = true, className = '' 
 function Chowk3D({ sectionRef, p, phone = false, onReady, onFail, onFoot }) {
   const canvasRef = useRef(null);
   const chowkRef = useRef(null);
+  const azRef = useRef(0);
+  const dragRef = useRef(null);
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -82,6 +84,7 @@ function Chowk3D({ sectionRef, p, phone = false, onReady, onFail, onFoot }) {
           chowk.resize();
           onFoot?.(chowk.footline());
           chowk.setTarget(p.get());
+          chowk.setAzOffset?.(azRef.current);
           chowk.warm?.();
           resizer = new ResizeObserver(() => {
             chowk.resize();
@@ -119,7 +122,41 @@ function Chowk3D({ sectionRef, p, phone = false, onReady, onFail, onFoot }) {
 
   useMotionValueEvent(p, 'change', (v) => chowkRef.current?.setTarget(v));
 
-  return <canvas ref={canvasRef} aria-hidden="true" className="absolute inset-0 h-full w-full" />;
+  const onPointerDown = (e) => {
+    dragRef.current = { id: e.pointerId, x: e.clientX, y: e.clientY, active: false };
+  };
+  const onPointerMove = (e) => {
+    const d = dragRef.current;
+    if (!d || d.id !== e.pointerId) return;
+    const dx = e.clientX - d.x;
+    const dy = e.clientY - d.y;
+    if (!d.active) {
+      if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+      if (Math.abs(dy) > Math.abs(dx)) {
+        dragRef.current = null; // let vertical page scroll continue natively
+        return;
+      }
+      d.active = true;
+    }
+    d.x = e.clientX;
+    d.y = e.clientY;
+    azRef.current += dx * 0.45;
+    chowkRef.current?.setAzOffset?.(azRef.current);
+  };
+  const onPointerUp = () => { dragRef.current = null; };
+
+  return (
+    <canvas
+      ref={canvasRef}
+      aria-hidden="true"
+      style={{ touchAction: 'pan-y' }}
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={onPointerUp}
+      onPointerCancel={onPointerUp}
+      className="absolute inset-0 h-full w-full cursor-grab active:cursor-grabbing"
+    />
+  );
 }
 
 /**
@@ -379,6 +416,22 @@ export default function VillageScene({ wedding }) {
   const fly = mode === 'fly';
 
   const checkNote = check && <ChowkCheck mode={mode} ready={ready} why={why} reduce={!!reduce} phone={phone} />;
+  const badge = (isPhone) => (
+    <div
+      className={`pointer-events-none absolute inset-x-4 z-20 flex justify-center ${
+        isPhone ? 'bottom-[max(4.9rem,9.5svh)] short:bottom-3' : 'bottom-6'
+      }`}
+    >
+      <div className="inline-flex max-w-full flex-wrap items-center justify-center gap-x-2.5 gap-y-0.5 rounded-full border border-gold/60 bg-ivory/90 px-4 py-1.5 text-center shadow-[0_8px_24px_rgba(80,30,10,0.16)] md:backdrop-blur-md">
+        <span className="font-display text-sm font-semibold text-crimson sm:text-base">
+          {village.title}, {village.place}
+        </span>
+        <span className="font-sans text-[11px] font-semibold uppercase tracking-[0.14em] text-saffron-dark">
+          {fly && ready ? t('villageDragHint') : village.eyebrow}
+        </span>
+      </div>
+    </div>
+  );
 
   // Phones and small windows: the flight, the screen holding while it plays, ending on the whole
   // chowk across the screen with its caption under it. In 3D where the phone can (a phone held
@@ -408,6 +461,7 @@ export default function VillageScene({ wedding }) {
               className={`transition-opacity duration-700 ${in3D ? 'pointer-events-none opacity-0' : ''}`}
             />
           )}
+          {badge(true)}
           {in3D && <span className="sr-only">{village.alt}</span>}
         </div>
       </section>
@@ -427,6 +481,7 @@ export default function VillageScene({ wedding }) {
             <View image={FRONT} alt={village.alt} />
           </div>
         </ChowkFrame>
+        {badge(false)}
       </section>
     );
   }
@@ -450,6 +505,7 @@ export default function VillageScene({ wedding }) {
         ) : (
           <ChowkPictures enter={enter} p={p} alt={village.alt} />
         )}
+        {badge(false)}
 
       </div>
     </section>

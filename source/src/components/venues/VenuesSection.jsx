@@ -127,7 +127,7 @@ export default function VenuesSection({ wedding }) {
                 aria-controls={`venue-panel-${v.id}`}
                 tabIndex={selected ? 0 : -1}
                 onClick={() => setActive(i)}
-                className={`relative flex-1 rounded-full px-4 py-2 font-sans sm:py-2.5 text-sm font-semibold tracking-wide transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-saffron ${
+                className={`relative flex min-h-[44px] flex-1 items-center justify-center rounded-full px-3 py-2 text-center font-sans text-xs font-semibold tracking-wide transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-saffron min-[380px]:text-sm sm:px-4 sm:py-2.5 ${
                   selected ? 'text-white' : 'text-charcoal hover:text-crimson'
                 }`}
               >
