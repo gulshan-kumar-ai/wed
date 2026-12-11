@@ -28,7 +28,7 @@ export default function SaatVachanSection() {
               key={v.n}
               className="w-[calc(100%-1.75rem)] max-w-[22rem] shrink-0 snap-center md:w-[calc((100%-1.5rem)/2)] md:max-w-none lg:w-[calc((100%-3rem)/3)]"
             >
-              <ScallopedFrame contentClassName="flex flex-col items-center px-5 pb-6 pt-7 text-center sm:px-6">
+              <ScallopedFrame contentClassName="flex flex-col items-center px-7 pb-10 pt-9 text-center sm:px-8">
                 <span className="grid h-12 w-12 place-items-center rounded-full border border-gold bg-sindoor font-display text-2xl font-semibold text-ivory shadow-[0_6px_14px_rgba(158,27,50,0.3)]">
                   {v.n}
                 </span>

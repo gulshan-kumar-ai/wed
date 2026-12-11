@@ -19,7 +19,7 @@ export const RK_CONFIG = {
   ],
 
   // The grooms' parents, who send the invitation, and their words
-  hosts: 'Mr. & Mrs. Prem Kumar Pamoora',
+  hosts: 'Mr. & Mrs. Prem U. Pamoora',
   invitation:
     'With the blessings of ancestors and grace of the Almighty, we cordially invite you to join us for the Wedding Ceremony of our beloved Sons.',
 

@@ -52,12 +52,9 @@ export const wedding = {
 
   // The grooms' parents: the hosts of the invitation
   family: {
-    // TODO: [FATHER'S NAME AS IT SHOULD BE PRINTED]. The hosts on the invitation header
-    // (here, 'Mr. & Mrs. Prem Kumar Pamoora') and the family contact in Things to Know
-    // (guide.hospitality.coordinators[0].name, now 'Prem U. Pamoora') DO NOT MATCH. Put the
-    // same name in both, exactly as it should appear on the printed card.
+    // Father's name as printed on the card (matches guide.hospitality.coordinators[0].name).
     // Urdu and Sindhi show it as written here, in English letters (names are never transliterated).
-    hosts: 'Mr. & Mrs. Prem Kumar Pamoora',
+    hosts: 'Mr. & Mrs. Prem U. Pamoora',
     // Optional line above the hosts; set to '' to hide
     blessings: '',
   },
@@ -459,7 +456,6 @@ export const wedding = {
       // Use full international numbers (+92 …), so the Call and WhatsApp buttons work from abroad too.
       // To add another contact, add a line here and its translated role in wedding.i18n.js (same position).
       coordinators: [
-        // TODO: [FATHER'S NAME AS IT SHOULD BE PRINTED], the same as family.hosts above
         { name: 'Prem U. Pamoora', role: 'Family contact · travel, stays and any help', phone: '+92 332 8209460' },
       ],
     },

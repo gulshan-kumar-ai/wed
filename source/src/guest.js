@@ -37,7 +37,16 @@ const store = {
   },
 };
 
-const cleanName = (s) => s.replace(/\s+/g, ' ').trim().slice(0, 60);
+const MAX_NAME_LEN = 64;
+
+function cleanName(s) {
+  const normalized = String(s || '').replace(/\s+/g, ' ').trim();
+  if (normalized.length <= MAX_NAME_LEN) return normalized;
+  const slice = normalized.slice(0, MAX_NAME_LEN + 1);
+  const lastSpace = slice.lastIndexOf(' ');
+  const cut = lastSpace > 0 ? slice.slice(0, lastSpace) : normalized.slice(0, MAX_NAME_LEN);
+  return cut.replace(/[,;:\s]+$/, '');
+}
 
 function readGuest(maxGuests) {
   const params = new URLSearchParams(window.location.search);

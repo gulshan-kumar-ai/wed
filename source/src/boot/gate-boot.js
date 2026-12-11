@@ -48,7 +48,12 @@
   } catch (e) {
     /* very old browser: no personal greeting until the page has loaded */
   }
-  guest = guest.replace(/\s+/g, ' ').trim().slice(0, 60);
+  guest = guest.replace(/\s+/g, ' ').trim();
+  if (guest.length > 64) {
+    var cut = guest.slice(0, 65);
+    var lastSpace = cut.lastIndexOf(' ');
+    guest = (lastSpace > 0 ? cut.slice(0, lastSpace) : guest.slice(0, 64)).replace(/[,;:\s]+$/, '');
+  }
   if (!guest) {
     try {
       var saved = JSON.parse(localStorage.getItem('pamoora-guest') || 'null');

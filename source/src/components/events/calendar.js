@@ -64,6 +64,24 @@ export function formatDate(iso, timeZone, lang = 'en') {
   return `${d.day} ${month} ${d.year}`;
 }
 
+/** 19 January · 19 جنوری: day and month without year (for map pins, in `timeZone`). */
+export function formatMonthDay(iso, timeZone, lang = 'en') {
+  const d = parts(iso, timeZone);
+  const n = NAMES[lang];
+  const month = n ? n.months[d.month] : new Intl.DateTimeFormat('en-GB', { month: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(d.year, d.month, 1)));
+  return `${d.day} ${month}`;
+}
+
+/** Epoch ms for an ISO timestamp or a bare YYYY-MM-DD date (at midnight in `timeZone`). */
+export function toEpochMs(iso, timeZone = 'Asia/Karachi') {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return new Date(iso).getTime();
+  const [y, m, d] = iso.split('-').map(Number);
+  const utcMid = Date.UTC(y, m - 1, d);
+  const seen = parts(new Date(utcMid).toISOString(), timeZone);
+  const seenMid = Date.UTC(seen.year, seen.month, seen.day, seen.hour, seen.minute);
+  return utcMid - (seenMid - utcMid);
+}
+
 /** Thu 14 Jan · جمعرات 14 جنوری (the arrival-date choices; takes YYYY-MM-DD) */
 export function formatShortDay(isoDate, lang = 'en') {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(isoDate || '')) return '';

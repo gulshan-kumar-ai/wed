@@ -5,7 +5,7 @@ import ScallopedFrame from '../ui/ScallopedFrame';
 import SectionHeading from '../ui/SectionHeading';
 import { MOTIFS } from '../ui/MotifIcons';
 import CalendarMenu from './CalendarMenu';
-import { formatDayRange, formatEventDay, formatEventShortDay, formatTime, formatTimeRange, guestDate } from './calendar';
+import { formatDayRange, formatEventDay, formatEventShortDay, formatTime, formatTimeRange, guestDate, toEpochMs } from './calendar';
 
 // A small colour chip per colour of the ceremony's dress code (item 15 of the spec):
 // shown next to the dress code text, so a guest sees at a glance what to wear
@@ -105,7 +105,7 @@ function EventCard({ event, venue, timeZone, index, confirmed }) {
   return (
     // Fit the content: cards grow with their details, no fixed card height any more
     <ScallopedFrame
-      contentClassName="flex flex-col items-center px-5 pb-6 pt-7 text-center sm:px-6"
+      contentClassName="flex flex-col items-center px-7 pb-10 pt-9 text-center sm:px-8"
       shadow="md:drop-shadow-[0_10px_14px_rgba(80,30,10,0.15)]"
     >
       <span className="font-sans text-xs font-semibold uppercase tracking-[0.28em] text-saffron-dark">
@@ -308,19 +308,19 @@ function Carousel({ labelledBy, numbers, children }) {
  */
 /** Tells the guest what is happening today, or what is next: a small banner above the carousel.
  *  Returns the event to point at, and the text, or null when nothing is near. */
-function useTodayPointer(events, timeZone, t, language) {
+function useTodayPointer(events, timeZone, t) {
   const today = guestDate(new Date().toISOString(), timeZone);
   const items = events.map((e) => ({ e, day: guestDate(dayOf(e), timeZone) }));
   const now = items.find((i) => i.day === today);
   if (now) return { event: now.e, text: t('happeningNow') };
-  // The nearest future event (in days). All event days are YYYY-MM-DD, so lexical order works.
+  // The nearest future event. All event days are YYYY-MM-DD, so lexical order works.
   const next = items.filter((i) => i.day > today).sort((a, b) => a.day.localeCompare(b.day))[0];
   if (!next) return null;
-  // Day-to-day difference, ignoring the clock, in the Pakistan time zone
-  const [y1, m1, d1] = today.split('-').map(Number);
-  const [y2, m2, d2] = next.day.split('-').map(Number);
-  const n = Math.round((Date.UTC(y2, m2 - 1, d2) - Date.UTC(y1, m1 - 1, d1)) / 86_400_000);
-  if (n < 1 || n > 365) return null; // only show once the celebrations are within a year
+  // Floor remaining time to whole days so it matches Countdown's days value.
+  const ms = toEpochMs(dayOf(next.e), timeZone) - Date.now();
+  const n = Math.floor(ms / 86_400_000);
+  if (n < 0 || n > 365) return null; // only show once the celebrations are within a year
+  if (n === 0) return { event: next.e, text: t('nextUp') };
   const when = t('inNDays', { n });
   return { event: next.e, text: t('nextUp') + ' · ' + when };
 }
@@ -328,7 +328,7 @@ function useTodayPointer(events, timeZone, t, language) {
 export default function EventsSection({ wedding }) {
   const { events, venues, timeZone, timingsConfirmed, couples, rsvp } = wedding;
   const { t, language } = useLanguage();
-  const pointer = useTodayPointer(events, timeZone, t, language);
+  const pointer = useTodayPointer(events, timeZone, t);
   const venueById = Object.fromEntries(venues.map((v) => [v.id, v]));
   const confirmed = !!timingsConfirmed;
   // Facebook/Instagram/Android app web views often can't save files; tell those guests what to do
