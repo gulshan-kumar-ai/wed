@@ -145,7 +145,9 @@ export const wedding = {
   // Each event: start / end as '2027-01-19T10:00:00+05:00'. While a time is not known yet, set
   // start and end to null and give the day as `date`: the card then says "Time to be announced"
   // and calendars get an all-day entry for that day.
-  //   route    a procession: the card shows "Departs <from>" (start) and "Arrives <to>" (end)
+  //   route    a procession: the card shows "Departs <from>" (start) and "Arrives <to>" (end); either
+  //            can be given on its own, and while only the departure is known the calendar entry
+  //            starts then, with the arrival "to be announced" in its notes
   //   phere    the time shown is the shubh muhurat of the phere
   //   hostedBy shown on the card as "Hosted by"
 
@@ -247,7 +249,7 @@ export const wedding = {
       title: 'Royal Baraat — Dr. Grouve Kumar (Gaurav)',
       short: 'Grouve Baraat',
       date: '2027-01-19',
-      start: null, // TODO: [DEPARTURE TIME] from Kunri, as '2027-01-19THH:MM:00+05:00'
+      start: '2027-01-19T09:00:00+05:00', // departs Kunri
       end: null, // TODO: [ARRIVAL TIME] in Digree, as '2027-01-19THH:MM:00+05:00'
       venueId: 'residence',
       route: { from: 'Kunri', to: 'Digree' },

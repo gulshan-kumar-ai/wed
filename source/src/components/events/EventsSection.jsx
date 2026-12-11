@@ -38,8 +38,9 @@ function toCalendarEvent(event, venue, { t, language, timeZone, confirmed }) {
   return {
     id: event.id,
     title: event.title,
-    // A route runs from its departure (start) to its arrival (end); without both, an all-day entry
-    ...(timed ? { start: event.start, end: event.end } : { date: event.date ?? event.start.slice(0, 10) }),
+    // A route runs from its departure (start) to its arrival (end). With only the start known the
+    // entry starts then and has no end yet (none is made up); with no time at all, an all-day entry.
+    ...(event.start ? { start: event.start, end: event.end } : { date: event.date }),
     location: venue ? `${venue.name ?? t('venueTba')}${t('comma')}${venue.address}` : '',
     tentative: !confirmed || !timed,
     details: [
@@ -47,8 +48,9 @@ function toCalendarEvent(event, venue, { t, language, timeZone, confirmed }) {
       event.hostedBy && t('calHosted', { v: event.hostedBy }),
       event.dressCode && t('calDress', { v: event.dressCode }),
       muhurat && t('calMuhurat', { v: muhurat }),
-      !timed && t('calTimeTba'),
-      timed && !confirmed && t('calProvisional'),
+      event.start && !event.end && event.route && `${t('arrives', { place: event.route.to })}: ${t('timeTba')}`,
+      !event.start && t('calTimeTba'),
+      event.start && !confirmed && t('calProvisional'),
     ]
       .filter(Boolean)
       .join('\n'),

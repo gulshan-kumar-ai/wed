@@ -118,7 +118,9 @@ over through an AudioContext unlocked in the same tap.
 **Ceremonies whose details are not final** (`events` in `wedding.js`): leave `start`/`end` as `null` and
 give the `date` instead. The card then says "Time to be announced" and the calendars get an all-day,
 tentative entry. A ceremony with a `route` (the baraats) shows "Departs Kunri" and "Arrives …" instead
-of one time: `start` is the departure and `end` the arrival. `phere: true` shows the time as the phere
+of one time: `start` is the departure and `end` the arrival. Either can be filled in on its own: with
+only the departure, the card shows it (the arrival still "to be announced") and the calendar entry
+starts at the departure. `phere: true` shows the time as the phere
 muhurat ("Muhurat: Phere · …"), and `hostedBy` adds a "Hosted by" line.
 
 ## Photos

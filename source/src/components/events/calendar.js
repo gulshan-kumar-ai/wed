@@ -147,7 +147,8 @@ export function googleCalendarUrl({ title, start, end, date, details, location }
   const params = new URLSearchParams({
     action: 'TEMPLATE',
     text: title,
-    dates: date ? `${dayStamp(date)}/${dayStamp(dayAfter(date))}` : `${toUtcStamp(start)}/${toUtcStamp(end)}`,
+    // No end yet (a departure whose arrival is not announced): the entry ends where it starts
+    dates: date ? `${dayStamp(date)}/${dayStamp(dayAfter(date))}` : `${toUtcStamp(start)}/${toUtcStamp(end ?? start)}`,
     details,
     location,
   });
@@ -183,7 +184,8 @@ const vevent = ({ id, title, start, end, date, details, location, tentative = fa
   `DTSTAMP:${toUtcStamp(new Date().toISOString())}`,
   ...(date
     ? [`DTSTART;VALUE=DATE:${dayStamp(date)}`, `DTEND;VALUE=DATE:${dayStamp(dayAfter(date))}`]
-    : [`DTSTART:${toUtcStamp(start)}`, `DTEND:${toUtcStamp(end)}`]),
+    : // Without DTEND an event lasts no time at all (RFC 5545): the departure, its arrival not yet known
+      [`DTSTART:${toUtcStamp(start)}`, ...(end ? [`DTEND:${toUtcStamp(end)}`] : [])]),
   `SUMMARY:${escapeIcs(title)}`,
   `DESCRIPTION:${escapeIcs(details)}`,
   `LOCATION:${escapeIcs(location)}`,
