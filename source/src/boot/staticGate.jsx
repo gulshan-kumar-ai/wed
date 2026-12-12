@@ -21,7 +21,7 @@ export function renderStaticGates() {
     html: renderToStaticMarkup(
       <LanguageProvider initial={code}>
         <MotionConfig reducedMotion="user">
-          <OpeningGate wedding={localizeWedding(wedding, code)} guest={{ to: '' }} onOpen={noop} onDone={noop} />
+          <OpeningGate wedding={localizeWedding(wedding, code)} guest={{ to: '' }} onOpen={noop} onEnter={noop} onDone={noop} />
         </MotionConfig>
       </LanguageProvider>,
     ),

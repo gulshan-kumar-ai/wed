@@ -1,83 +1,117 @@
 import { useId } from 'react';
+import { seeded } from '../../layout/random';
+import { BrassBell, GoldGradient, MarigoldDefs, bloom } from '../../ui/Marigold';
 
-const MARIGOLD = ['#E67E22', '#F4B400', '#F39C12'];
+const SWAG = 240;
+// Offset so the centre of the screen falls in a swag dip, not on a strand.
+const NODES = Array.from({ length: 8 }, (_, i) => -SWAG / 2 + i * SWAG);
 
-function Bloom({ x, y, r, i }) {
-  const c = MARIGOLD[i % 3];
-  return (
-    <g>
-      <circle cx={x} cy={y} r={r} fill={c} />
-      <circle cx={x} cy={y} r={r * 0.62} fill={c} stroke="#B85F12" strokeOpacity="0.35" strokeWidth={r * 0.14} />
-    </g>
-  );
-}
+/* Everything about the flowers that would otherwise look stamped (size, turn, colour, the strands'
+   timing) comes from one seeded sequence, so every copy of the toran, including the doors written
+   into the page at build time, is drawn the same. */
+const rnd = seeded(29);
+const pick = (kinds) => kinds[Math.floor(rnd() * kinds.length)];
+
+// Two tiers of marigold swags between the strands: a deeper golden tier behind, an orange one in front
+const BACK_TIER = NODES.slice(0, -1).flatMap((x0) =>
+  Array.from({ length: 15 }, (_, k) => {
+    const t = (k + 0.5) / 15;
+    return { x: x0 + t * SWAG, y: 15 + Math.sin(t * Math.PI) * 98, r: 7.6 + rnd() * 0.9, kind: pick(['gold', 'gold', 'orange']), turn: rnd() * 360 };
+  }),
+);
+const FRONT_TIER = NODES.slice(0, -1).flatMap((x0) =>
+  Array.from({ length: 17 }, (_, k) => {
+    const t = k / 16;
+    return { x: x0 + t * SWAG, y: 12 + Math.sin(t * Math.PI) * 72, r: 9 + rnd() * 1.1, kind: pick(['orange', 'orange', 'saffron', 'gold']), turn: rnd() * 360 };
+  }),
+);
+// Hanging strands, each with its own slow swing, out of step with its neighbours
+const STRANDS = NODES.map((x) => ({
+  x,
+  flowers: Array.from({ length: 8 }, (_, k) => ({ y: 20 + k * 15, r: 7.7 + rnd() * 0.7, kind: pick(['gold', 'orange', 'saffron']), turn: rnd() * 360 })),
+  dur: 6.6 + rnd() * 3,
+  delay: -rnd() * 9,
+  amp: 1.3 + rnd() * 0.6,
+}));
+const LEAVES = Array.from({ length: 31 }, (_, i) => ({ x: i * 48, len: 46 + rnd() * 10, tilt: (i % 2 ? 1 : -1) * (4 + rnd() * 5) }));
 
 /**
- * Placeholder: festive toran — mango leaves along a crimson cord with
- * scalloped marigold swags and hanging strands. viewBox 1440 × 180.
+ * Festive toran: mango leaves along a twisted crimson-and-gold cord, two tiers of marigold swags,
+ * and strands of marigolds with brass bells that sway slowly. viewBox 1440 × 180.
+ *
+ * Drawn as two pictures, one over the other: the still garland, and the swaying strands. A swaying
+ * strand makes the browser redraw the whole picture it is in on every frame, so it is kept apart from
+ * the hundreds of flowers that do not move.
  */
-export default function Toran({ className = '', animate = true }) {
-  const SWAG = 240;
-  // Offset so the centre of the screen falls in a swag dip, not on a strand.
-  const nodes = Array.from({ length: 8 }, (_, i) => -SWAG / 2 + i * SWAG);
-  // The toran hangs in several scenes: each copy names its leaf gradient after itself
-  const leaf = `toran-leaf-${useId().replace(/:/g, '')}`;
+export default function Toran({ className = '', shadow = '', animate = true }) {
+  // The toran hangs in several scenes: each copy names its drawings after itself
+  const id = `toran-${useId().replace(/:/g, '')}`;
+  const svg = { viewBox: '0 0 1440 180', preserveAspectRatio: 'xMidYMin slice' };
 
   return (
-    <svg viewBox="0 0 1440 180" preserveAspectRatio="xMidYMin slice" className={className} aria-hidden="true">
-      <defs>
-        <linearGradient id={leaf} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#3F5A24" />
-          <stop offset="1" stopColor="#7A9445" />
-        </linearGradient>
-      </defs>
+    <div className={`relative ${className}`} aria-hidden="true">
+      {/* `shadow` (a drop-shadow class) falls on the still garland only: on the strands it would be
+          worked out afresh for every frame of their sway */}
+      <svg {...svg} className={`absolute inset-0 h-full w-full ${shadow}`}>
+        <defs>
+          <linearGradient id={`${id}-leaf`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#2F4A1A" />
+            <stop offset="0.6" stopColor="#557A2E" />
+            <stop offset="1" stopColor="#86A04C" />
+          </linearGradient>
+          {/* The cord: crimson twisted with gold thread */}
+          <pattern id={`${id}-rope`} width="9" height="9" patternUnits="userSpaceOnUse">
+            <rect width="9" height="9" fill="#8E1F2C" />
+            <path d="M-2 11 L11 -2" stroke="#D4AF37" strokeWidth="2.4" />
+            <path d="M-2 8 L8 -2" stroke="#5E0F1B" strokeOpacity="0.6" strokeWidth="1" />
+          </pattern>
+          <MarigoldDefs id={id} />
+        </defs>
 
-      {/* Mango leaves */}
-      {Array.from({ length: 31 }, (_, i) => {
-        const x = i * 48;
-        return (
-          <path
-            key={i}
-            d={`M${x} 6 Q${x + 13} 30 ${x} 54 Q${x - 13} 30 ${x} 6 Z`}
-            fill={`url(#${leaf})`}
-            transform={`rotate(${i % 2 ? 6 : -6} ${x} 6)`}
-          />
-        );
-      })}
-
-      {/* Cord */}
-      <rect x="0" y="0" width="1440" height="7" fill="#A93226" />
-      <rect x="0" y="6" width="1440" height="2" fill="#D4AF37" />
-
-      {/* Marigold swags */}
-      {nodes.slice(0, -1).map((x0) => {
-        const n = 16;
-        return (
-          <g key={x0}>
-            {Array.from({ length: n + 1 }, (_, k) => {
-              const t = k / n;
-              const x = x0 + t * SWAG;
-              const y = 12 + Math.sin(t * Math.PI) * 72;
-              return <Bloom key={k} x={x} y={y} r={9.5} i={k} />;
-            })}
+        {/* Mango leaves, each with its vein */}
+        {LEAVES.map(({ x, len, tilt }) => (
+          <g key={x} transform={`rotate(${tilt.toFixed(1)} ${x} 6)`}>
+            <path d={`M${x} 6 Q${x + 13} ${6 + len / 2} ${x} ${6 + len} Q${x - 13} ${6 + len / 2} ${x} 6 Z`} fill={`url(#${id}-leaf)`} />
+            <path d={`M${x} 9 L${x} ${3 + len}`} stroke="#B5CC7E" strokeOpacity="0.45" strokeWidth="1" />
           </g>
-        );
-      })}
+        ))}
+
+        {/* Marigold swags: the golden tier hangs behind and lower, the orange tier in front */}
+        <g>{BACK_TIER.map((f, k) => bloom(id, { ...f, key: k }))}</g>
+        <g>{FRONT_TIER.map((f, k) => bloom(id, { ...f, key: k }))}</g>
+
+        {/* Cord */}
+        <rect x="0" y="0" width="1440" height="8" fill={`url(#${id}-rope)`} />
+        <rect x="0" y="7.5" width="1440" height="1.5" fill="#E9CF7A" fillOpacity="0.85" />
+      </svg>
 
       {/* Hanging strands with brass bells */}
-      {nodes.map((x, s) => (
-        <g
-          key={x}
-          className={animate ? 'amb amb-sway' : undefined}
-          style={animate ? { '--amp': '2.5deg', '--dur': `${3.6 + (s % 3) * 0.7}s` } : undefined}
-        >
-          {Array.from({ length: 8 }, (_, k) => (
-            <Bloom key={k} x={x} y={18 + k * 15} r={8} i={k + s} />
-          ))}
-          <path d={`M${x - 8} 146 Q${x} 128 ${x + 8} 146 Z`} fill="#D4AF37" />
-          <circle cx={x} cy="148" r="2.6" fill="#9C7A1E" />
-        </g>
-      ))}
-    </svg>
+      <svg {...svg} className="absolute inset-0 h-full w-full">
+        <defs>
+          <GoldGradient id={`${id}-s-brass`} />
+          <MarigoldDefs id={`${id}-s`} />
+        </defs>
+        {STRANDS.map(({ x, flowers, dur, delay, amp }) => (
+          <g
+            key={x}
+            className={animate ? 'amb amb-sway' : undefined}
+            style={
+              animate
+                ? {
+                    '--amp': `${amp.toFixed(2)}deg`,
+                    '--dur': `${dur.toFixed(2)}s`,
+                    // On the opening doors, carry on from the doors written into the page (OpeningGate)
+                    '--delay': `calc(${delay.toFixed(2)}s - var(--gate-elapsed, 0s))`,
+                  }
+                : undefined
+            }
+          >
+            <circle cx={x} cy="11" r="3" fill={`url(#${id}-s-brass)`} />
+            {flowers.map((f, k) => bloom(`${id}-s`, { ...f, x, key: k }))}
+            <BrassBell x={x} y={133} s={0.95} gold={`${id}-s-brass`} />
+          </g>
+        ))}
+      </svg>
+    </div>
   );
 }

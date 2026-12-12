@@ -8,8 +8,12 @@ html[data-boot-lang='ur'] [data-static-lang='ur'],
 html[data-boot-lang='sd'] [data-static-lang='sd'] {
   display: contents;
 }
-/* After a language switch on these doors, the new words show at once instead of rising in again */
-html[data-boot-switched] [data-static-gate] .gate-reveal {
+/* After a language switch on these doors, the card in the new language is there at once instead of
+   arriving again */
+html[data-boot-switched] [data-static-gate] .gate-stage,
+html[data-boot-switched] [data-static-gate] .gate-invite,
+html[data-boot-switched] [data-static-gate] .gate-controls-in,
+html[data-boot-switched] [data-static-gate] .gate-glint::before {
   animation: none;
 }
 /* "Dear …" only on a personal link */

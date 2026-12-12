@@ -168,7 +168,7 @@ export default function HeroScene({ wedding }) {
           imageClassName="h-full w-full object-cover object-top"
           style={{ y: toranY }}
         >
-          <Toran className="h-full w-full md:drop-shadow-[0_6px_10px_rgba(80,30,10,0.25)]" animate={animate} />
+          <Toran className="h-full w-full" shadow="md:drop-shadow-[0_6px_10px_rgba(80,30,10,0.25)]" animate={animate} />
         </ArtLayer>
 
         {animate && (

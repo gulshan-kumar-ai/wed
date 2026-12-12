@@ -92,10 +92,15 @@ function AppContent() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // The tap on "Open the Invitation" (or "Skip"): the music starts with it, as browsers require
   const openInvitation = (withMusic) => {
     if (withMusic && !audio.playing) audio.play();
     if (!withMusic) audio.pause(); // "silent" on the doors: the guest turned the music off
     markOpened(guest);
+  };
+
+  // The doors open on the page, once the invitation has been read (at once for "Skip")
+  const enterInvitation = () => {
     // Behind the closed doors, so the jump is never seen
     const target = pendingHash.current;
     pendingHash.current = null;
@@ -170,6 +175,7 @@ function AppContent() {
               wedding={w}
               guest={guest}
               onOpen={openInvitation}
+              onEnter={enterInvitation}
               onDone={() => setGate(false)}
             />
           )}

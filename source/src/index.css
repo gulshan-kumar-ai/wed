@@ -99,10 +99,6 @@
   }
 }
 
-/* ─── The opening doors' words: a soft rise, one group after another ───
-   --d is each group's place in the sequence (OpeningGate). --gate-elapsed is how far into it the
-   doors already are: the doors written into the page start it, and the page's own doors take over
-   at the same moment. */
 @keyframes gate-rise {
   from {
     opacity: 0;
@@ -110,19 +106,455 @@
   }
 }
 
-.gate-reveal {
+/* ─── The opening doors: a decorated royal doorway ───
+   Farthest, the doors in burgundy brocade with gilded panels set into them; lamplight on them; marigold
+   strings hanging in front; the toran above; nearest, the card (OpeningGate, GateDecor). */
+.gate-door {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='84' height='84' viewBox='0 0 84 84'%3E %3Cg fill='none' stroke='%23E2C06A' stroke-opacity='0.11' stroke-width='1'%3E %3Cpath d='M42 0C63 14 63 28 42 42C21 56 21 70 42 84'/%3E%3Cpath d='M42 0C21 14 21 28 42 42C63 56 63 70 42 84'/%3E %3Cpath d='M0 -21C21 -7 21 7 0 21C-21 35 -21 49 0 63C21 77 21 91 0 105'/%3E%3Cpath d='M0 -21C-21 -7 -21 7 0 21C21 35 21 49 0 63C-21 77 -21 91 0 105'/%3E %3Cpath d='M84 -21C105 -7 105 7 84 21C63 35 63 49 84 63C105 77 105 91 84 105'/%3E%3Cpath d='M84 -21C63 -7 63 7 84 21C105 35 105 49 84 63C63 77 63 91 84 105'/%3E %3C/g%3E %3Cg fill='%23E2C06A' opacity='0.12'%3E%3Cg transform='translate(42 21)'%3E%3Cellipse rx='1.7' ry='4.4'/%3E%3Cellipse rx='4.4' ry='1.7'/%3E%3Ccircle r='1.5'/%3E%3C/g%3E%3Cg transform='translate(42 63)'%3E%3Cellipse rx='1.7' ry='4.4'/%3E%3Cellipse rx='4.4' ry='1.7'/%3E%3Ccircle r='1.5'/%3E%3C/g%3E%3Cg transform='translate(0 42)'%3E%3Cellipse rx='1.7' ry='4.4'/%3E%3Cellipse rx='4.4' ry='1.7'/%3E%3Ccircle r='1.5'/%3E%3C/g%3E%3Cg transform='translate(84 42)'%3E%3Cellipse rx='1.7' ry='4.4'/%3E%3Cellipse rx='4.4' ry='1.7'/%3E%3Ccircle r='1.5'/%3E%3C/g%3E%3Cg transform='translate(0 0)'%3E%3Cellipse rx='1.7' ry='4.4'/%3E%3Cellipse rx='4.4' ry='1.7'/%3E%3Ccircle r='1.5'/%3E%3C/g%3E%3Cg transform='translate(84 0)'%3E%3Cellipse rx='1.7' ry='4.4'/%3E%3Cellipse rx='4.4' ry='1.7'/%3E%3Ccircle r='1.5'/%3E%3C/g%3E%3Cg transform='translate(0 84)'%3E%3Cellipse rx='1.7' ry='4.4'/%3E%3Cellipse rx='4.4' ry='1.7'/%3E%3Ccircle r='1.5'/%3E%3C/g%3E%3Cg transform='translate(84 84)'%3E%3Cellipse rx='1.7' ry='4.4'/%3E%3Cellipse rx='4.4' ry='1.7'/%3E%3Ccircle r='1.5'/%3E%3C/g%3E%3C/g%3E %3C/svg%3E") 0 0 / 84px 84px,
+    repeating-linear-gradient(90deg, rgba(255, 236, 210, 0.016) 0 1px, transparent 1px 4px),
+    linear-gradient(180deg, #6b1528 0%, #571022 45%, #3d0a18 100%);
+}
+
+/* A gilded moulding (its padding is the gold), a flat carved face, and the panel recessed within */
+.gate-moulding {
+  background: linear-gradient(160deg, #f4df9c 0%, #c9a24b 26%, #7d5c17 50%, #d9b864 74%, #8b6b1f 100%);
+  box-shadow:
+    0 12px 22px -8px rgba(8, 0, 3, 0.7),
+    0 2px 3px rgba(8, 0, 3, 0.4);
+}
+
+.gate-moulding-face {
+  background: linear-gradient(180deg, #681629, #4a0d1d);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 226, 160, 0.25),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.4);
+}
+
+.gate-recess {
+  border: 1px solid rgba(212, 175, 55, 0.45);
+  background:
+    radial-gradient(ellipse 80% 55% at 50% 26%, rgba(232, 163, 61, 0.15), transparent 70%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 22 22'%3E %3Cpath d='M11 1L21 11L11 21L1 11Z' fill='none' stroke='%23E2C06A' stroke-opacity='0.11' stroke-width='0.8'/%3E %3Ccircle cx='11' cy='11' r='1.1' fill='%23E2C06A' fill-opacity='0.12'/%3E%3C/svg%3E") 0 0 / 22px 22px,
+    linear-gradient(180deg, #3b0a16, #280610);
+  box-shadow:
+    inset 0 16px 30px rgba(0, 0, 0, 0.6),
+    inset 0 -6px 14px rgba(255, 200, 120, 0.05);
+}
+
+/* The invitation's inside (under its covers until it opens), with a second gold line round it and a
+   deep shadow on the doors */
+.gate-card {
+  background:
+    radial-gradient(ellipse 90% 55% at 50% 34%, rgba(232, 163, 61, 0.11), transparent 70%),
+    linear-gradient(180deg, #4a0e1e 0%, #360916 55%, #2a0610 100%);
+  box-shadow:
+    0 0 0 7px rgba(38, 6, 14, 0.55),
+    0 0 0 8px rgba(212, 175, 55, 0.3),
+    0 0 80px rgba(232, 163, 61, 0.13),
+    0 50px 90px -24px rgba(0, 0, 0, 0.85);
+}
+
+/* Under a mouse each layer drifts against the pointer by its --depth in pixels (OpeningGate) */
+.gate-depth {
+  transform: translate3d(calc(var(--mx, 0) * var(--depth, 0) * -1px), calc(var(--my, 0) * var(--depth, 0) * -1px), 0);
+  transition: transform 1.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Lamplight: a warm halo behind the card */
+.gate-halo {
+  position: absolute;
+  left: 50%;
+  top: 54%;
+  width: min(1200px, 160vw);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, rgba(244, 186, 98, 0.2) 0%, rgba(232, 163, 61, 0.07) 34%, transparent 60%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gate-depth {
+    transform: none;
+  }
+}
+
+/* ─── The opening: a royal invitation, closed, that opens in three dimensions ───
+   (OpeningGate, GateDecor.) The card settles into place before the doors. On "Open the Invitation"
+   (data-open) its band and seal come away, its two covers swing open on their hinges, and the words on
+   the card inside rise one group after another (--d, from OpeningGate). Only transforms and opacity
+   move, which the browser's compositor plays on its own, and nothing loops. --gate-elapsed: how far
+   into its arrival the card already is (the card written into the page starts it, the page's own
+   carries on from the same moment). */
+@keyframes gate-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Arriving from a little way off, tilted back, as if laid down before the guest */
+@keyframes gate-arrive {
+  from {
+    transform: translate3d(0, 42px, -190px) rotateX(17deg);
+  }
+}
+
+/* The card's own perspective, so it turns about its own middle wherever it is on the screen */
+.gate-stage {
+  perspective: 1400px;
+  animation: gate-fade-in 1.1s ease-out both;
+  animation-delay: calc(0.15s - var(--gate-elapsed, 0s));
+}
+
+/* (No opacity on these, or on anything between them and the covers: it would flatten the card) */
+.gate-lift,
+.gate-invite,
+.gate-flap {
+  transform-style: preserve-3d;
+}
+
+.gate-invite {
+  animation: gate-arrive 1.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(0.15s - var(--gate-elapsed, 0s));
+}
+
+/* As it opens, the card comes a little nearer, as if lifted to read */
+.gate-lift {
+  transition: transform 2.4s cubic-bezier(0.45, 0, 0.2, 1);
+}
+
+[data-open] .gate-lift {
+  transform: translateZ(24px);
+}
+
+/* Phones held sideways: the card is at one side, the buttons (a 14rem column, 1.5rem away) at the
+   other; once open, the card moves to the middle as they fade */
+.gate-center {
+  transition: transform 1.4s cubic-bezier(0.45, 0, 0.2, 1) 0.2s;
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+  [data-open] .gate-center {
+    transform: translateX(7.75rem);
+  }
+
+  [dir='rtl'] [data-open] .gate-center {
+    transform: translateX(-7.75rem);
+  }
+}
+
+/* The language choice, then the way in, follow the card; they make way when it opens */
+.gate-controls-in {
   animation: gate-rise 1s cubic-bezier(0.22, 1, 0.36, 1) both;
   animation-delay: calc(var(--d, 0s) - var(--gate-elapsed, 0s));
 }
 
-/* Once the sequence has played, words that appear later (another language chosen) show at once */
-[data-revealed] .gate-reveal {
-  animation: none;
+.gate-controls {
+  transition: opacity 0.35s ease;
 }
 
+[data-open] .gate-controls {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 0.35s ease,
+    visibility 0s linear 0.35s;
+}
+
+/* The two covers, each hinged at the card's outer edge, a hair above the card inside. Their faces are
+   embossed (the pattern twice, lit above and shadowed below), with gilded edges. */
+.gate-flap {
+  --tile-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cg fill='none' stroke='%23FFE7B8' stroke-width='0.8' opacity='0.1'%3E%3Cpath d='M20 5L35 20L20 35L5 20Z'/%3E%3C/g%3E%3Cg fill='%23FFE7B8' opacity='0.1'%3E%3Cg transform='translate(20 20)'%3E%3Cellipse rx='1.5' ry='4'/%3E%3Cellipse rx='4' ry='1.5'/%3E%3C/g%3E%3Ccircle cx='0' cy='0' r='1.8'/%3E%3Ccircle cx='40' cy='0' r='1.8'/%3E%3Ccircle cx='0' cy='40' r='1.8'/%3E%3Ccircle cx='40' cy='40' r='1.8'/%3E%3C/g%3E%3C/svg%3E");
+  --tile-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cg fill='none' stroke='%2314000A' stroke-width='0.8' opacity='0.42'%3E%3Cpath d='M20 5L35 20L20 35L5 20Z'/%3E%3C/g%3E%3Cg fill='%2314000A' opacity='0.42'%3E%3Cg transform='translate(20 20)'%3E%3Cellipse rx='1.5' ry='4'/%3E%3Cellipse rx='4' ry='1.5'/%3E%3C/g%3E%3Ccircle cx='0' cy='0' r='1.8'/%3E%3Ccircle cx='40' cy='0' r='1.8'/%3E%3Ccircle cx='0' cy='40' r='1.8'/%3E%3Ccircle cx='40' cy='40' r='1.8'/%3E%3C/g%3E%3C/svg%3E");
+  --tile-gold: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cg fill='none' stroke='%23E2C06A' stroke-width='0.8' opacity='0.17'%3E%3Cpath d='M20 5L35 20L20 35L5 20Z'/%3E%3C/g%3E%3Cg fill='%23E2C06A' opacity='0.17'%3E%3Cg transform='translate(20 20)'%3E%3Cellipse rx='1.5' ry='4'/%3E%3Cellipse rx='4' ry='1.5'/%3E%3C/g%3E%3Ccircle cx='0' cy='0' r='1.8'/%3E%3Ccircle cx='40' cy='0' r='1.8'/%3E%3Ccircle cx='0' cy='40' r='1.8'/%3E%3Ccircle cx='40' cy='40' r='1.8'/%3E%3C/g%3E%3C/svg%3E");
+  --gilt: linear-gradient(160deg, #f4df9c 0%, #b8902f 28%, #7d5c17 50%, #e3c472 72%, #8b6b1f 100%);
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  transform: translateZ(1px);
+  transition: transform 1.6s cubic-bezier(0.55, 0.05, 0.2, 1) 0.35s;
+}
+
+.gate-flap-l {
+  left: 0;
+  transform-origin: 0 50%;
+}
+
+/* the other cover a beat later, as a hand opens them */
+.gate-flap-r {
+  right: 0;
+  transform-origin: 100% 50%;
+  transition-delay: 0.45s;
+}
+
+[data-open] .gate-flap-l {
+  transform: translateZ(1px) rotateY(-166deg);
+}
+
+[data-open] .gate-flap-r {
+  transform: translateZ(1px) rotateY(166deg);
+}
+
+.gate-face {
+  position: absolute;
+  inset: 0;
+  border: 1.5px solid transparent;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  transition: opacity 0.6s ease 1.55s;
+}
+
+/* Each cover's pattern starts at the seam, so it runs on unbroken from one cover to the other */
+.gate-flap-l .gate-cover {
+  transform: rotateY(0deg);
+  background:
+    var(--tile-light) right 1px top -1px / 40px 40px padding-box,
+    var(--tile-dark) right -1px top 1px / 40px 40px padding-box,
+    radial-gradient(150% 62% at 100% 46%, rgba(240, 170, 80, 0.14), transparent 70%) padding-box,
+    linear-gradient(180deg, #761c2f 0%, #5d1225 55%, #450a1b 100%) padding-box,
+    var(--gilt) border-box;
+}
+
+.gate-flap-r .gate-cover {
+  transform: rotateY(0deg);
+  background:
+    var(--tile-light) left -1px top -1px / 40px 40px padding-box,
+    var(--tile-dark) left 1px top 1px / 40px 40px padding-box,
+    radial-gradient(150% 62% at 0% 46%, rgba(240, 170, 80, 0.14), transparent 70%) padding-box,
+    linear-gradient(180deg, #761c2f 0%, #5d1225 55%, #450a1b 100%) padding-box,
+    var(--gilt) border-box;
+}
+
+/* The lining, printed in gold */
+.gate-lining {
+  transform: rotateY(180deg);
+  background:
+    var(--tile-gold) 0 0 / 40px 40px padding-box,
+    linear-gradient(180deg, #4f0f1f, #320815) padding-box,
+    var(--gilt) border-box;
+}
+
+/* A cover darkens as it turns from the light; its lining brightens as it comes to face it */
+.gate-shade {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: #12000a;
+  opacity: 0;
+  pointer-events: none;
+  will-change: opacity;
+}
+
+.gate-cover .gate-shade {
+  transition: opacity 0.8s cubic-bezier(0.5, 0, 0.75, 0) 0.35s;
+}
+
+[data-open] .gate-cover .gate-shade {
+  opacity: 0.5;
+}
+
+.gate-lining .gate-shade {
+  opacity: 0.55;
+  transition: opacity 0.9s ease-out 1.1s;
+}
+
+[data-open] .gate-lining .gate-shade {
+  opacity: 0.08;
+}
+
+/* Open, the covers fade away as they settle, except where the screen is wide enough to show the card
+   lying open between them */
+[data-open] .gate-face {
+  opacity: 0;
+}
+
+@media (min-width: 1400px) and (min-height: 760px) {
+  [data-open] .gate-face {
+    opacity: 1;
+  }
+}
+
+/* The band round the closed card, and its seal: they come away first */
+.gate-band-layer {
+  transform: translateZ(3px);
+  transition:
+    opacity 0.45s ease 0.1s,
+    transform 0.6s cubic-bezier(0.4, 0, 0.2, 1) 0.1s;
+}
+
+[data-open] .gate-band-layer {
+  opacity: 0;
+  transform: translate3d(0, 14px, 3px);
+}
+
+.gate-band {
+  border-top: 1.5px solid #c9a24b;
+  border-bottom: 1.5px solid #c9a24b;
+  background:
+    linear-gradient(#c9a24b, #c9a24b) 0 4px / 100% 1px no-repeat,
+    linear-gradient(#c9a24b, #c9a24b) 0 calc(100% - 4px) / 100% 1px no-repeat,
+    linear-gradient(180deg, #faf1dc 0%, #f1e3c4 55%, #e8d5ae 100%);
+  box-shadow:
+    0 12px 20px -10px rgba(10, 0, 4, 0.75),
+    0 2px 4px rgba(10, 0, 4, 0.35);
+}
+
+.gate-seal {
+  transition:
+    opacity 0.35s ease,
+    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-open] .gate-seal {
+  opacity: 0;
+  transform: translateY(-6px) scale(1.1);
+}
+
+/* The words inside rise one group after another; the couples' names a touch more slowly */
+[data-open] .gate-reveal {
+  animation: gate-rise 1.1s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--d, 0s);
+}
+
+@keyframes gate-rise-name {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.985);
+  }
+}
+
+[data-open] .gate-reveal-name {
+  animation-name: gate-rise-name;
+  animation-duration: 1.3s;
+}
+
+/* A glint of light passing once over gold and paper: across the closed card once it has settled,
+   across the inside as it comes into view, and over the button (twice) */
+.gate-glint {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.gate-glint::before {
+  content: '';
+  position: absolute;
+  top: -10%;
+  bottom: -10%;
+  left: 0;
+  width: 40%;
+  background: linear-gradient(
+    100deg,
+    rgba(255, 231, 170, 0) 0%,
+    rgba(255, 231, 170, 0.1) 42%,
+    rgba(255, 240, 205, 0.2) 50%,
+    rgba(255, 231, 170, 0.1) 58%,
+    rgba(255, 231, 170, 0) 100%
+  );
+  transform: translateX(-110%) skewX(-14deg);
+}
+
+@keyframes gate-glint {
+  to {
+    transform: translateX(360%) skewX(-14deg);
+  }
+}
+
+@keyframes gate-glint-rest {
+  55%,
+  100% {
+    transform: translateX(360%) skewX(-14deg);
+  }
+}
+
+.gate-glint-cover::before {
+  animation: gate-glint 2.2s cubic-bezier(0.45, 0, 0.25, 1) both;
+  animation-delay: calc(1.7s - var(--gate-elapsed, 0s));
+}
+
+[data-open] .gate-glint-inner::before {
+  animation: gate-glint 2s cubic-bezier(0.45, 0, 0.25, 1) 1.2s both;
+}
+
+.gate-glint-button::before {
+  background: linear-gradient(100deg, rgba(212, 175, 55, 0) 0%, rgba(212, 175, 55, 0.3) 50%, rgba(212, 175, 55, 0) 100%);
+  animation: gate-glint-rest 2.6s cubic-bezier(0.45, 0, 0.25, 1) 2 both;
+  animation-delay: calc(2.4s - var(--gate-elapsed, 0s));
+}
+
+/* Motes of gold that drift up once as the card opens, each at its own pace (GateMotes) */
+.gate-mote {
+  position: absolute;
+  border-radius: 9999px;
+  background: radial-gradient(circle, #fff6d2 0%, #ecc867 42%, rgba(212, 175, 55, 0) 72%);
+  opacity: 0;
+}
+
+[data-open] .gate-mote {
+  animation: gate-mote var(--dur, 5s) cubic-bezier(0.3, 0.1, 0.4, 1) var(--delay, 0s) both;
+}
+
+@keyframes gate-mote {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0);
+  }
+  22% {
+    opacity: 0.85;
+  }
+  70% {
+    opacity: 0.5;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--dx, 0), var(--dy, -100px), 0);
+  }
+}
+
+/* Reduced motion: the card is simply there; opened, its covers and band fade away and the words are
+   there at once */
 @media (prefers-reduced-motion: reduce) {
-  .gate-reveal {
+  .gate-stage,
+  .gate-invite,
+  .gate-controls-in,
+  .gate-glint::before,
+  [data-open] .gate-reveal,
+  [data-open] .gate-mote {
     animation: none;
+  }
+
+  .gate-glint,
+  .gate-motes {
+    display: none;
+  }
+
+  .gate-lift,
+  .gate-flap,
+  .gate-seal {
+    transition: none;
+  }
+
+  [data-open] .gate-lift,
+  [data-open] .gate-seal {
+    transform: none;
+  }
+
+  [data-open] .gate-flap-l,
+  [data-open] .gate-flap-r {
+    transform: translateZ(1px);
+  }
+
+  [data-open] .gate-face {
+    opacity: 0;
+    transition: opacity 0.5s ease;
+  }
+
+  [data-open] .gate-band-layer {
+    transform: translateZ(3px);
+    transition: opacity 0.4s ease;
   }
 }
 
