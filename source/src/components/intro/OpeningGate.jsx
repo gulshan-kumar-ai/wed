@@ -482,11 +482,11 @@ export default function OpeningGate({ wedding, guest, onOpen, onEnter, onDone })
                   type="button"
                   data-gate-action="open"
                   onClick={() => open(true)}
-                  className="group relative mt-[2.6svh] inline-flex min-h-[3rem] items-center gap-3 rounded-full [@media(max-height:600px)]:mt-2 bg-ivory px-6 py-[clamp(0.75rem,2svh,1rem)] font-sans text-[13px] font-semibold uppercase tracking-[0.16em] text-crimson shadow-[0_0_0_3px_rgba(212,175,55,0.75),0_14px_34px_rgba(0,0,0,0.45)] transition hover:bg-gold-pale focus:outline-none focus-visible:ring-4 focus-visible:ring-gold-light rtl:text-[15px] rtl:tracking-normal sm:px-8 sm:text-sm lg:px-10 short:mt-3 short:!px-6 short:!text-xs"
+                  className="group relative mt-[2.6svh] inline-flex min-h-[3rem] items-center gap-3 rounded-full [@media(max-height:600px)]:mt-2 bg-ivory px-6 py-[clamp(0.75rem,2svh,1rem)] font-sans text-[13px] font-semibold uppercase tracking-[0.16em] text-crimson shadow-[0_0_0_3px_rgba(212,175,55,0.75),0_14px_34px_rgba(0,0,0,0.45)] transition hover:bg-gold-pale focus:outline-none focus-visible:ring-4 focus-visible:ring-gold-light rtl:tracking-normal sm:px-8 sm:text-sm lg:px-10 short:mt-3 short:!px-6 short:!text-xs"
                 >
                   {/* a gleam of gold passes over it twice, once the card has settled */}
                   <span aria-hidden="true" className="gate-glint gate-glint-button" />
-                  <span className="relative">{t('gateOpen')}</span>
+                  <span className="relative rtl:font-display rtl:text-[17px]">{t('gateOpen')}</span>
                 </button>
                 <p className="mt-1 flex flex-wrap items-center justify-center gap-x-1 font-sans text-[13px] text-ivory/75">
                   <span>
@@ -510,9 +510,9 @@ export default function OpeningGate({ wedding, guest, onOpen, onEnter, onDone })
               <button
                 type="button"
                 onClick={enterCelebration}
-                className="group relative mt-[2.6svh] inline-flex min-h-[3rem] items-center gap-3 self-start rounded-full [@media(max-height:600px)]:mt-2 bg-ivory px-6 py-[clamp(0.75rem,2svh,1rem)] font-sans text-[13px] font-semibold uppercase tracking-[0.16em] text-crimson shadow-[0_0_0_3px_rgba(212,175,55,0.75),0_14px_34px_rgba(0,0,0,0.45)] transition hover:bg-gold-pale focus:outline-none focus-visible:ring-4 focus-visible:ring-gold-light rtl:text-[15px] rtl:tracking-normal sm:px-8 sm:text-sm lg:px-10 short:mt-3 short:!px-6 short:!text-xs"
+                className="group relative mt-[2.6svh] inline-flex min-h-[3rem] items-center gap-3 self-start rounded-full [@media(max-height:600px)]:mt-2 bg-ivory px-6 py-[clamp(0.75rem,2svh,1rem)] font-sans text-[13px] font-semibold uppercase tracking-[0.16em] text-crimson shadow-[0_0_0_3px_rgba(212,175,55,0.75),0_14px_34px_rgba(0,0,0,0.45)] transition hover:bg-gold-pale focus:outline-none focus-visible:ring-4 focus-visible:ring-gold-light rtl:tracking-normal sm:px-8 sm:text-sm lg:px-10 short:mt-3 short:!px-6 short:!text-xs"
               >
-                {t('gateEnter')}
+                <span className="relative rtl:font-display rtl:text-[17px]">{t('gateEnter')}</span>
               </button>
             </div>
           </div>
