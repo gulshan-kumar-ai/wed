@@ -1,200 +1,418 @@
-import { useEffect, useMemo, useRef } from 'react';
-import { motion, useMotionValue, useScroll, useTransform } from 'framer-motion';
-import { useElementSize } from '../../hooks/useElementSize';
-import { mehrabPath } from '../layout/mehrab';
-import { ARCH_BOX, ARCH_OPTS, archMaskUrl, floralTileUrl } from './floralWall';
-import Diya from '../hero/art/Diya';
+import { useEffect, useRef } from 'react';
+import {
+  motion,
+  useMotionTemplate,
+  useMotionValue,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+} from 'framer-motion';
 import Ornament from '../ui/Ornament';
-import { artwork } from '../../config/artwork';
+import PetalRain from '../ui/PetalRain';
 import { useAmbient } from '../../hooks/useAmbient';
-import { useIsSmallScreen } from '../../hooks/useMediaQuery';
+import { useIsSmallScreen, useMediaQuery } from '../../hooks/useMediaQuery';
+import { useLanguage } from '../../i18n';
+import {
+  ArchCrownCap,
+  ArchPlinthCap,
+  ArchSideRails,
+  BrassPedestalDiya,
+  CornerFloralCluster,
+  GoldTemplePilaster,
+  HallFloor,
+  HallMarigolds,
+  HangingLantern,
+  MandalaMedallion,
+  RoyalElephants,
+  VelvetCurtains,
+} from './RoyalHallDecor';
 
-const MARIGOLD = ['#E67E22', '#F4B400', '#F39C12'];
-
-/** Mandap pillar wrapped in a spiral of marigolds and roses, with a gold kalash on top. */
-function FloralPillar({ x }) {
-  const top = 24;
-  const bottom = 300;
-  const rings = 16;
+/**
+ * Splits "THE TWINS · GROUVE & GULSHAN" (or localized equivalent) so Latin groom names
+ * retain LTR integrity inside Urdu / Sindhi RTL layouts.
+ */
+function TwinsSignature({ text }) {
+  if (!text) return null;
+  const parts = text.split(' · ');
+  if (parts.length < 2) {
+    return (
+      <span className="font-sans text-[11px] font-semibold uppercase tracking-[0.24em] text-[#7D521B] sm:text-xs">
+        {text}
+      </span>
+    );
+  }
+  const [label, ...rest] = parts;
+  const names = rest.join(' · ');
   return (
-    <g>
-      <rect x={x - 9} y={top} width="18" height={bottom - top} fill="#FBF3E2" stroke="#D4AF37" strokeWidth="1" />
-      {Array.from({ length: rings }, (_, i) => {
-        const y = top + 14 + i * ((bottom - top - 20) / rings);
-        return (
-          <g key={i}>
-            <circle cx={x - 6 + (i % 2) * 12} cy={y} r="4.6" fill={i % 3 === 0 ? '#A93226' : MARIGOLD[i % 3]} />
-            <circle cx={x + 6 - (i % 2) * 12} cy={y + 6} r="2.4" fill="#FBF6EA" />
-          </g>
-        );
-      })}
-      <rect x={x - 13} y={top - 6} width="26" height="7" fill="#D4AF37" />
-      <ellipse cx={x} cy={top - 13} rx="8" ry="7" fill="#D4AF37" />
-      <path d={`M${x - 2} ${top - 19} L${x} ${top - 30} L${x + 2} ${top - 19} Z`} fill="#D4AF37" />
-    </g>
+    <span className="inline-flex flex-wrap items-center justify-center gap-x-2 font-sans text-[11px] font-semibold uppercase tracking-[0.24em] text-[#7D521B] rtl:tracking-normal sm:text-xs">
+      <span>{label}</span>
+      <span aria-hidden="true" className="text-[#B88628]">·</span>
+      <bdi dir="ltr" className="tracking-[0.2em]">{names}</bdi>
+    </span>
   );
 }
 
-/** Hanging jasmine (mogra) string: small white buds with a crimson rose at the end. */
-function JasmineStrand({ x, top, n }) {
+/**
+ * Fine royal bottom filigree swirl sitting below the twin brothers' names.
+ */
+function SignatureFlourish() {
   return (
-    <g>
-      <line x1={x} y1={top - 8} x2={x} y2={top + n * 5} stroke="#7A9445" strokeWidth="0.5" />
-      {Array.from({ length: n }, (_, k) => (
-        <ellipse key={k} cx={x + (k % 2 ? 0.8 : -0.8)} cy={top + k * 5} rx="2.1" ry="2.6" fill="#FFFDF5" stroke="#E9E1CF" strokeWidth="0.4" />
-      ))}
-      <circle cx={x} cy={top + n * 5 + 2} r="3" fill="#A93226" />
-    </g>
-  );
-}
-
-/** Gold mehrab outline with marigold and jasmine strings hanging inside the opening. viewBox 200 × 300. */
-function ArchTrim({ animate }) {
-  const d = mehrabPath(ARCH_BOX.w, ARCH_BOX.h, ARCH_OPTS);
-  const outer = mehrabPath(ARCH_BOX.w + 16, ARCH_BOX.h + 8, { ...ARCH_OPTS, x: -8, y: -8 });
-  // [x, length, kind]: marigold strings alternate with jasmine
-  const strands = [
-    [28, 7, 'j'], [44, 9, 'm'], [64, 13, 'j'], [82, 8, 'm'], [100, 16, 'j'],
-    [118, 8, 'm'], [136, 13, 'j'], [156, 9, 'm'], [172, 7, 'j'],
-  ];
-  return (
-    <svg viewBox={`0 0 ${ARCH_BOX.w} ${ARCH_BOX.h}`} className="h-full w-full overflow-visible" aria-hidden="true">
-      <FloralPillar x={-24} />
-      <FloralPillar x={224} />
-      <path d={outer} fill="none" stroke="#F6E6A6" strokeWidth="1.2" opacity="0.9" />
-      <path d={d} fill="none" stroke="#D4AF37" strokeWidth="3" />
-      <path d={d} fill="none" stroke="#FFF3C4" strokeWidth="0.8" />
-      {strands.map(([x, n, kind], s) => {
-        const top = 30 - Math.abs(100 - x) * 0.2 + Math.abs(100 - x) ** 2 * 0.004;
-        return (
-          <g
-            key={x}
-            className={animate ? 'amb amb-sway' : undefined}
-            style={animate ? { '--amp': '2deg', '--dur': `${3.4 + s * 0.35}s` } : undefined}
-          >
-            {kind === 'j' ? (
-              <JasmineStrand x={x} top={top} n={n} />
-            ) : (
-              <>
-                <line x1={x} y1={top - 8} x2={x} y2={top + n * 7} stroke="#7A9445" strokeWidth="0.6" />
-                {Array.from({ length: n }, (_, k) => (
-                  <circle key={k} cx={x} cy={top + k * 7} r="3.4" fill={MARIGOLD[(k + s) % 3]} />
-                ))}
-                <circle cx={x} cy={top + n * 7} r="2.6" fill="#A93226" />
-              </>
-            )}
-          </g>
-        );
-      })}
+    <svg viewBox="0 0 120 20" className="mt-2 h-3.5 w-24 text-[#B88628] opacity-75" aria-hidden="true">
+      <g fill="none" stroke="currentColor" strokeLinecap="round">
+        <path d="M12 10 Q34 10 46 6 Q53 3 60 10 Q67 17 74 14 Q86 10 108 10" strokeWidth="1.2" />
+        <path d="M44 10 Q52 16 60 10 Q68 4 76 10" strokeWidth="1" strokeOpacity="0.65" />
+        <circle cx="60" cy="10" r="2.2" fill="currentColor" stroke="none" />
+        <circle cx="38" cy="10" r="1.4" fill="currentColor" stroke="none" />
+        <circle cx="82" cy="10" r="1.4" fill="currentColor" stroke="none" />
+      </g>
     </svg>
   );
 }
 
 /**
- * Scene 3 — passing through a floral mandap archway.
+ * Scene 3 — Royal Burgundy Wedding Hall ("Meet the Couples").
  *
- * A wall of flowers with a scalloped mehrab opening rises into view; once
- * pinned, scrolling zooms through the opening into the warm cream
- * "Meet the Couples" chapter waiting behind it. As the wall clears, the
- * heading rises and the twins' story fades in beneath it, so the chapter
- * opener is a full screen rather than a lone title over empty cream.
- * On phones nothing is pinned: the wall opens as the chapter scrolls in, and the
- * chapter is only as tall as the heading and story (no half-empty screen).
+ * Replaces the green floral passage with a richly layered burgundy velvet & antique-gold arch hall:
+ *  - Desktop: Continuous reversible scroll-driven 3D choreography across ~156svh (enter + brisk settle),
+ *    transitioning seamlessly out of the receding green garden courtyard into full royal glow.
+ *  - Mobile: Compact recomposed non-pinned panel that breathes cleanly around wrapped text with zero
+ *    horizontal overflow, lighter ambient motion, and crisp multilingual / RTL typography.
  */
 export default function MandapPassage({ eyebrow, title, story, storyBy }) {
   const ref = useRef(null);
-  const storyRef = useRef(null);
   const animate = useAmbient(ref);
-  // The trim and diyas sit on the zooming flower wall, so any movement in them repaints the
-  // whole wall at its zoomed size on every frame: too much for a phone, so there they stay still.
+  const reduce = useReducedMotion();
   const small = useIsSmallScreen();
-  const animateWall = animate && !small;
-  const { height: storyHeight } = useElementSize(storyRef);
-  const storyH = useMotionValue(0);
-  useEffect(() => storyH.set(storyHeight), [storyH, storyHeight]);
+  const isCoarse = useMediaQuery('(pointer: coarse)');
+  const { rtl } = useLanguage();
 
-  const tile = useMemo(() => (artwork.floralWall ? `url("${artwork.floralWall}")` : floralTileUrl()), []);
-  const mask = useMemo(() => archMaskUrl(), []);
-
-  // Computers: the screen holds while the wall opens. Phones: the wall opens while the chapter scrolls
-  // in, so heading and story are there as it reaches the top (no extra screen of scrolling).
-  const { scrollYProgress: p } = useScroll({ target: ref, offset: small ? ['start end', 'start start'] : ['start start', 'end end'] });
-  const wallScale = useTransform(p, [0, 0.8], [1, 7]);
-  const wallOpacity = useTransform(p, [0.55, 0.8], [1, 0]);
-  const headScale = useTransform(p, [0, 0.7], [0.72, 1]);
-  const headY = useTransform(p, [0, 0.7], ['6svh', '0svh']);
-  // Lift the heading by half the story's height so heading + story sit centred together
-  const groupY = useTransform([p, storyH], ([v, h]) => {
-    const k = Math.min(1, Math.max(0, (v - 0.55) / 0.3));
-    return -(h / 2) * k * k * (3 - 2 * k);
+  // Desktop: enter + settle inside 156svh sticky sequence; Mobile: un-pinned smooth entrance reveal
+  const { scrollYProgress: p } = useScroll({
+    target: ref,
+    offset: small ? ['start end', 'start 0.22'] : ['start end', 'end end'],
   });
-  const storyOpacity = useTransform(p, [0.62, 0.86], [0.85, 1]); // readable from the start
-  const storyY = useTransform(p, [0.62, 0.86], [24, 0]);
 
-  const holeSize = {
-    '--aw': 'min(70vw, 42svh, 400px)',
+  // Subtle interactive 3D tilt + golden surface light sheen on desktop hover
+  const mouseX = useMotionValue(0);
+  const mouseY = useMotionValue(0);
+  const pointerRx = useSpring(useTransform(mouseY, [-0.5, 0.5], [1.8, -1.8]), { stiffness: 150, damping: 24 });
+  const pointerRy = useSpring(useTransform(mouseX, [-0.5, 0.5], [-2.2, 2.2]), { stiffness: 150, damping: 24 });
+  const sheenX = useSpring(useTransform(mouseX, [-0.5, 0.5], [22, 78]), { stiffness: 140, damping: 24 });
+  const sheenY = useSpring(useTransform(mouseY, [-0.5, 0.5], [18, 70]), { stiffness: 140, damping: 24 });
+  const sheenBg = useMotionTemplate`radial-gradient(circle at ${sheenX}% ${sheenY}%, rgba(255,244,200,0.16) 0%, rgba(255,244,200,0) 62%)`;
+
+  useEffect(() => {
+    if (reduce || small || isCoarse) {
+      mouseX.set(0);
+      mouseY.set(0);
+    }
+  }, [reduce, small, isCoarse, mouseX, mouseY]);
+
+  const handlePointerMove = (e) => {
+    if (reduce || small || isCoarse) return;
+    const r = e.currentTarget.getBoundingClientRect();
+    mouseX.set(Math.max(-0.5, Math.min(0.5, (e.clientX - r.left) / r.width - 0.5)));
+    mouseY.set(Math.max(-0.5, Math.min(0.5, (e.clientY - r.top) / r.height - 0.5)));
   };
-  const maskLayers = `${mask} center / calc(var(--aw) * 1.2) calc(var(--aw) * 1.74) no-repeat, linear-gradient(#000 0 0)`;
+  const handlePointerLeave = () => {
+    mouseX.set(0);
+    mouseY.set(0);
+  };
+
+  // Phase 2 — Royal hall decor enters & deepens from burgundy atmosphere
+  const glowScale = useTransform(p, [0, 0.62], reduce || small ? [1, 1] : [0.88, 1.04]);
+  const glowOpacity = useTransform(p, [0.04, 0.55], reduce ? [1, 1] : [0.35, 1]);
+  const mandalaOpacity = useTransform(p, [0.14, 0.62], reduce ? [0.22, 0.22] : [0, 0.24]);
+  const mandalaScale = useTransform(p, [0.14, 0.62], reduce || small ? [1, 1] : [0.9, 1]);
+  const drapeY = useTransform(p, [0.06, 0.58], reduce || small ? [0, 0] : [-18, 0]);
+  const garlandY = useTransform(p, [0.05, 0.56], reduce || small ? [0, 0] : [-28, 0]);
+  const lanternY = useTransform(p, [0.16, 0.64], reduce || small ? [0, 0] : [-22, 0]);
+  const lanternOpacity = useTransform(p, [0.16, 0.56], reduce ? [1, 1] : [0, 1]);
+  const diyaOpacity = useTransform(p, [0.22, 0.64], reduce ? [1, 1] : [0.18, 1]);
+  const floralOpacity = useTransform(p, [0.32, 0.72], reduce ? [1, 1] : [0.15, 1]);
+  const floralScale = useTransform(p, [0.32, 0.72], reduce || small ? [1, 1] : [0.86, 1]);
+
+  // Phase 2 → 3 — Central ivory arch panel rises smoothly in 3D space and mounts with shadow depth
+  const panelY = useTransform(p, small ? [0, 0.85] : [0.12, 0.72], reduce ? [0, 0] : small ? [26, 0] : [76, 0]);
+  const panelZ = useTransform(p, small ? [0, 0.85] : [0.12, 0.72], reduce || small ? [0, 0] : [-120, 0]);
+  const panelScrollRx = useTransform(p, small ? [0, 0.85] : [0.12, 0.72], reduce || small ? [0, 0] : [9, 0]);
+  const panelScale = useTransform(p, small ? [0, 0.85] : [0.12, 0.72], reduce ? [1, 1] : small ? [0.96, 1] : [0.91, 1]);
+  const panelOpacity = useTransform(p, small ? [0, 0.55] : [0.08, 0.48], reduce ? [1, 1] : [0.42, 1]);
+  const panelShadow = useTransform(p, [0.18, 0.74], reduce ? [0.9, 0.9] : [0.28, 0.94]);
+
+  const combinedRotateX = useTransform([panelScrollRx, pointerRx], ([srx, prx]) => srx + prx);
+
+  // Phase 3 — Sequential invitation typography reveals (settling completely before Phase 4)
+  const step1Opacity = useTransform(p, small ? [0.18, 0.58] : [0.40, 0.65], reduce ? [1, 1] : [0, 1]);
+  const step1Y = useTransform(p, small ? [0.18, 0.58] : [0.40, 0.65], reduce ? [0, 0] : [14, 0]);
+
+  const step2Opacity = useTransform(p, small ? [0.28, 0.68] : [0.48, 0.73], reduce ? [1, 1] : [0, 1]);
+  const step2Y = useTransform(p, small ? [0.28, 0.68] : [0.48, 0.73], reduce ? [0, 0] : [16, 0]);
+  const step2Scale = useTransform(p, small ? [0.28, 0.68] : [0.48, 0.73], reduce ? [1, 1] : [0.96, 1]);
+
+  const step3Opacity = useTransform(p, small ? [0.38, 0.78] : [0.56, 0.81], reduce ? [1, 1] : [0, 1]);
+  const step3Y = useTransform(p, small ? [0.38, 0.78] : [0.56, 0.81], reduce ? [0, 0] : [14, 0]);
+
+  const step4Opacity = useTransform(p, small ? [0.48, 0.88] : [0.64, 0.88], reduce ? [1, 1] : [0, 1]);
+  const step4Y = useTransform(p, small ? [0.48, 0.88] : [0.64, 0.88], reduce ? [0, 0] : [10, 0]);
+
+  // Seam veil dissolves top boundary smoothly during Phase 2 arrival, then clears for full festive lustre
+  const topSeamOpacity = useTransform(p, small ? [0.15, 0.7] : [0.35, 0.72], reduce ? [0.35, 0.35] : [1, 0.35]);
 
   return (
-    // cv-auto only where the height is fixed (computers): the jump links measure the page
-    <section ref={ref} className={`relative bg-ivory-deep md:h-[240svh] ${small ? '' : 'cv-auto'}`} aria-label={title}>
+    <section
+      ref={ref}
+      id="meet-the-couples"
+      className={`relative -mt-4 bg-[#200105] md:h-[156svh] ${small ? '' : 'cv-auto'}`}
+      aria-label={title}
+    >
       <div
-        className="relative flex min-h-[60svh] w-full items-center justify-center overflow-hidden bg-ivory-deep py-12 md:sticky md:top-0 md:h-[100svh] md:py-0"
-        style={holeSize}
+        className="relative flex w-full flex-col items-center justify-center overflow-hidden bg-[#200105] px-3 pb-20 pt-14 sm:px-6 md:sticky md:top-0 md:h-[100svh] md:pb-20 md:pt-8"
+        style={{ perspective: '1400px' }}
       >
-        {/* Cream chapter waiting beyond the arch */}
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,#FFF8EA_0%,#F6EBDA_60%)]" aria-hidden="true" />
-        <motion.div style={small ? undefined : { y: groupY }} className="relative z-0 flex flex-col items-center px-6 text-center">
-          <motion.div style={{ scale: headScale, y: headY }} className="flex flex-col items-center">
-            <p className="font-sans text-xs font-semibold uppercase tracking-[0.3em] text-saffron-dark sm:text-[13px]">{eyebrow}</p>
-            <h2 className="mt-3 font-display text-[clamp(2.6rem,7vw,4.6rem)] font-semibold leading-none text-crimson">{title}</h2>
-            <Ornament className="mt-5 h-3 w-56" />
-          </motion.div>
-
-          {story && (
-            <motion.blockquote
-              ref={storyRef}
-              style={small ? { opacity: storyOpacity, y: storyY } : { opacity: storyOpacity, y: storyY, x: '-50%' }}
-              className={`w-[min(40rem,88vw)] pt-[3svh] text-center ${small ? 'relative' : 'absolute left-1/2 top-full'}`}
-            >
-              <span className="block font-display text-5xl leading-none text-gold" aria-hidden="true">
-                “
-              </span>
-              <p className="-mt-3 font-display text-[clamp(1.1rem,min(2.5vw,2.7svh),1.6rem)] italic leading-relaxed text-charcoal">{story}</p>
-              {storyBy && (
-                <footer className="mt-4 font-sans text-xs font-semibold uppercase tracking-[0.24em] text-saffron-dark">{storyBy}</footer>
-              )}
-            </motion.blockquote>
-          )}
-        </motion.div>
-
-        {/* Flower wall with the arch cut out, zooming past the viewer */}
+        {/* Top atmospheric blend over curtains & pilasters so Phase 2 enters with zero hard horizon seam */}
         <motion.div
-          className="absolute inset-0 z-10 will-change-transform"
-          style={{ scale: wallScale, opacity: wallOpacity }}
+          className="pointer-events-none absolute inset-x-0 top-0 z-20 h-24 bg-gradient-to-b from-[#200105] via-[#200105]/80 to-transparent"
+          style={{ opacity: topSeamOpacity }}
+          aria-hidden="true"
+        />
+        {/* 1 · Deep Burgundy Velvet Backdrop & Radiant Golden Atmosphere */}
+        <div
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              'radial-gradient(ellipse 74% 66% at 50% 44%, #6D101D 0%, #480711 46%, #2C0309 80%, #1C0105 100%)',
+          }}
+          aria-hidden="true"
+        />
+        <motion.div
+          className="pointer-events-none absolute inset-0"
+          style={{
+            opacity: glowOpacity,
+            scale: glowScale,
+            background:
+              'radial-gradient(circle at 50% 42%, rgba(232,163,61,0.20) 0%, rgba(180,68,38,0.10) 42%, rgba(28,1,5,0) 74%)',
+          }}
+          aria-hidden="true"
+        />
+
+        {/* Subtle golden ornamental mandalas glow behind the arch waist */}
+        <motion.div
+          style={{ opacity: mandalaOpacity, scale: mandalaScale }}
+          className="pointer-events-none absolute left-[-14%] top-[24%] w-48 sm:left-[1%] sm:w-64 md:left-[3%] md:w-72"
           aria-hidden="true"
         >
-          <div
-            className="absolute inset-0"
-            style={{
-              // Vignette over the flower tile so the wall reads as depth, not wallpaper
-              backgroundImage: `radial-gradient(ellipse at center, rgba(44,34,30,0) 25%, rgba(44,34,30,0.38) 100%), ${tile}`,
-              backgroundSize: '100% 100%, 120px 120px',
-              backgroundPosition: 'center, center',
-              WebkitMask: maskLayers,
-              WebkitMaskComposite: 'xor',
-              mask: maskLayers,
-              maskComposite: 'exclude',
-            }}
+          <MandalaMedallion className="h-auto w-full" />
+        </motion.div>
+        <motion.div
+          style={{ opacity: mandalaOpacity, scale: mandalaScale }}
+          className="pointer-events-none absolute right-[-14%] top-[24%] w-48 sm:right-[1%] sm:w-64 md:right-[3%] md:w-72"
+          aria-hidden="true"
+        >
+          <MandalaMedallion className="h-auto w-full" />
+        </motion.div>
+
+        {/* Outer antique-gold temple pilasters on desktop/tablet */}
+        <div className="pointer-events-none absolute inset-y-0 left-0 hidden w-8 md:block lg:w-12" aria-hidden="true">
+          <GoldTemplePilaster side="left" className="h-full w-full" />
+        </div>
+        <div className="pointer-events-none absolute inset-y-0 right-0 hidden w-8 md:block lg:w-12" aria-hidden="true">
+          <GoldTemplePilaster side="right" className="h-full w-full" />
+        </div>
+
+        {/* 2 · Top Velvet Corner Drapes & Hanging Marigold Garlands */}
+        <motion.div
+          style={{ y: drapeY }}
+          className="pointer-events-none absolute inset-x-0 top-0 z-10 flex justify-between"
+          aria-hidden="true"
+        >
+          <VelvetCurtains side="left" className="hidden h-auto w-[clamp(110px,18vw,250px)] sm:block" />
+          <VelvetCurtains side="right" className="hidden h-auto w-[clamp(110px,18vw,250px)] sm:block" />
+        </motion.div>
+
+        <motion.div
+          style={{ y: garlandY }}
+          className="pointer-events-none absolute inset-x-0 top-0 z-10 h-[clamp(76px,14vw,190px)]"
+          aria-hidden="true"
+        >
+          <HallMarigolds animate={animate && !small} compact={small} />
+        </motion.div>
+
+        {/* Hanging glowing brass lanterns flanking the crown */}
+        <motion.div
+          style={{ y: lanternY, opacity: lanternOpacity }}
+          className="pointer-events-none absolute left-[4%] top-[54px] z-10 hidden w-12 sm:block md:left-[12%] md:top-[58px] md:w-16 lg:left-[16%]"
+          aria-hidden="true"
+        >
+          <HangingLantern className="h-auto w-full" animate={animate} delay="0s" />
+        </motion.div>
+        <motion.div
+          style={{ y: lanternY, opacity: lanternOpacity }}
+          className="pointer-events-none absolute right-[4%] top-[54px] z-10 hidden w-12 sm:block md:right-[12%] md:top-[58px] md:w-16 lg:right-[16%]"
+          aria-hidden="true"
+        >
+          <HangingLantern className="h-auto w-full" animate={animate} delay="0.9s" />
+        </motion.div>
+
+        {/* Floating flower petals & warm gold sparks */}
+        {animate && !small && <PetalRain />}
+
+        {/* 3 · Reflective Marble Floor Band & Brass Pedestal Diyas */}
+        <HallFloor className="absolute inset-x-0 bottom-0 z-0 h-[15svh] min-h-[82px] md:h-[22svh]" />
+
+        <motion.div
+          style={{ opacity: diyaOpacity }}
+          className="pointer-events-none absolute bottom-3 left-[1%] z-20 hidden w-20 sm:block md:bottom-[7svh] md:left-[3%] md:w-28 lg:left-[6%] lg:w-32"
+          aria-hidden="true"
+        >
+          <BrassPedestalDiya className="h-auto w-full" animate={animate} seed={1} />
+        </motion.div>
+        <motion.div
+          style={{ opacity: diyaOpacity }}
+          className="pointer-events-none absolute bottom-3 right-[1%] z-20 hidden w-20 sm:block md:bottom-[7svh] md:right-[3%] md:w-28 lg:right-[6%] lg:w-32"
+          aria-hidden="true"
+        >
+          <BrassPedestalDiya className="h-auto w-full" animate={animate} seed={4} />
+        </motion.div>
+
+        {/* 4 · Central Warm-Ivory Ornamental Arch Panel with 3D Scroll Elevation & Subtle Hover Depth */}
+        <motion.div
+          onPointerMove={handlePointerMove}
+          onPointerLeave={handlePointerLeave}
+          onPointerCancel={handlePointerLeave}
+          style={{
+            y: panelY,
+            z: panelZ,
+            rotateX: combinedRotateX,
+            rotateY: reduce || small || isCoarse ? 0 : pointerRy,
+            scale: panelScale,
+            opacity: panelOpacity,
+            transformStyle: 'preserve-3d',
+            touchAction: 'pan-y',
+            willChange: 'transform, opacity',
+          }}
+          className="relative z-10 w-full max-w-[min(94vw,760px)]"
+        >
+          {/* Dynamic depth drop shadow behind the monumental arch */}
+          <motion.div
+            style={{ opacity: panelShadow }}
+            className="pointer-events-none absolute inset-x-[4%] bottom-[-14px] top-[12%] -z-10 rounded-[2rem] bg-black/55 blur-2xl"
+            aria-hidden="true"
           />
-          <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" style={{ width: 'var(--aw)', height: 'calc(var(--aw) * 1.5)' }}>
-            <ArchTrim animate={animateWall} />
-            <Diya className="absolute bottom-[-3%] left-[-44%] w-[26%]" animate={animateWall} seed={2} />
-            <Diya className="absolute bottom-[-3%] right-[-44%] w-[26%]" animate={animateWall} seed={5} />
+
+          {/* Scalloped Mughal Crown Cap */}
+          <ArchCrownCap />
+
+          {/* Lower Warm-Ivory Rectangular Parchment Chamber (seamless connection to Crown Cap) */}
+          <div className="relative -mt-[1px] w-full">
+            {/* Soft warm parchment field matching Crown Cap bottom edges cleanly */}
+            <div
+              className="relative mx-[1%] px-6 pb-7 pt-1 sm:px-14 sm:pb-10"
+              style={{
+                background:
+                  'radial-gradient(ellipse 85% 75% at 50% 35%, #FFFDF7 0%, #F8EDD6 64%, #EBDCBA 100%)',
+              }}
+            >
+              {/* Soft antique paper sheen following pointer */}
+              {!reduce && !small && !isCoarse && (
+                <motion.div
+                  className="pointer-events-none absolute inset-0 overflow-hidden"
+                  style={{ background: sheenBg }}
+                  aria-hidden="true"
+                />
+              )}
+
+              {/* Content stack — extends cleanly up into the upper dome crescent without overflow clipping */}
+              <div
+                dir={rtl ? 'rtl' : 'ltr'}
+                className="relative z-10 -mt-8 flex flex-col items-center text-center min-[420px]:-mt-11 sm:-mt-16 md:-mt-[5.8rem]"
+              >
+                {/* Phase 3 Step 1: Royal Elephants + Intro Eyebrow */}
+                <motion.div
+                  style={{ opacity: step1Opacity, y: step1Y }}
+                  className="flex flex-col items-center"
+                >
+                  <RoyalElephants className="h-9 min-[420px]:h-11 sm:h-14 md:h-[66px]" />
+                  <p className="mt-2 font-sans text-[10px] font-semibold uppercase tracking-[0.26em] text-[#8B5E22] rtl:tracking-normal sm:mt-2.5 sm:text-xs sm:tracking-[0.28em]">
+                    {eyebrow}
+                  </p>
+                  <Ornament className="mt-2 h-2.5 w-36 sm:w-48" />
+                </motion.div>
+
+                {/* Phase 3 Step 2: Calligraphic Heading */}
+                <motion.h2
+                  style={{
+                    opacity: step2Opacity,
+                    y: step2Y,
+                    scale: step2Scale,
+                    ...(rtl ? {} : { fontFamily: '"Great Vibes", "Cormorant Garamond", "Playfair Display", Georgia, serif' }),
+                  }}
+                  className="mt-2 text-[clamp(2.25rem,7vw,4.35rem)] font-normal leading-[1.15] text-[#8C0F1C] rtl:font-display rtl:text-[clamp(2rem,6vw,3.4rem)] rtl:font-bold rtl:leading-[1.3] sm:mt-2.5"
+                >
+                  {title}
+                </motion.h2>
+
+                {/* Phase 3 Step 3: Quote Divider + Family Introduction Paragraph */}
+                {story && (
+                  <motion.blockquote
+                    style={{ opacity: step3Opacity, y: step3Y }}
+                    className="mt-2 w-full max-w-[min(36rem,100%)] px-1 sm:mt-3 sm:px-4"
+                  >
+                    <div className="mx-auto mb-1.5 flex w-40 items-center justify-center gap-2 sm:w-52" aria-hidden="true">
+                      <span className="h-px flex-1 bg-gradient-to-r from-transparent to-[#C9A24B]" />
+                      <span className="font-display text-3xl leading-none text-[#B88628]">“</span>
+                      <span className="h-px flex-1 bg-gradient-to-l from-transparent to-[#C9A24B]" />
+                    </div>
+                    <p className="font-display text-[clamp(0.98rem,2.3vw,1.34rem)] italic leading-[1.58] text-[#3B2416] rtl:not-italic rtl:leading-[1.75]">
+                      {story}
+                    </p>
+                  </motion.blockquote>
+                )}
+
+                {/* Phase 3 Step 4: Twin Brothers Attribution */}
+                {storyBy && (
+                  <motion.footer
+                    style={{ opacity: step4Opacity, y: step4Y }}
+                    className="mt-3 flex flex-col items-center sm:mt-4"
+                  >
+                    <TwinsSignature text={storyBy} />
+                    <SignatureFlourish />
+                  </motion.footer>
+                )}
+              </div>
+            </div>
+
+            {/* Crisp vector jambs aligned 1:1 with the ArchCrownCap rails */}
+            <ArchSideRails />
+
+            {/* Lower-left & lower-right botanical rose & cream gardenia bouquets */}
+            <motion.div
+              style={{ opacity: floralOpacity, scale: floralScale }}
+              className="pointer-events-none absolute -bottom-2.5 -left-2.5 z-20 w-20 min-[420px]:w-24 sm:-bottom-3.5 sm:-left-4 sm:w-32 md:w-36"
+              aria-hidden="true"
+            >
+              <CornerFloralCluster side="left" className="h-auto w-full drop-shadow-[0_6px_12px_rgba(30,6,8,0.45)]" />
+            </motion.div>
+            <motion.div
+              style={{ opacity: floralOpacity, scale: floralScale }}
+              className="pointer-events-none absolute -bottom-2.5 -right-2.5 z-20 w-20 min-[420px]:w-24 sm:-bottom-3.5 sm:-right-4 sm:w-32 md:w-36"
+              aria-hidden="true"
+            >
+              <CornerFloralCluster side="right" className="h-auto w-full drop-shadow-[0_6px_12px_rgba(30,6,8,0.45)]" />
+            </motion.div>
           </div>
+
+          {/* Stepped carved gold cornice plinth at base of arch */}
+          <ArchPlinthCap />
         </motion.div>
       </div>
+
+      {/* Soft architectural dissolve at section bottom edge into the ivory-deep CouplesSection */}
+      <div
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-6 bg-gradient-to-b from-transparent to-[#F3E8D0]"
+        aria-hidden="true"
+      />
     </section>
   );
 }

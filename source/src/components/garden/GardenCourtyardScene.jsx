@@ -38,6 +38,7 @@ const PEACOCK_INSET = 'clamp(-36px, calc(50% - var(--u) * 600), 40%)';
  */
 export default function GardenCourtyardScene({ wedding }) {
   const ref = useRef(null);
+  const invRef = useRef(null);
   const { t } = useLanguage();
   const animate = useAmbient(ref);
   const reduceMotion = useReducedMotion();
@@ -48,6 +49,9 @@ export default function GardenCourtyardScene({ wedding }) {
   // doorway light while both are on screen: a crossfade, never an empty white screen.
   const { scrollYProgress: reveal } = useScroll({ target: ref, offset: ['start start', 'start -30vh'] });
   const { scrollYProgress: p } = useScroll({ target: ref, offset: ['start end', 'end start'] });
+  // Phase 1 exit progression: 0 while reading `#invitation`, smoothly 0 → 1 as the guest scrolls
+  // downward past the invitation card toward the Royal Burgundy Meet the Couples hall.
+  const { scrollYProgress: leaveP } = useScroll({ target: invRef, offset: ['center center', 'end start'] });
 
   const stageOpacity = useTransform(reveal, [0, 1], [0, 1]);
   const arcadeY = useTransform(p, [0, 1], ['3%', '-3%']);
@@ -59,6 +63,13 @@ export default function GardenCourtyardScene({ wedding }) {
   const isNarrow = useMediaQuery('(max-width: 639px)');
   const dimMax = isNarrow ? 0.28 : 0.18;
   const dim = useTransform(p, [0.3, 0.45, 0.75, 0.85], [0, dimMax, dimMax, 0]);
+
+  // Phase 1 — Opening invitation recedes gently in 3D space while the courtyard twilight warms to burgundy.
+  const cardRecedeScale = useTransform(leaveP, [0.1, 0.92], [1, reduceMotion ? 1 : isNarrow ? 0.95 : 0.89]);
+  const cardRecedeRotateX = useTransform(leaveP, [0.1, 0.92], [0, reduceMotion ? 0 : isNarrow ? 3 : 8]);
+  const cardRecedeY = useTransform(leaveP, [0.1, 0.92], [0, reduceMotion ? 0 : -26]);
+  const cardRecedeOpacity = useTransform(leaveP, [0.14, 0.92], [1, reduceMotion ? 1 : 0.16]);
+  const burgundyWash = useTransform(leaveP, [0.08, 0.78], [0, 1]);
 
   return (
     <section ref={ref} className="relative -mt-[130svh]" aria-label={t('formalInvitation')}>
@@ -107,12 +118,33 @@ export default function GardenCourtyardScene({ wedding }) {
 
         {/* Gentle dimming while the card is being read */}
         <motion.div className="absolute inset-0 bg-charcoal" style={{ opacity: dim }} aria-hidden="true" />
+
+        {/* Phase 1 → Phase 2 smooth atmospheric cross-dissolve into royal burgundy hall */}
+        <motion.div
+          className="absolute inset-0"
+          style={{
+            opacity: burgundyWash,
+            background: 'radial-gradient(ellipse at 50% 42%, #4B0812 0%, #32040B 56%, #200105 100%)',
+          }}
+          aria-hidden="true"
+        />
       </motion.div>
 
       {/* Scrolling content over the backdrop */}
-      <div className="relative z-10 -mt-[100svh] px-3 pb-16 pt-[100svh] sm:px-6 sm:pb-[45svh] sm:pt-[122svh]">
-        <div id="invitation">
-          <InvitationCard wedding={wedding} />
+      <div className="relative z-10 -mt-[100svh] px-3 pb-16 pt-[100svh] sm:px-6 sm:pb-[26svh] sm:pt-[122svh]">
+        <div ref={invRef} id="invitation" style={{ perspective: '1200px' }}>
+          <motion.div
+            style={{
+              scale: cardRecedeScale,
+              rotateX: cardRecedeRotateX,
+              y: cardRecedeY,
+              opacity: cardRecedeOpacity,
+              transformOrigin: '50% 35%',
+              willChange: 'transform, opacity',
+            }}
+          >
+            <InvitationCard wedding={wedding} />
+          </motion.div>
         </div>
       </div>
     </section>

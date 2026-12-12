@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import { motion } from 'framer-motion';
-import { LanguageMenu } from '../../i18n';
+import { LanguageMenu, useLanguage } from '../../i18n';
 import { useHideOnScroll } from '../../hooks/useHideOnScroll';
 import ShareButton from './ShareButton';
 import MusicToggle from './MusicToggle';
@@ -8,10 +8,12 @@ import MusicToggle from './MusicToggle';
 /**
  * Language, share and music, together in the top corner. Slides out of the way
  * while the guest scrolls down to read and comes back when they scroll up.
+ * Once inside the English card, the EN language button stays hidden.
  */
 export default function TopBar({ wedding }) {
   const ref = useRef(null);
   const hidden = useHideOnScroll(ref);
+  const { language } = useLanguage();
 
   return (
     <motion.div
@@ -23,7 +25,7 @@ export default function TopBar({ wedding }) {
       transition={hidden ? { duration: 0.25 } : { duration: 0.35, delay: 0 }}
       style={{ pointerEvents: hidden ? 'none' : 'auto' }}
     >
-      <LanguageMenu />
+      {language !== 'en' && <LanguageMenu />}
       <ShareButton wedding={wedding} variant="bar" />
       <MusicToggle />
     </motion.div>
