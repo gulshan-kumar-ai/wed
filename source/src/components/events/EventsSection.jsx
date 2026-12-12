@@ -1,8 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
-import { useReducedMotion } from 'framer-motion';
 import { useLanguage } from '../../i18n';
 import ScallopedFrame from '../ui/ScallopedFrame';
 import SectionHeading from '../ui/SectionHeading';
+import CardCarousel from '../ui/CardCarousel';
 import { MOTIFS } from '../ui/MotifIcons';
 import CalendarMenu from './CalendarMenu';
 import { formatDayRange, formatEventDay, formatEventShortDay, formatTime, formatTimeRange, guestDate, toEpochMs } from './calendar';
@@ -150,7 +149,6 @@ function EventCard({ event, venue, timeZone, index, confirmed }) {
     <ScallopedFrame
       className="h-full w-full md:transition-transform md:duration-300 md:hover:-translate-y-1"
       contentClassName="flex h-full flex-col items-center px-7 pb-8 pt-7 text-center sm:px-8"
-      shadow="md:drop-shadow-[0_12px_18px_rgba(80,30,10,0.14)]"
     >
       <div className="flex items-center gap-2.5">
         <span className="h-px w-6 bg-gradient-to-r from-transparent to-gold/80" aria-hidden="true" />
@@ -247,126 +245,6 @@ function EventCard({ event, venue, timeZone, index, confirmed }) {
   );
 }
 
-const Chevron = ({ back }) => (
-  <svg viewBox="0 0 24 24" className={`h-5 w-5 ${back ? 'rotate-180' : ''} rtl:-scale-x-100`} aria-hidden="true">
-    <path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-  </svg>
-);
-
-/**
- * One wedding's ceremonies in a row that is swiped sideways, or moved with the arrows and dots: one card
- * at a time on a phone (with the next one peeking in), two on a tablet, three on a computer. The cards
- * keep their numbers from the whole list.
- */
-function Carousel({ labelledBy, numbers, children }) {
-  const { t } = useLanguage();
-  const reduce = useReducedMotion();
-  const listRef = useRef(null);
-  const [active, setActive] = useState(0);
-  const [edges, setEdges] = useState({ start: true, end: false, fits: false });
-  const count = numbers.length;
-
-  useEffect(() => {
-    const list = listRef.current;
-    if (!list) return undefined;
-    let frame = 0;
-    // The current card is the one nearest the middle; the arrows rest at either end
-    const measure = () => {
-      frame = 0;
-      const box = list.getBoundingClientRect();
-      const middle = box.left + box.width / 2;
-      let nearest = 0;
-      let distance = Infinity;
-      Array.from(list.children).forEach((item, i) => {
-        const r = item.getBoundingClientRect();
-        const d = Math.abs(r.left + r.width / 2 - middle);
-        if (d < distance) {
-          distance = d;
-          nearest = i;
-        }
-      });
-      setActive(nearest);
-      const room = list.scrollWidth - list.clientWidth;
-      const at = Math.abs(list.scrollLeft); // scrollLeft runs negative right-to-left
-      setEdges({ start: at < 4, end: at > room - 4, fits: room < 4 });
-    };
-    const later = () => {
-      if (!frame) frame = requestAnimationFrame(measure);
-    };
-    measure();
-    list.addEventListener('scroll', later, { passive: true });
-    const resize = new ResizeObserver(later);
-    resize.observe(list);
-    return () => {
-      list.removeEventListener('scroll', later);
-      resize.disconnect();
-      cancelAnimationFrame(frame);
-    };
-  }, []);
-
-  // Brings card i to the middle (in either reading direction: the move is measured on screen)
-  const show = (i) => {
-    const list = listRef.current;
-    const item = list?.children[Math.max(0, Math.min(count - 1, i))];
-    if (!item) return;
-    const box = list.getBoundingClientRect();
-    const r = item.getBoundingClientRect();
-    list.scrollBy({ left: r.left + r.width / 2 - (box.left + box.width / 2), behavior: reduce ? 'auto' : 'smooth' });
-  };
-
-  const arrow = 'grid h-11 w-11 shrink-0 place-items-center rounded-full border border-gold/70 bg-ivory text-crimson shadow-sm transition hover:bg-gold-pale focus:outline-none focus-visible:ring-2 focus-visible:ring-saffron disabled:opacity-35';
-
-  return (
-    <div>
-      {/* Computers: room above and below for the cards' shadow (a scrolling row clips whatever
-          spills out of it); the negative margins keep the spacing as it was */}
-      {/* A soft ivory fade on each edge: 24 px of the next card peeks in without showing half-cut text */}
-      <div
-        className="relative -mx-5 sm:-mx-8"
-        style={{
-          maskImage: 'linear-gradient(to right, transparent 0, #000 24px, #000 calc(100% - 24px), transparent 100%)',
-          WebkitMaskImage: 'linear-gradient(to right, transparent 0, #000 24px, #000 calc(100% - 24px), transparent 100%)',
-        }}
-      >
-        <ol
-          ref={listRef}
-          aria-labelledby={labelledBy}
-          tabIndex={0}
-          className="flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain scroll-px-5 px-5 pb-3 pt-1 [-webkit-overflow-scrolling:touch] [scrollbar-width:none] focus:outline-none focus-visible:ring-2 focus-visible:ring-saffron sm:scroll-px-8 sm:px-8 md:-mb-8 md:-mt-4 md:gap-6 md:pb-12 md:pt-5 [&::-webkit-scrollbar]:hidden"
-        >
-          {children}
-        </ol>
-      </div>
-      {!edges.fits && (
-        <div className="mt-3 flex items-center justify-center gap-2">
-          <button type="button" className={arrow} onClick={() => show(active - 1)} disabled={edges.start} aria-label={t('prevCeremony')}>
-            <Chevron back />
-          </button>
-          <div className="flex items-center">
-            {numbers.map((n, i) => (
-              <button
-                key={n}
-                type="button"
-                onClick={() => show(i)}
-                aria-label={`${t('ceremony')} ${String(n).padStart(2, '0')}`}
-                aria-current={i === active ? 'true' : undefined}
-                className="group grid h-11 w-6 place-items-center focus:outline-none"
-              >
-                <span
-                  className={`block h-2 rounded-full transition-all group-focus-visible:ring-2 group-focus-visible:ring-saffron ${i === active ? 'w-5 bg-crimson' : 'w-2 bg-gold/70'}`}
-                />
-              </button>
-            ))}
-          </div>
-          <button type="button" className={arrow} onClick={() => show(active + 1)} disabled={edges.end} aria-label={t('nextCeremony')}>
-            <Chevron />
-          </button>
-        </div>
-      )}
-    </div>
-  );
-}
-
 /**
  * The ceremonies under their wedding (rsvp.weddings in wedding.js), "Grouve & Payal's wedding (16–19 Jan)"
  * and "Gulshan & Prena's wedding (30–31 Jan)": each wedding takes the ceremonies up to its last day.
@@ -428,6 +306,12 @@ export default function EventsSection({ wedding }) {
         {pointer && (
           <a
             href={`#event-${pointer.event.id}`}
+            onClick={(e) => {
+              const target = document.getElementById(`event-${pointer.event.id}`);
+              if (!target) return;
+              e.preventDefault();
+              target.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
+            }}
             className="mx-auto mt-6 flex max-w-xl items-center justify-center gap-2 rounded-full border border-gold bg-sindoor px-5 py-2.5 text-center font-sans text-[14px] font-semibold text-ivory shadow-[0_8px_20px_rgba(158,27,50,0.3)] transition hover:brightness-110"
           >
             <span className="inline-block h-2 w-2 animate-pulse rounded-full bg-marigold" aria-hidden="true" />
@@ -456,17 +340,23 @@ export default function EventsSection({ wedding }) {
                   {g.note}
                 </p>
               )}
-              <Carousel labelledBy={`events-${g.id}`} numbers={g.items.map(({ index }) => index + 1)}>
+              <CardCarousel
+                labelledBy={`events-${g.id}`}
+                count={g.items.length}
+                itemLabels={g.items.map(({ index }) => `${t('ceremony')} ${String(index + 1).padStart(2, '0')}`)}
+                prevLabel={t('prevCeremony')}
+                nextLabel={t('nextCeremony')}
+              >
                 {g.items.map(({ event, index }) => (
                   <li
                     key={event.id}
                     id={`event-${event.id}`}
-                    className="flex scroll-mt-24 w-[calc(100%-1.75rem)] max-w-[25rem] shrink-0 snap-center md:w-[calc((100%-1.5rem)/2)] md:max-w-none lg:w-[calc((100%-3rem)/3)]"
+                    className="flex scroll-mt-24 w-[calc(100%-1.75rem)] max-w-[25rem] shrink-0 snap-center md:w-[calc((100%-1.5rem)/2)] md:max-w-none md:snap-start lg:w-[calc((100%-3rem)/3)]"
                   >
                     <EventCard event={event} venue={venueById[event.venueId]} timeZone={timeZone} index={index} confirmed={confirmed} />
                   </li>
                 ))}
-              </Carousel>
+              </CardCarousel>
             </div>
           ))}
 

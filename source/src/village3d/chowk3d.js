@@ -286,7 +286,7 @@ function gravelTop(size, count) {
     g.arc(c, c, c * 0.46, 0, Math.PI * 2);
     g.fillStyle = '#ddd5c8';
     g.fill();
-    const browns = ['#8c4a2b', '#a65e3b', '#72361e', '#b97650', '#9a5233'];
+    const browns = ['#8c4a2b', '#a65e3b', '#72361e', '#b97650'];
     const whites = ['#f6f2ea', '#e9e2d6', '#fffcf6', '#ddd4c6'];
     const scale = w / 1024;
     for (let i = 0; i < count; i += 1) {
@@ -295,19 +295,12 @@ function gravelTop(size, count) {
       const a = rand() * Math.PI * 2;
       const x = c + Math.cos(a) * rr * c;
       const y = c + Math.sin(a) * rr * c;
-      const s = (white ? 6 + rand() * 5 : 7 + rand() * 6) * scale;
-      g.save();
-      g.translate(x, y);
-      g.rotate(rand() * Math.PI);
+      const s = (white ? 6.5 + rand() * 5 : 7.5 + rand() * 6) * scale;
+      const rot = rand() * Math.PI;
       g.beginPath();
-      g.ellipse(0, 0, s, s * (0.6 + rand() * 0.3), 0, 0, Math.PI * 2);
+      g.ellipse(x, y, s, s * (0.62 + rand() * 0.28), rot, 0, Math.PI * 2);
       g.fillStyle = (white ? whites : browns)[Math.floor(rand() * 4)];
       g.fill();
-      g.beginPath();
-      g.ellipse(-s * 0.3, -s * 0.25, s * 0.35, s * 0.2, 0, 0, Math.PI * 2);
-      g.fillStyle = 'rgba(255,255,255,0.35)';
-      g.fill();
-      g.restore();
     }
   });
 }
@@ -460,7 +453,7 @@ function buildChowk(lite) {
   add(new CylinderGeometry(R, R, BASE_H, 128, 1, true).translate(0, BASE_H / 2, 0), new MeshStandardMaterial({ map: wallTiles(), roughness: 0.7 }));
   add(new CylinderGeometry(R + 0.05, R + 0.05, 0.14, 128, 1, true).translate(0, BASE_H - 0.07, 0), new MeshStandardMaterial({ color: COLORS.navy, roughness: 0.45 }));
   add(new RingGeometry(R - 0.16, R + 0.05, 128).rotateX(-Math.PI / 2).translate(0, FLOOR + 0.002, 0), new MeshStandardMaterial({ color: COLORS.navy, roughness: 0.45 }));
-  add(new CircleGeometry(R - 0.16, 128).rotateX(-Math.PI / 2).translate(0, FLOOR, 0), new MeshStandardMaterial({ map: floorTiles(lite ? 1024 : 2048), roughness: 0.6 }), { cast: false });
+  add(new CircleGeometry(R - 0.16, 128).rotateX(-Math.PI / 2).translate(0, FLOOR, 0), new MeshStandardMaterial({ map: floorTiles(lite ? 512 : 1024), roughness: 0.6 }), { cast: false });
 
   // Raised step under the Oms, and the pole's collar
   add(new CylinderGeometry(PLINTH_R, PLINTH_R + 0.05, PLINTH_H, 96).translate(0, FLOOR + PLINTH_H / 2, 0), new MeshStandardMaterial({ color: COLORS.marble, roughness: 0.4 }));
@@ -538,7 +531,7 @@ function buildChowk(lite) {
   add(new CircleGeometry(CANOPY_R, 96).rotateX(Math.PI / 2).translate(0, CANOPY_BOTTOM, 0), white);
   add(new RingGeometry(CANOPY_R - 0.32, CANOPY_R, 128).rotateX(-Math.PI / 2).translate(0, CANOPY_TOP, 0), new MeshStandardMaterial({ color: '#efe3cf', roughness: 0.5 }));
   add(new CylinderGeometry(CANOPY_R - 0.32, CANOPY_R - 0.32, 0.06, 128, 1, true).translate(0, CANOPY_TOP - 0.03, 0), new MeshStandardMaterial({ color: '#efe3cf', roughness: 0.5, side: DoubleSide }), { cast: false });
-  add(new CircleGeometry(CANOPY_R - 0.32, 128).rotateX(-Math.PI / 2).translate(0, CANOPY_TOP - 0.06, 0), new MeshStandardMaterial({ map: gravelTop(lite ? 1024 : 2048, lite ? 9000 : 30000), roughness: 0.9 }), { cast: false });
+  add(new CircleGeometry(CANOPY_R - 0.32, 128).rotateX(-Math.PI / 2).translate(0, CANOPY_TOP - 0.06, 0), new MeshStandardMaterial({ map: gravelTop(lite ? 512 : 1024, lite ? 2200 : 5000), roughness: 0.9 }), { cast: false });
 
   const lampBody = new CylinderGeometry(0.1, 0.12, 0.26, 16);
   const lampGlass = new CircleGeometry(0.085, 16);
@@ -592,7 +585,7 @@ export function createChowk(canvas, { lite = false, phone = false, onReady, onLo
   scene.add(sun, sun.target);
   if (!lite) {
     sun.castShadow = true;
-    sun.shadow.mapSize.set(2048, 2048);
+    sun.shadow.mapSize.set(1024, 1024);
     Object.assign(sun.shadow.camera, { left: -10, right: 10, top: 10, bottom: -10, near: 4, far: 50 });
     sun.shadow.bias = -0.0004;
     sun.shadow.normalBias = 0.02;
@@ -709,13 +702,13 @@ export function createChowk(canvas, { lite = false, phone = false, onReady, onLo
     last = t;
     const gap = goal - now;
     if (Math.abs(gap) > 0.00005) {
-      now += gap * (1 - Math.exp(-dt * 7));
+      now += gap * (1 - Math.exp(-dt * 12));
       if (Math.abs(goal - now) < 0.00005) now = goal;
       dirty = true;
     }
     const azGap = azTarget - azOffset;
     if (Math.abs(azGap) > 0.02) {
-      azOffset += azGap * (1 - Math.exp(-dt * 9));
+      azOffset += azGap * (1 - Math.exp(-dt * 14));
       if (Math.abs(azTarget - azOffset) <= 0.02) azOffset = azTarget;
       dirty = true;
     }

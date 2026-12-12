@@ -23,8 +23,8 @@ function scallopPath(w, h, r) {
 
 /**
  * Ivory card with a scalloped edge, a thin gold outline and an inset double gold rule.
- * Pass `shimmer` to add a periodic gold-foil light-sweep across the border, and `shadow` to change
- * the drop shadow (computers only), e.g. a tighter one where a scrolling row would cut it off.
+ * Draws a lightweight offset vector shadow inside the SVG instead of CSS `filter: drop-shadow`,
+ * keeping horizontal and vertical scroll fast across all cards.
  */
 export default function ScallopedFrame({
   children,
@@ -36,7 +36,6 @@ export default function ScallopedFrame({
   stroke = '#D4AF37',
   corners = true,
   shimmer = false,
-  shadow = 'md:drop-shadow-[0_18px_40px_rgba(80,30,10,0.16)]',
 }) {
   const ref = useRef(null);
   const { width: w, height: h } = useElementSize(ref);
@@ -49,7 +48,7 @@ export default function ScallopedFrame({
     <div ref={ref} className={`relative ${className}`}>
       {d && (
         <svg
-          className={`pointer-events-none absolute inset-0 h-full w-full overflow-visible ${shadow}`}
+          className="pointer-events-none absolute inset-0 h-full w-full overflow-visible"
           viewBox={`0 0 ${w} ${h}`}
           aria-hidden="true"
         >
@@ -87,6 +86,9 @@ export default function ScallopedFrame({
               </linearGradient>
             )}
           </defs>
+
+          {/* Soft offset depth shadow (replaces expensive CSS filter: drop-shadow) */}
+          <path d={d} transform="translate(0 7)" fill="rgba(80,30,10,0.08)" />
 
           {/* Card fill */}
           <path d={d} fill={`url(#${uid}-bg)`} stroke={stroke} strokeWidth="1.4" />
