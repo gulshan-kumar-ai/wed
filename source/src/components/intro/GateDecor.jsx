@@ -164,7 +164,7 @@ export function GateCorner({ className = '' }) {
 const mrnd = seeded(47);
 /* A few motes of gold that drift up once as the invitation opens, each at its own pace, round the card
    (behind it, so none settles on its words like a stray dot) */
-const MOTES = Array.from({ length: 16 }, () => ({
+const MOTES = Array.from({ length: 10 }, () => ({
   x: 3 + mrnd() * 94,
   y: 28 + mrnd() * 66,
   size: 3 + mrnd() * 3,

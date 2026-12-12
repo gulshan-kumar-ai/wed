@@ -1,19 +1,18 @@
 import { Fragment, memo, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useReducedMotion } from 'framer-motion';
-import GaneshaEmblem from '../ui/GaneshaEmblem';
 import Ornament from '../ui/Ornament';
 import Toran from '../hero/art/Toran';
 import { GoldGradient } from '../ui/Marigold';
 import { GateCorner, GateLight, GateMotes, GateSeal, HangingStrings } from './GateDecor';
-import { artwork } from '../../config/artwork';
 import { lockScroll } from '../../hooks/useSmoothScroll';
 import { LanguageSwitcher, useLanguage } from '../../i18n';
 
 /*
  * The opening, like receiving a royal invitation: a closed card, its two covers held by a band and a
  * wax seal, settles into place before the temple doors. "Open the Invitation" lifts the seal away and
- * swings the covers open on their hinges; on the card inside, the invocation, the title and each
- * couple rise into place in turn. A moment later the doors open on the page.
+ * swings the covers open on their hinges; on the card inside, the Om and invocation, the title and
+ * each couple rise into place in turn, and then "Enter the Celebration", which opens the doors on the
+ * page whenever the guest is ready.
  *
  * Every movement is a CSS animation or transition (index.css, "The opening"), which the browser plays
  * on its own, smoothly even while the page behind the doors is still being built on a slow phone. The
@@ -25,16 +24,15 @@ const DOOR_SECONDS = 1.2;
 const FADE_SECONDS = 0.3;
 const EASE_CSS = 'cubic-bezier(0.65, 0, 0.35, 1)';
 
-// Seconds from the tap on "Open the Invitation": the covers swing open from 0.35 s to about 1.95 s,
-// and the words rise as the inside comes into view, one group every REVEAL_STEP.
+// Seconds from the tap on "Open the Invitation": the band is away by 0.32 s, the covers swing open
+// from 0.4 s to about 2.1 s, and the words rise as the inside comes into view, one group every
+// REVEAL_STEP; "Enter the Celebration" rises last, where "Open the Invitation" was.
 const REVEAL_START = 1.1;
 const REVEAL_STEP = 0.36;
-const RISE_SECONDS = 1.1; // .gate-reveal's rise
-const HOLD_SECONDS = 2.2; // the names stay a moment before the doors open on the page
-const TAP_AFTER = 1.3; // from here a tap goes straight in (a double tap on the button must not skip it all)
-// Reduced motion: the covers fade away, the words are there at once, and the page follows
-const STILL_HOLD = 3.6;
-const STILL_TAP_AFTER = 0.4;
+// "Enter the Celebration" answers only after this long (reduced motion: the words are there at once),
+// so a double tap on "Open the Invitation", in the same place, can't skip the opening
+const ENTER_AFTER = 1.3;
+const STILL_ENTER_AFTER = 0.4;
 
 /** "Two Twin Brothers, Two Beautiful Love Stories" in its phrases, so a line only breaks after a comma. */
 const phrases = (text) => text.replace(/([,،])\s+/g, '$1\n').split('\n');
@@ -43,17 +41,6 @@ const phrases = (text) => text.replace(/([,،])\s+/g, '$1\n').split('\n');
  *  or 0 for doors drawn afresh. */
 const arrivalElapsed = () =>
   typeof window !== 'undefined' && window.__gateShownAt != null ? Math.max(0, (performance.now() - window.__gateShownAt) / 1000) : 0;
-
-/** Brass studs in a neat grid, like the nail heads on an old haveli door. */
-function Studs({ cols, rows, className = '' }) {
-  return (
-    <div className={`grid place-items-center ${className}`} style={{ gridTemplateColumns: `repeat(${cols}, 1fr)` }} aria-hidden="true">
-      {Array.from({ length: cols * rows }, (_, i) => (
-        <span key={i} className="h-2 w-2 rounded-full bg-[radial-gradient(circle_at_35%_35%,#F6E6A6,#B8922C_60%,#7A5C12)] shadow-[0_1px_2px_rgba(0,0,0,0.55)]" />
-      ))}
-    </div>
-  );
-}
 
 /** A gilded lotus-bud finial crowning an arch: its bead rests on the arch's peak. */
 function ArchFinial({ className = '' }) {
@@ -74,7 +61,7 @@ function ArchFinial({ className = '' }) {
   );
 }
 
-/** One carved door leaf in burgundy brocade, with gilded panels set into it. `side` is the hinge side. */
+/** One door leaf in burgundy silk, with fine gilded arches drawn on it. `side` is the hinge side. */
 const Door = memo(function Door({ side, swing }) {
   const left = side === 'left';
   const place = left ? 'right-[11%]' : 'left-[11%]';
@@ -89,29 +76,23 @@ const Door = memo(function Door({ side, swing }) {
       }}
     >
       {/* Gold seam where the leaves meet */}
-      <span className={`absolute inset-y-0 w-[3px] bg-gradient-to-b from-gold-dark via-gold-light to-gold-dark ${left ? 'right-0' : 'left-0'}`} />
+      <span className={`absolute inset-y-0 w-[2px] bg-gradient-to-b from-gold-dark via-gold-light to-gold-dark opacity-80 ${left ? 'right-0' : 'left-0'}`} />
 
-      {/* Tall arch: a gilded moulding round a recessed panel, crowned with a finial */}
-      <div className={`gate-moulding absolute top-[8%] h-[57%] w-[72%] ${place} rounded-t-[999px] p-[2px]`}>
-        <div className="gate-moulding-face h-full w-full rounded-t-[999px] p-[6px] sm:p-[9px]">
-          <div className="gate-recess h-full w-full rounded-t-[999px]" />
-        </div>
-        <ArchFinial className="absolute -top-[22px] left-1/2 w-8 -translate-x-1/2 drop-shadow-[0_3px_3px_rgba(0,0,0,0.45)] sm:-top-[27px] sm:w-10" />
+      {/* Tall arch: two fine gold lines round a softly shaded recess, crowned with a finial */}
+      <div className={`gate-arch-panel absolute top-[8%] h-[57%] w-[72%] ${place} rounded-t-[999px]`}>
+        <div className="gate-arch-line absolute inset-[6px] rounded-t-[999px] sm:inset-[9px]" />
+        <ArchFinial className="absolute -top-[21px] left-1/2 w-7 -translate-x-1/2 drop-shadow-[0_2px_2px_rgba(0,0,0,0.4)] sm:-top-[25px] sm:w-9" />
       </div>
 
-      {/* Lower panel with brass studs */}
-      <div className={`gate-moulding absolute bottom-[6%] h-[22%] w-[72%] ${place} rounded-lg p-[2px]`}>
-        <div className="gate-moulding-face h-full w-full rounded-[7px] p-[6px] sm:p-[8px]">
-          <div className="gate-recess h-full w-full rounded-[4px] p-3">
-            <Studs cols={3} rows={3} className="h-full w-full gap-2" />
-          </div>
-        </div>
+      {/* Lower panel in the same fine lines */}
+      <div className={`gate-arch-panel absolute bottom-[6%] h-[22%] w-[72%] ${place} rounded-[6px]`}>
+        <div className="gate-arch-line absolute inset-[6px] rounded-[3px] sm:inset-[9px]" />
       </div>
 
       {/* Ring handle near the meeting edge */}
-      <div className={`absolute top-[66%] flex flex-col items-center drop-shadow-[0_3px_4px_rgba(0,0,0,0.5)] ${left ? 'right-[4%]' : 'left-[4%]'}`}>
-        <span className="h-3 w-3 rounded-full bg-[radial-gradient(circle_at_35%_35%,#F6E6A6,#B8922C_60%,#7A5C12)]" />
-        <span className="-mt-1 h-7 w-7 rounded-full border-[3px] border-[#D9B864]" />
+      <div className={`absolute top-[66%] flex flex-col items-center drop-shadow-[0_2px_3px_rgba(0,0,0,0.45)] ${left ? 'right-[4%]' : 'left-[4%]'}`}>
+        <span className="h-2 w-2 rounded-full bg-[radial-gradient(circle_at_35%_35%,#F6E6A6,#B8922C_60%,#7A5C12)]" />
+        <span className="-mt-0.5 h-5 w-5 rounded-full border-2 border-[#C9A24B]" />
       </div>
     </div>
   );
@@ -119,7 +100,7 @@ const Door = memo(function Door({ side, swing }) {
 
 /** A fine gold line just inside a cover's edge, open at the seam where the other cover continues it. */
 const frame = (left) =>
-  `pointer-events-none absolute inset-y-[9px] border border-gold/40 ${left ? 'left-[9px] right-0 rounded-l-[1.55rem] border-r-0' : 'right-[9px] left-0 rounded-r-[1.55rem] border-l-0'}`;
+  `pointer-events-none absolute inset-y-[9px] border border-gold/40 ${left ? 'left-[9px] right-0 rounded-l-[0.7rem] border-r-0' : 'right-[9px] left-0 rounded-r-[0.7rem] border-l-0'}`;
 
 /**
  * One of the invitation's two covers, hinged at the card's outer edge (left or right, whatever the
@@ -131,7 +112,7 @@ const Cover = memo(function Cover({ side }) {
   // the lining is the cover turned over: its outer edge is on its other side
   return (
     <div aria-hidden="true" className={`gate-flap ${left ? 'gate-flap-l' : 'gate-flap-r'}`}>
-      <div className={`gate-face gate-cover ${left ? 'rounded-l-[2rem]' : 'rounded-r-[2rem]'}`}>
+      <div className={`gate-face gate-cover ${left ? 'rounded-l-[1.25rem]' : 'rounded-r-[1.25rem]'}`}>
         <span className={frame(left)} />
         <span className={`gate-arch absolute bottom-[8%] top-[10%] w-[66%] border border-gold/45 ${left ? 'right-0 rounded-tl-[999px] border-r-0' : 'left-0 rounded-tr-[999px] border-l-0'}`}>
           <span className={`absolute inset-[5px] border border-gold/20 ${left ? 'right-0 rounded-tl-[999px] border-r-0' : 'left-0 rounded-tr-[999px] border-l-0'}`} />
@@ -140,7 +121,7 @@ const Cover = memo(function Cover({ side }) {
         <GateCorner className={`absolute bottom-[15px] h-8 w-8 text-gold/75 sm:h-10 sm:w-10 ${left ? 'left-[15px] -scale-y-100' : 'right-[15px] -scale-100'}`} />
         <span className="gate-shade" />
       </div>
-      <div className={`gate-face gate-lining ${left ? 'rounded-r-[2rem]' : 'rounded-l-[2rem]'}`}>
+      <div className={`gate-face gate-lining ${left ? 'rounded-r-[1.25rem]' : 'rounded-l-[1.25rem]'}`}>
         <span className={frame(!left)} />
         <span className="gate-shade" />
       </div>
@@ -151,7 +132,8 @@ const Cover = memo(function Cover({ side }) {
 /**
  * The opening: the closed invitation before the temple doors, greeting the guest by name on a
  * personal link. "Open the Invitation" (or a tap anywhere) opens the card, which is also the gesture
- * browsers require before music may play; "Skip" goes straight in, at any moment.
+ * browsers require before music may play; "Enter the Celebration", on the open card, goes in, and
+ * "Skip" goes straight in, at any moment.
  *
  * The same doors and card are written into the page at build time (src/boot/staticGate.jsx), so they
  * show before this script has loaded; these then take their place, looking the same.
@@ -159,14 +141,13 @@ const Cover = memo(function Cover({ side }) {
 export default function OpeningGate({ wedding, guest, onOpen, onEnter, onDone }) {
   const { t } = useLanguage();
   const reduce = useReducedMotion();
-  // 'closed' → 'open' (the card opens) → 'enter' (the doors swing open on the page), or 'fade':
+  // 'closed' → 'open' (the card opens; the guest reads it) → 'enter' (the doors swing open on the
+  // page), or 'fade':
   // Skip, and reduced motion, only fade the gate away
   const [phase, setPhase] = useState('closed');
   const [cardOpen, setCardOpen] = useState(false);
   const stageRef = useRef('closed'); // the same, at once (taps and timers read it)
   const openedAt = useRef(0);
-  const enterTimer = useRef(0);
-  const steps = useRef(0); // how many groups of words rise on the card inside
   const doneRef = useRef(false);
   const buttonRef = useRef(null);
   const rootRef = useRef(null);
@@ -230,7 +211,6 @@ export default function OpeningGate({ wedding, guest, onOpen, onEnter, onDone })
 
   // Into the page: the doors swing open on it, or (Skip, reduced motion) the gate only fades
   const enter = (fade) => {
-    window.clearTimeout(enterTimer.current);
     stageRef.current = 'leaving';
     onEnter?.();
     setPhase(fade ? 'fade' : 'enter');
@@ -246,8 +226,7 @@ export default function OpeningGate({ wedding, guest, onOpen, onEnter, onDone })
       return;
     }
     if (stage === 'open') {
-      // the card is open: a tap goes in, once the covers have swung clear
-      if (skip || performance.now() - openedAt.current > (reduce ? STILL_TAP_AFTER : TAP_AFTER) * 1000) enter(skip || reduce);
+      if (skip) enter(true); // the card is open: only "Skip" (or "Enter the Celebration") goes in
       return;
     }
     onOpen(withMusic);
@@ -259,11 +238,16 @@ export default function OpeningGate({ wedding, guest, onOpen, onEnter, onDone })
     openedAt.current = performance.now();
     setCardOpen(true);
     setPhase('open');
-    // The button fades away with the card's other controls: the keyboard's place stays in the
-    // dialog (Tab reaches "Skip"), without a ring to draw the eye from the card
+    // The button fades away: the keyboard's place stays in the dialog (Tab reaches "Skip", the
+    // language choice, then "Enter the Celebration"), without a ring to draw the eye
     rootRef.current?.focus({ preventScroll: true });
-    const hold = reduce ? STILL_HOLD : REVEAL_START + REVEAL_STEP * Math.max(0, steps.current - 1) + RISE_SECONDS + HOLD_SECONDS;
-    enterTimer.current = window.setTimeout(() => enter(reduce), hold * 1000);
+  };
+
+  // "Enter the Celebration": the guest has read the card
+  const enterCelebration = () => {
+    if (stageRef.current !== 'open') return;
+    if (performance.now() - openedAt.current < (reduce ? STILL_ENTER_AFTER : ENTER_AFTER) * 1000) return;
+    enter(reduce);
   };
 
   useEffect(() => {
@@ -277,14 +261,11 @@ export default function OpeningGate({ wedding, guest, onOpen, onEnter, onDone })
     document.documentElement.removeAttribute('data-boot-pending');
     if (early) open(early !== 'silent', early === 'skip');
     else buttonRef.current?.focus({ preventScroll: true });
-    return () => {
-      lockScroll(false);
-      window.clearTimeout(enterTimer.current);
-    };
+    return () => lockScroll(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // A tap anywhere opens the card like "Open the Invitation"; once it is open, a tap goes in
+  // A tap anywhere opens the card like "Open the Invitation" (once open, nothing: the guest may be reading)
   const tapDoors = (event) => {
     if (event.target.closest('button, a, [role="group"]')) return;
     open(true);
@@ -294,28 +275,32 @@ export default function OpeningGate({ wedding, guest, onOpen, onEnter, onDone })
 
   const card = (
     <>
-      {/* a fine gold frame just inside the edge, as on a printed card, and a glint of light across it */}
-      <span aria-hidden="true" className="pointer-events-none absolute inset-[7px] rounded-[1.6rem] border border-gold/25" />
+      {/* a printed card's fine gold frame, a second line within it with a flourish at each corner, and
+          a glint of light across it */}
+      <span aria-hidden="true" className="pointer-events-none absolute inset-[8px] rounded-[0.8rem] border border-gold/45" />
+      <span aria-hidden="true" className="pointer-events-none absolute inset-[13px] rounded-[0.5rem] border border-gold/[0.18]" />
+      <GateCorner className="absolute left-[18px] top-[18px] h-6 w-6 text-gold/60 sm:h-8 sm:w-8" />
+      <GateCorner className="absolute right-[18px] top-[18px] h-6 w-6 -scale-x-100 text-gold/60 sm:h-8 sm:w-8" />
+      <GateCorner className="absolute bottom-[18px] left-[18px] h-6 w-6 -scale-y-100 text-gold/60 sm:h-8 sm:w-8" />
+      <GateCorner className="absolute bottom-[18px] right-[18px] h-6 w-6 -scale-100 text-gold/60 sm:h-8 sm:w-8" />
       <span aria-hidden="true" className="gate-glint gate-glint-inner" />
 
-      {/* 1 · The invocation, under Lord Ganesha */}
+      {/* 1 · Om and the invocation */}
       <div {...reveal('flex flex-col items-center')}>
-        <GaneshaEmblem
-          image={artwork.ganesha}
-          label={t('ganesha')}
-          className="h-[clamp(2.6rem,7svh,4.75rem)] w-[clamp(2.6rem,7svh,4.75rem)] short:hidden [@media(max-height:600px)]:hidden"
-        />
+        <span aria-hidden="true" className="gold-foil inline-block font-deva text-[clamp(1.9rem,5.4svh,3.1rem)] leading-[1.15] short:text-[1.5rem] [@media(max-height:600px)]:text-[1.45rem]">
+          ॐ
+        </span>
         {/* Latin capitals: spaced in every language (!, past the Urdu and Sindhi reset in index.css) */}
         {wedding.invocation && (
-          <p dir="ltr" className="mt-[1.1svh] font-caps text-[clamp(0.68rem,1.75svh,0.9rem)] font-semibold uppercase !tracking-[0.24em] text-gold-light/90 short:mt-0 short:whitespace-nowrap short:text-[0.68rem] short:!tracking-[0.14em]">
+          <p dir="ltr" className="mt-[0.6svh] font-caps text-[clamp(0.68rem,1.75svh,0.9rem)] font-semibold uppercase !tracking-[0.24em] text-gold-light/90 short:mt-0 short:whitespace-nowrap short:text-[0.68rem] short:!tracking-[0.14em]">
             {wedding.invocation}
           </p>
         )}
       </div>
 
-      {/* 2 · The title and 3 · the line under it */}
+      {/* 2 · The title, in capitals, and 3 · the line under it */}
       {wedding.subtitle && (
-        <h2 {...reveal('nastaliq mt-[1.5svh] max-w-full font-display text-[clamp(1.95rem,min(8.6vw,5.6svh),3.6rem)] font-semibold leading-[1.08] tracking-[0.005em] [text-wrap:balance] short:mt-1.5 short:text-[clamp(1.4rem,7.5svh,1.9rem)]')}>
+        <h2 {...reveal('nastaliq mt-[1.4svh] max-w-full font-display text-[clamp(1.7rem,min(7.4vw,4.9svh),3rem)] font-semibold uppercase leading-[1.06] tracking-[0.05em] [text-wrap:balance] rtl:text-[clamp(1.95rem,min(8.6vw,5.6svh),3.6rem)] short:mt-1 short:text-[clamp(1.3rem,6.8svh,1.75rem)]')}>
           <span className="gold-foil">{wedding.subtitle}</span>
         </h2>
       )}
@@ -341,12 +326,12 @@ export default function OpeningGate({ wedding, guest, onOpen, onEnter, onDone })
           </p>
         )}
 
-        <p dir="ltr" {...reveal('gate-reveal-name mt-[1.2svh] font-display text-[clamp(1.4rem,min(6.4vw,4.3svh),2.7rem)] font-semibold leading-[1.15] tracking-[0.01em] text-gold-pale short:mt-1 short:text-[clamp(1.05rem,5.6svh,1.4rem)]')}>
+        <p dir="ltr" {...reveal('gate-reveal-name mt-[1.4svh] font-display text-[clamp(1.6rem,min(7.2vw,4.8svh),3rem)] font-semibold leading-[1.12] tracking-[0.01em] text-gold-pale short:mt-1 short:text-[clamp(1.1rem,6svh,1.5rem)]')}>
           {first.groom} <span className="font-medium italic text-gold-light">&amp;</span> {first.bride}
         </p>
         <div {...reveal('gate-reveal-name flex flex-col items-center')}>
           <p className="nastaliq font-display text-[clamp(0.95rem,2.4svh,1.2rem)] italic leading-snug text-ivory/70 rtl:text-[clamp(1.1rem,2.8svh,1.4rem)] short:text-sm">{t('gateAnd')}</p>
-          <p dir="ltr" className="font-display text-[clamp(1.4rem,min(6.4vw,4.3svh),2.7rem)] font-semibold leading-[1.15] tracking-[0.01em] text-gold-pale short:text-[clamp(1.05rem,5.6svh,1.4rem)]">
+          <p dir="ltr" className="font-display text-[clamp(1.6rem,min(7.2vw,4.8svh),3rem)] font-semibold leading-[1.12] tracking-[0.01em] text-gold-pale short:text-[clamp(1.1rem,6svh,1.5rem)]">
             {second.groom} <span className="font-medium italic text-gold-light">&amp;</span> {second.bride}
           </p>
         </div>
@@ -359,7 +344,8 @@ export default function OpeningGate({ wedding, guest, onOpen, onEnter, onDone })
       </div>
     </>
   );
-  steps.current = step;
+  // "Enter the Celebration" rises after the last of the words
+  const enterDelay = REVEAL_START + REVEAL_STEP * step + 0.2;
 
   return (
     <div
@@ -445,43 +431,40 @@ export default function OpeningGate({ wedding, guest, onOpen, onEnter, onDone })
         style={phase === 'enter' ? { opacity: 0, transform: 'scale(1.03)', pointerEvents: 'none', transition: 'opacity 0.5s ease, transform 0.6s ease' } : undefined}
       >
         <div className="m-auto grid w-full max-w-[min(22rem,calc(100vw-1.5rem))] justify-items-center sm:max-w-md lg:max-w-xl short:!max-w-[min(48rem,calc(100vw-2rem))] short:grid-cols-[minmax(0,1fr)_14rem] short:items-center short:gap-x-6">
-          <div className="gate-controls short:col-start-2 short:row-start-1 short:self-end">
+          <div className="short:col-start-2 short:row-start-1 short:self-end">
             <div className="gate-controls-in" style={{ '--d': '0.8s' }}>
               <LanguageSwitcher tone="dark" />
             </div>
           </div>
 
           {/* The card: the inside (in the page's flow, so it sets the size), the two covers over it,
-              and over them the band with its seal. (gate-center: sideways, the open card moves to the
-              middle as the buttons beside it fade.) */}
-          <div className="gate-center mt-[1.6svh] w-full short:col-start-1 short:row-span-2 short:row-start-1 short:mt-0">
+              and over them the band with its seal */}
+          <div className="mt-[1.6svh] w-full short:col-start-1 short:row-span-2 short:row-start-1 short:mt-0">
             <div className="gate-depth" style={{ '--depth': 12 }}>
               <div className="gate-stage relative">
-                <div className="gate-lift">
-                  <div className="gate-invite relative">
-                    <div className="gate-card relative flex w-full flex-col items-center rounded-[2rem] border border-gold/50 px-4 py-[clamp(1rem,3svh,2.6rem)] sm:px-10 lg:px-14 short:!px-5 short:py-3">
-                      {card}
-                    </div>
-                    <Cover side="left" />
-                    <Cover side="right" />
+                <div className="gate-invite relative">
+                  <div className="gate-card relative flex w-full flex-col items-center rounded-[1.25rem] px-5 py-[clamp(1.25rem,3.4svh,2.9rem)] sm:px-12 lg:px-16 short:!px-6 short:py-3.5 [@media(max-height:600px)]:py-3.5">
+                    {card}
+                  </div>
+                  <Cover side="left" />
+                  <Cover side="right" />
 
-                    <div className="gate-band-layer absolute inset-0 flex items-center rounded-[2rem]" style={{ '--seal': 'clamp(3.9rem,10svh,5.5rem)' }}>
-                      <span aria-hidden="true" className="gate-glint gate-glint-cover" />
-                      <div className="relative flex w-full flex-col items-center">
-                        <GateSeal className="gate-seal relative z-10 -mb-[calc(var(--seal)*0.5)] h-[var(--seal)] w-[var(--seal)] drop-shadow-[0_5px_5px_rgba(20,0,6,0.55)]" />
-                        <div className="gate-band w-full px-5 pb-[clamp(0.6rem,1.7svh,1rem)] pt-[calc(var(--seal)*0.5+0.5rem)]">
-                          <p className="font-caps text-[0.68rem] font-semibold uppercase tracking-[0.32em] text-[#86661a] rtl:font-display rtl:text-[1rem] rtl:font-semibold">{t('gateDialog')}</p>
-                          {/* On a personal link. data-gate-guest, data-guest-name: the doors written into the page fill in the name */}
-                          {guest && (
-                            <div data-gate-guest="" className="contents">
-                              <p className="nastaliq mt-1 font-display text-[clamp(0.95rem,2.3svh,1.2rem)] italic leading-snug text-[#7a2232]">{t('gateDear')}</p>
-                              <p className="mx-auto max-w-[min(22ch,100%)] font-display text-[clamp(1.3rem,min(6vw,3.7svh),2.1rem)] font-semibold leading-[1.1] text-[#4a0c1a] [text-wrap:balance]">
-                                <bdi data-guest-name="">{guest.to}</bdi>
-                                {t('comma').trim()}
-                              </p>
-                            </div>
-                          )}
-                        </div>
+                  <div className="gate-band-layer absolute inset-0 flex items-center rounded-[1.25rem]" style={{ '--seal': 'clamp(3.9rem,10svh,5.5rem)' }}>
+                    <span aria-hidden="true" className="gate-glint gate-glint-cover" />
+                    <div className="relative flex w-full flex-col items-center">
+                      <GateSeal className="gate-seal relative z-10 -mb-[calc(var(--seal)*0.5)] h-[var(--seal)] w-[var(--seal)] drop-shadow-[0_5px_5px_rgba(20,0,6,0.55)]" />
+                      <div className="gate-band w-full px-5 pb-[clamp(0.6rem,1.7svh,1rem)] pt-[calc(var(--seal)*0.5+0.5rem)]">
+                        <p className="font-caps text-[0.68rem] font-semibold uppercase tracking-[0.32em] text-[#86661a] rtl:font-display rtl:text-[1rem] rtl:font-semibold">{t('gateDialog')}</p>
+                        {/* On a personal link. data-gate-guest, data-guest-name: the doors written into the page fill in the name */}
+                        {guest && (
+                          <div data-gate-guest="" className="contents">
+                            <p className="nastaliq mt-1 font-display text-[clamp(0.95rem,2.3svh,1.2rem)] italic leading-snug text-[#7a2232]">{t('gateDear')}</p>
+                            <p className="mx-auto max-w-[min(22ch,100%)] font-display text-[clamp(1.3rem,min(6vw,3.7svh),2.1rem)] font-semibold leading-[1.1] text-[#4a0c1a] [text-wrap:balance]">
+                              <bdi data-guest-name="">{guest.to}</bdi>
+                              {t('comma').trim()}
+                            </p>
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -490,36 +473,47 @@ export default function OpeningGate({ wedding, guest, onOpen, onEnter, onDone })
             </div>
           </div>
 
-          {/* 6 · The way in */}
-          <div className="gate-controls short:col-start-2 short:row-start-2 short:self-start">
-            <div className="gate-controls-in flex min-w-0 flex-col items-center" style={{ '--d': '1.05s' }}>
-              <button
-                ref={buttonRef}
-                type="button"
-                data-gate-action="open"
-                onClick={() => open(true)}
-                className="group relative mt-[2.6svh] inline-flex min-h-[3rem] items-center gap-3 rounded-full bg-ivory px-6 py-[clamp(0.75rem,2svh,1rem)] font-sans text-[13px] font-semibold uppercase tracking-[0.16em] text-crimson shadow-[0_0_0_3px_rgba(212,175,55,0.75),0_14px_34px_rgba(0,0,0,0.45)] transition hover:bg-gold-pale focus:outline-none focus-visible:ring-4 focus-visible:ring-gold-light rtl:text-[15px] rtl:tracking-normal sm:px-8 sm:text-sm lg:px-10 short:mt-3 short:!px-6 short:!text-xs"
-              >
-                {/* a gleam of gold passes over it twice, once the card has settled */}
-                <span aria-hidden="true" className="gate-glint gate-glint-button" />
-                <span className="relative">{t('gateOpen')}</span>
-              </button>
-              <p className="mt-1 flex flex-wrap items-center justify-center gap-x-1 font-sans text-[13px] text-ivory/75">
-                <span>
-                  <span aria-hidden="true">♪ </span>
-                  {t('gateMusic')} ·
-                </span>
-                {/* data-music-toggle: this tap sets the music itself, so the first-tap start leaves it alone */}
+          {/* 6 · The way in: "Open the Invitation", then in its place "Enter the Celebration" */}
+          <div className="grid short:col-start-2 short:row-start-2 short:self-start">
+            <div className="gate-controls [grid-area:1/1]">
+              <div className="gate-controls-in flex min-w-0 flex-col items-center" style={{ '--d': '1.05s' }}>
                 <button
+                  ref={buttonRef}
                   type="button"
-                  data-music-toggle=""
-                  data-gate-action="silent"
-                  onClick={() => open(false)}
-                  className="min-h-[44px] px-1.5 underline decoration-gold/60 underline-offset-4 hover:text-ivory focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-light"
+                  data-gate-action="open"
+                  onClick={() => open(true)}
+                  className="group relative mt-[2.6svh] inline-flex min-h-[3rem] items-center gap-3 rounded-full [@media(max-height:600px)]:mt-2 bg-ivory px-6 py-[clamp(0.75rem,2svh,1rem)] font-sans text-[13px] font-semibold uppercase tracking-[0.16em] text-crimson shadow-[0_0_0_3px_rgba(212,175,55,0.75),0_14px_34px_rgba(0,0,0,0.45)] transition hover:bg-gold-pale focus:outline-none focus-visible:ring-4 focus-visible:ring-gold-light rtl:text-[15px] rtl:tracking-normal sm:px-8 sm:text-sm lg:px-10 short:mt-3 short:!px-6 short:!text-xs"
                 >
-                  {t('gateSilent')}
+                  {/* a gleam of gold passes over it twice, once the card has settled */}
+                  <span aria-hidden="true" className="gate-glint gate-glint-button" />
+                  <span className="relative">{t('gateOpen')}</span>
                 </button>
-              </p>
+                <p className="mt-1 flex flex-wrap items-center justify-center gap-x-1 font-sans text-[13px] text-ivory/75">
+                  <span>
+                    <span aria-hidden="true">♪ </span>
+                    {t('gateMusic')} ·
+                  </span>
+                  {/* data-music-toggle: this tap sets the music itself, so the first-tap start leaves it alone */}
+                  <button
+                    type="button"
+                    data-music-toggle=""
+                    data-gate-action="silent"
+                    onClick={() => open(false)}
+                    className="min-h-[44px] px-1.5 underline decoration-gold/60 underline-offset-4 hover:text-ivory focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-light"
+                  >
+                    {t('gateSilent')}
+                  </button>
+                </p>
+              </div>
+            </div>
+            <div className="gate-enter flex justify-center [grid-area:1/1]" style={{ '--d': `${enterDelay.toFixed(2)}s` }}>
+              <button
+                type="button"
+                onClick={enterCelebration}
+                className="group relative mt-[2.6svh] inline-flex min-h-[3rem] items-center gap-3 self-start rounded-full [@media(max-height:600px)]:mt-2 bg-ivory px-6 py-[clamp(0.75rem,2svh,1rem)] font-sans text-[13px] font-semibold uppercase tracking-[0.16em] text-crimson shadow-[0_0_0_3px_rgba(212,175,55,0.75),0_14px_34px_rgba(0,0,0,0.45)] transition hover:bg-gold-pale focus:outline-none focus-visible:ring-4 focus-visible:ring-gold-light rtl:text-[15px] rtl:tracking-normal sm:px-8 sm:text-sm lg:px-10 short:mt-3 short:!px-6 short:!text-xs"
+              >
+                {t('gateEnter')}
+              </button>
             </div>
           </div>
         </div>
