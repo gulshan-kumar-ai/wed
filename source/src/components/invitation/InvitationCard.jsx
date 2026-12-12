@@ -1,5 +1,5 @@
 import { Fragment, useLayoutEffect, useRef } from 'react';
-import { motion, useMotionTemplate, useMotionValue, useScroll, useSpring, useTransform } from 'framer-motion';
+import { motion, useMotionTemplate, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion';
 import ScrollBanner from '../ui/ScrollBanner';
 import GaneshaEmblem from '../ui/GaneshaEmblem';
 import Ornament from '../ui/Ornament';
@@ -7,6 +7,7 @@ import WeddingDays from '../ui/WeddingDays';
 import { artwork } from '../../config/artwork';
 import { brideFull, groomFull } from '../ui/names';
 import { useLanguage } from '../../i18n';
+import { useMediaQuery } from '../../hooks/useMediaQuery';
 
 const reveal = {
   hidden: { y: 10 }, // moves in; never faded, so it reads even if the reveal never runs
@@ -14,8 +15,8 @@ const reveal = {
 };
 
 const SHORT_SCREEN = '(orientation: landscape) and (max-height: 500px)';
-const reserveFor = (short) => (short ? 24 : 88);
-const MIN_FIT = 0.72;
+const reserveFor = (short) => (short ? 24 : 72);
+const MIN_FIT = 0.62;
 
 function useFitToScreen(ref, key) {
   useLayoutEffect(() => {
@@ -177,11 +178,13 @@ export default function InvitationCard({ wedding }) {
   const { family, invitation, couples } = wedding;
   const { t, language } = useLanguage();
   const cardRef = useRef(null);
+  const reduce = useReducedMotion();
+  const isCoarse = useMediaQuery('(pointer: coarse)');
   useFitToScreen(cardRef, language);
 
-  /* 3-D tilt on cursor & touch + subtle scroll-linked entrance pitch */
+  /* 3-D tilt on cursor (desktop) + subtle scroll-linked entrance pitch */
   const { scrollYProgress } = useScroll({ target: cardRef, offset: ['start end', 'center center'] });
-  const scrollPitch = useTransform(scrollYProgress, [0, 1], [5, 0]);
+  const scrollPitch = useTransform(scrollYProgress, [0, 1], reduce ? [0, 0] : [5, 0]);
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
   const pointerRotateX = useSpring(useTransform(mouseY, [-0.5, 0.5], [4.5, -4.5]), { stiffness: 180, damping: 26 });
@@ -192,6 +195,7 @@ export default function InvitationCard({ wedding }) {
   const sheenBg = useMotionTemplate`radial-gradient(circle at ${sheenX}% ${sheenY}%, rgba(255,235,170,0.14) 0%, rgba(255,235,170,0) 60%)`;
 
   const handlePointerMove = (e) => {
+    if (reduce || isCoarse) return;
     const r = e.currentTarget.getBoundingClientRect();
     mouseX.set(Math.max(-0.5, Math.min(0.5, (e.clientX - r.left) / r.width - 0.5)));
     mouseY.set(Math.max(-0.5, Math.min(0.5, (e.clientY - r.top) / r.height - 0.5)));
@@ -205,13 +209,18 @@ export default function InvitationCard({ wedding }) {
       style={{ perspective: '1200px' }}
     >
       <motion.div
-        style={{ rotateX, rotateY, transformStyle: 'preserve-3d', touchAction: 'pan-y' }}
+        style={{
+          rotateX,
+          rotateY: reduce || isCoarse ? 0 : rotateY,
+          transformStyle: reduce || isCoarse ? undefined : 'preserve-3d',
+          touchAction: 'pan-y',
+        }}
         onPointerMove={handlePointerMove}
         onPointerLeave={handlePointerLeave}
         onPointerCancel={handlePointerLeave}
       >
         <ScrollBanner
-          sheenStyle={{ background: sheenBg }}
+          sheenStyle={reduce || isCoarse ? undefined : { background: sheenBg }}
           contentClassName="px-[1.2em] py-[1.8em] sm:px-[2.2em] sm:py-[2.3em] short:px-[2em] short:py-[1.3em]"
         >
 

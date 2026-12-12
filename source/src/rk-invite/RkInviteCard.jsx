@@ -112,28 +112,58 @@ function useRkFonts() {
   }, []);
 }
 
-/** Fade-up reveal as elements scroll into view (IntersectionObserver). */
+/** Fade-up reveal as elements scroll into view (IntersectionObserver + fast-scroll sweep). */
 function useReveal(rootRef, active) {
   useEffect(() => {
     const root = rootRef.current;
     if (!active || !root) return undefined;
-    const els = root.querySelectorAll('.rk-reveal:not([data-rk-in])');
+    const pending = new Set(root.querySelectorAll('.rk-reveal:not([data-rk-in])'));
+    if (!pending.size) return undefined;
+
+    const reveal = (el, io) => {
+      if (!pending.has(el)) return;
+      el.setAttribute('data-rk-in', '');
+      pending.delete(el);
+      io?.unobserve(el);
+    };
+
     if (!('IntersectionObserver' in window)) {
-      els.forEach((el) => el.setAttribute('data-rk-in', ''));
+      pending.forEach((el) => el.setAttribute('data-rk-in', ''));
       return undefined;
     }
+
     const io = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          entry.target.setAttribute('data-rk-in', '');
-          io.unobserve(entry.target);
+          if (entry.isIntersecting) reveal(entry.target, io);
         });
       },
-      { threshold: 0.12, rootMargin: '0px 0px -5% 0px' },
+      { threshold: 0.01, rootMargin: '80px 0px 80px 0px' },
     );
-    els.forEach((el) => io.observe(el));
-    return () => io.disconnect();
+    pending.forEach((el) => io.observe(el));
+
+    // Also reveal anything currently inside or already scrolled past (prevents fast-scroll skips)
+    let frame = 0;
+    const sweep = () => {
+      frame = 0;
+      const limit = (window.innerHeight || 800) + 60;
+      pending.forEach((el) => {
+        if (el.getBoundingClientRect().top <= limit) reveal(el, io);
+      });
+    };
+    const onScroll = () => {
+      if (!frame && pending.size) frame = requestAnimationFrame(sweep);
+    };
+    sweep();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+
+    return () => {
+      io.disconnect();
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      cancelAnimationFrame(frame);
+    };
   }, [rootRef, active]);
 }
 

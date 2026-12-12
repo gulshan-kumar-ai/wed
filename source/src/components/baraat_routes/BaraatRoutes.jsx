@@ -233,7 +233,7 @@ function DestinationPin({ place, couple, dateLabel, side, language, cardGradId }
         <text
           x={textX}
           y={boxY + 84}
-          textAnchor={anchor}
+          textAnchor={language === 'en' ? anchor : right ? 'end' : 'start'}
           direction={language === 'en' ? 'ltr' : 'rtl'}
           fontFamily="'Cormorant Garamond', 'Noto Naskh Arabic', serif"
           fontSize="18"
@@ -358,28 +358,60 @@ export default function BaraatRoutes({ wedding }) {
   const bgGradId = `${uid}-parchment`;
   const cardGradId = `${uid}-card`;
   const sectionRef = useRef(null);
-  const [p, setP] = useState(reduce ? 1 : 0); // 0 at start-of-viewport, 1 when centred
+  const pathRefs = useRef([]);
+  const horseRefs = useRef([]);
 
+  // Drive the baraat horses directly via SVG transform attributes on scroll (zero React re-renders)
   useEffect(() => {
-    if (reduce) {
-      setP(1);
-      return undefined;
-    }
     const section = sectionRef.current;
     if (!section) return undefined;
+
+    const lengths = ROUTES.map((_, i) => pathRefs.current[i]?.getTotalLength?.() ?? 0);
+    const apply = (p) => {
+      const clamped = Math.min(1, Math.max(0, p));
+      ROUTES.forEach((_, i) => {
+        const path = pathRefs.current[i];
+        const horse = horseRefs.current[i];
+        const len = lengths[i];
+        if (!path || !horse || !len) return;
+        const pos = 0.20 + clamped * 0.48;
+        const at = len * pos;
+        const t0 = Math.max(0, Math.min(len - 2, at - 1));
+        const t1 = Math.min(len, t0 + 2);
+        const a = path.getPointAtLength(at);
+        const p0 = path.getPointAtLength(t0);
+        const p1 = path.getPointAtLength(t1);
+        const angle = (Math.atan2(p1.y - p0.y, p1.x - p0.x) * 180) / Math.PI;
+        const flip = angle > 90 || angle < -90 ? ' scale(1 -1)' : '';
+        horse.setAttribute('transform', `translate(${a.x.toFixed(2)} ${a.y.toFixed(2)}) rotate(${angle.toFixed(2)})${flip}`);
+      });
+    };
+
+    if (reduce) {
+      apply(1);
+      return undefined;
+    }
+
     let frame = 0;
     const measure = () => {
       frame = 0;
       const r = section.getBoundingClientRect();
       const h = window.innerHeight || 800;
       // 0 while entering, 1 when the section's centre crosses the window's centre
-      const t = 1 - Math.max(0, Math.min(1, (r.top + r.height / 2) / h));
-      setP(Math.min(1, Math.max(0, t * 1.3)));
+      const progress = 1 - Math.max(0, Math.min(1, (r.top + r.height / 2) / h));
+      apply(progress * 1.3);
     };
-    const onScroll = () => { if (!frame) frame = requestAnimationFrame(measure); };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(measure);
+    };
     measure();
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => { window.removeEventListener('scroll', onScroll); cancelAnimationFrame(frame); };
+    window.addEventListener('resize', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      cancelAnimationFrame(frame);
+    };
   }, [reduce]);
 
   const timeZone = wedding.timeZone || 'Asia/Karachi';
@@ -529,42 +561,17 @@ export default function BaraatRoutes({ wedding }) {
             <OriginTown {...PLACES.kunri} />
 
             {/* Royal baraat ghodi + groom trotting along each curve on scroll */}
-            {routes.map((r) => (
-              <HorseOnPath key={r.id + '-horse'} d={r.d} p={p} />
+            {routes.map((r, i) => (
+              <g key={r.id + '-horse'}>
+                <path ref={(el) => (pathRefs.current[i] = el)} d={r.d} fill="none" stroke="none" />
+                <g ref={(el) => (horseRefs.current[i] = el)}>
+                  <Horse />
+                </g>
+              </g>
             ))}
           </svg>
         </div>
       </div>
     </section>
-  );
-}
-
-/** Puts a horse and groom along the SVG path `d` (from 20% to 68%), facing the way it's moving. */
-function HorseOnPath({ d, p }) {
-  const [pt, setPt] = useState(null);
-  const pathRef = useRef(null);
-  useEffect(() => {
-    const path = pathRef.current;
-    if (!path) return;
-    const len = path.getTotalLength();
-    const pos = 0.20 + p * 0.48;
-    const at = len * pos;
-    const t0 = Math.max(0, Math.min(len - 2, at - 1));
-    const t1 = Math.min(len, t0 + 2);
-    const a = path.getPointAtLength(at);
-    const p0 = path.getPointAtLength(t0);
-    const p1 = path.getPointAtLength(t1);
-    const angle = (Math.atan2(p1.y - p0.y, p1.x - p0.x) * 180) / Math.PI;
-    setPt({ x: a.x, y: a.y, angle });
-  }, [d, p]);
-  return (
-    <>
-      <path ref={pathRef} d={d} fill="none" stroke="none" />
-      {pt && (
-        <g transform={`translate(${pt.x} ${pt.y}) rotate(${pt.angle}) ${pt.angle > 90 || pt.angle < -90 ? 'scale(1 -1)' : ''}`}>
-          <Horse />
-        </g>
-      )}
-    </>
   );
 }

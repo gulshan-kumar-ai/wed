@@ -128,7 +128,6 @@ export default function ScrollBanner({ children, contentClassName = '', sheenSty
   return (
     <div
       className="relative mx-auto w-full max-w-[min(520px,calc(100vw-24px))] lg:max-w-[min(560px,calc(100vw-24px))] short:max-w-[min(820px,calc(100vw-24px))]"
-      style={{ filter: 'drop-shadow(0 28px 60px rgba(80,10,10,0.55))' }}
     >
       {/* Rod fades + drops in just before the scroll unfurls */}
       <motion.div
@@ -150,7 +149,7 @@ export default function ScrollBanner({ children, contentClassName = '', sheenSty
         style={{
           marginTop: '-2px',
           background: 'radial-gradient(ellipse at 50% 18%, #C53030 0%, #8B1A1A 48%, #5E0F0F 100%)',
-          boxShadow: 'inset 0 0 60px rgba(0,0,0,0.35)',
+          boxShadow: '0 24px 52px rgba(45,6,6,0.52), inset 0 0 60px rgba(0,0,0,0.35)',
         }}
       >
         {/* Subtle dynamic gold sheen reacting to 3D tilt */}

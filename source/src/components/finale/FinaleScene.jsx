@@ -16,7 +16,7 @@ import { artwork } from '../../config/artwork';
 
 /* Elephants stand on the near banks, about 700 art units out from centre on desktop. */
 const elephantBox = {
-  '--ew': 'min(calc(var(--u) * 400), 34vw)',
+  '--ew': 'min(calc(var(--u) * 380), 29vw)',
   width: 'var(--ew)',
   bottom: '-1%',
 };
@@ -88,7 +88,7 @@ export default function FinaleScene({ wedding }) {
 
       {/* Countdown over the twilight sky, blessing above the elephants: one column, so on a short or
           narrow phone (or with large text) the scene grows taller rather than the two overlapping */}
-      <div className="relative z-10 flex flex-1 flex-col items-center justify-between gap-6 px-4 pb-[calc(34vw*0.81+0.25rem)] pt-[max(4.5rem,8svh)] lg:pb-[max(1rem,3svh)] short:pb-4">
+      <div className="relative z-10 flex flex-1 flex-col items-center justify-between gap-6 px-4 pb-[calc(29vw*0.81+0.5rem)] pt-[max(4.5rem,8svh)] lg:pb-[max(1.25rem,3.5svh)] short:pb-4">
         <motion.div style={{ y: textY, opacity: textOpacity }} className="flex w-full flex-col items-center text-center">
           <p className="font-sans text-xs font-semibold uppercase tracking-[0.3em] text-saffron-light sm:text-[13px]">{finale.eyebrow}</p>
           <h2 id="finale-heading" className="mt-3 max-w-5xl font-display text-[clamp(1.9rem,4.6vw,3.2rem)] font-semibold leading-[1.08] text-ivory">

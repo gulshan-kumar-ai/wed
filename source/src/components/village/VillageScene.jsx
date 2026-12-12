@@ -346,7 +346,7 @@ export default function VillageScene({ wedding }) {
     <section
       ref={ref}
       id="village"
-      className={`relative bg-[#F2C48F] ${phone ? 'h-[300svh]' : fly ? 'h-[460svh] sm:h-[540svh]' : 'h-[300svh] sm:h-[340svh]'}`}
+      className={`relative bg-[#F2C48F] ${phone ? 'h-[220svh]' : fly ? 'h-[340svh] sm:h-[380svh]' : 'h-[220svh] sm:h-[260svh]'}`}
       aria-labelledby="village-heading"
     >
       {heading}

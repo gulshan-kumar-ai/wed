@@ -163,7 +163,7 @@ html.lenis body {
   }
 
   .stage,
-  .stage * {
+  .stage > * {
     backface-visibility: hidden;
   }
 

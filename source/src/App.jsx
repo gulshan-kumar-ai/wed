@@ -34,7 +34,7 @@ import { TWINS_PORTRAIT, preloadPhotos } from './photos';
 // The parts of the page after the hero: the garden, mandap, couples, village, events, venues, guest guide,
 // RSVP, finale and the footer. Behind the opening doors they are built one at a time, so the doors appear
 // sooner and stay quick to answer while the rest of the page is being prepared.
-const LATER_PARTS = 16;
+const LATER_PARTS = 14;
 const whenIdle = (fn) =>
   window.requestIdleCallback ? window.requestIdleCallback(fn, { timeout: 400 }) : window.setTimeout(fn, 40);
 const cancelIdle = (id) => (window.cancelIdleCallback ? window.cancelIdleCallback(id) : window.clearTimeout(id));
@@ -55,12 +55,16 @@ function AppContent() {
   const pendingHash = useRef(boot.hash);
   const [built, setBuilt] = useState(boot.showGate ? 0 : LATER_PARTS);
 
-  // Behind the doors: the next part of the page each time the browser is free
+  // Behind the doors: batch-build the remaining sections during idle time, and finish immediately once opened
   useEffect(() => {
     if (built >= LATER_PARTS) return undefined;
-    const id = whenIdle(() => startTransition(() => setBuilt((n) => Math.min(LATER_PARTS, n + 1))));
+    if (opened) {
+      startTransition(() => setBuilt(LATER_PARTS));
+      return undefined;
+    }
+    const id = whenIdle(() => startTransition(() => setBuilt((n) => Math.min(LATER_PARTS, n + 3))));
     return () => cancelIdle(id);
-  }, [built]);
+  }, [built, opened]);
 
   // The decorations of parts of the page far off-screen rest until the guest scrolls near them
   usePauseOffscreen('main > *', [built]);

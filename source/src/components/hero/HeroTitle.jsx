@@ -51,7 +51,7 @@ export default function HeroTitle({ wedding, style }) {
     <motion.div
       data-hero-title=""
       style={style}
-      className="absolute inset-x-0 top-0 z-20 flex w-full max-w-full flex-col items-center px-3 pt-[max(3.75rem,8.5svh)] text-center will-change-transform sm:px-5 sm:pt-[clamp(64px,10svh,112px)] short:pt-[13svh]"
+      className="absolute inset-x-0 top-0 z-20 flex w-full max-w-full flex-col items-center overflow-x-clip px-3 pt-[max(3.75rem,8.5svh)] text-center will-change-transform sm:px-5 sm:pt-[clamp(64px,10svh,112px)] short:pt-[13svh]"
     >
       {/* Soft ivory halo keeps text legible over the art */}
       <div

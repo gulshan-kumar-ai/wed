@@ -84,13 +84,14 @@ export default function MandapPassage({ eyebrow, title, story, storyBy }) {
   const animate = useAmbient(ref);
   const reduce = useReducedMotion();
   const small = useIsSmallScreen();
+  const unpinned = useMediaQuery('(max-width: 767px), (max-height: 700px)');
   const isCoarse = useMediaQuery('(pointer: coarse)');
   const { rtl } = useLanguage();
 
-  // Desktop: enter + settle inside 156svh sticky sequence; Mobile: un-pinned smooth entrance reveal
+  // Desktop (tall enough): enter + settle inside 156svh sticky sequence; Mobile or short laptops: un-pinned reveal
   const { scrollYProgress: p } = useScroll({
     target: ref,
-    offset: small ? ['start end', 'start 0.22'] : ['start end', 'end end'],
+    offset: unpinned ? ['start end', 'start 0.22'] : ['start end', 'end end'],
   });
 
   // Subtle interactive 3D tilt + golden surface light sheen on desktop hover
@@ -121,54 +122,56 @@ export default function MandapPassage({ eyebrow, title, story, storyBy }) {
   };
 
   // Phase 2 — Royal hall decor enters & deepens from burgundy atmosphere
-  const glowScale = useTransform(p, [0, 0.62], reduce || small ? [1, 1] : [0.88, 1.04]);
+  const glowScale = useTransform(p, [0, 0.62], reduce || unpinned ? [1, 1] : [0.88, 1.04]);
   const glowOpacity = useTransform(p, [0.04, 0.55], reduce ? [1, 1] : [0.35, 1]);
   const mandalaOpacity = useTransform(p, [0.14, 0.62], reduce ? [0.22, 0.22] : [0, 0.24]);
-  const mandalaScale = useTransform(p, [0.14, 0.62], reduce || small ? [1, 1] : [0.9, 1]);
-  const drapeY = useTransform(p, [0.06, 0.58], reduce || small ? [0, 0] : [-18, 0]);
-  const garlandY = useTransform(p, [0.05, 0.56], reduce || small ? [0, 0] : [-28, 0]);
-  const lanternY = useTransform(p, [0.16, 0.64], reduce || small ? [0, 0] : [-22, 0]);
+  const mandalaScale = useTransform(p, [0.14, 0.62], reduce || unpinned ? [1, 1] : [0.9, 1]);
+  const drapeY = useTransform(p, [0.06, 0.58], reduce || unpinned ? [0, 0] : [-18, 0]);
+  const garlandY = useTransform(p, [0.05, 0.56], reduce || unpinned ? [0, 0] : [-28, 0]);
+  const lanternY = useTransform(p, [0.16, 0.64], reduce || unpinned ? [0, 0] : [-22, 0]);
   const lanternOpacity = useTransform(p, [0.16, 0.56], reduce ? [1, 1] : [0, 1]);
   const diyaOpacity = useTransform(p, [0.22, 0.64], reduce ? [1, 1] : [0.18, 1]);
   const floralOpacity = useTransform(p, [0.32, 0.72], reduce ? [1, 1] : [0.15, 1]);
-  const floralScale = useTransform(p, [0.32, 0.72], reduce || small ? [1, 1] : [0.86, 1]);
+  const floralScale = useTransform(p, [0.32, 0.72], reduce || unpinned ? [1, 1] : [0.86, 1]);
 
   // Phase 2 → 3 — Central ivory arch panel rises smoothly in 3D space and mounts with shadow depth
-  const panelY = useTransform(p, small ? [0, 0.85] : [0.12, 0.72], reduce ? [0, 0] : small ? [26, 0] : [76, 0]);
-  const panelZ = useTransform(p, small ? [0, 0.85] : [0.12, 0.72], reduce || small ? [0, 0] : [-120, 0]);
-  const panelScrollRx = useTransform(p, small ? [0, 0.85] : [0.12, 0.72], reduce || small ? [0, 0] : [9, 0]);
-  const panelScale = useTransform(p, small ? [0, 0.85] : [0.12, 0.72], reduce ? [1, 1] : small ? [0.96, 1] : [0.91, 1]);
-  const panelOpacity = useTransform(p, small ? [0, 0.55] : [0.08, 0.48], reduce ? [1, 1] : [0.42, 1]);
+  const panelY = useTransform(p, unpinned ? [0, 0.85] : [0.12, 0.72], reduce ? [0, 0] : unpinned ? [26, 0] : [76, 0]);
+  const panelZ = useTransform(p, unpinned ? [0, 0.85] : [0.12, 0.72], reduce || unpinned ? [0, 0] : [-120, 0]);
+  const panelScrollRx = useTransform(p, unpinned ? [0, 0.85] : [0.12, 0.72], reduce || unpinned ? [0, 0] : [9, 0]);
+  const panelScale = useTransform(p, unpinned ? [0, 0.85] : [0.12, 0.72], reduce ? [1, 1] : unpinned ? [0.96, 1] : [0.91, 1]);
+  const panelOpacity = useTransform(p, unpinned ? [0, 0.55] : [0.08, 0.48], reduce ? [1, 1] : [0.42, 1]);
   const panelShadow = useTransform(p, [0.18, 0.74], reduce ? [0.9, 0.9] : [0.28, 0.94]);
 
   const combinedRotateX = useTransform([panelScrollRx, pointerRx], ([srx, prx]) => srx + prx);
 
   // Phase 3 — Sequential invitation typography reveals (settling completely before Phase 4)
-  const step1Opacity = useTransform(p, small ? [0.18, 0.58] : [0.40, 0.65], reduce ? [1, 1] : [0, 1]);
-  const step1Y = useTransform(p, small ? [0.18, 0.58] : [0.40, 0.65], reduce ? [0, 0] : [14, 0]);
+  const step1Opacity = useTransform(p, unpinned ? [0.18, 0.58] : [0.40, 0.65], reduce ? [1, 1] : [0, 1]);
+  const step1Y = useTransform(p, unpinned ? [0.18, 0.58] : [0.40, 0.65], reduce ? [0, 0] : [14, 0]);
 
-  const step2Opacity = useTransform(p, small ? [0.28, 0.68] : [0.48, 0.73], reduce ? [1, 1] : [0, 1]);
-  const step2Y = useTransform(p, small ? [0.28, 0.68] : [0.48, 0.73], reduce ? [0, 0] : [16, 0]);
-  const step2Scale = useTransform(p, small ? [0.28, 0.68] : [0.48, 0.73], reduce ? [1, 1] : [0.96, 1]);
+  const step2Opacity = useTransform(p, unpinned ? [0.28, 0.68] : [0.48, 0.73], reduce ? [1, 1] : [0, 1]);
+  const step2Y = useTransform(p, unpinned ? [0.28, 0.68] : [0.48, 0.73], reduce ? [0, 0] : [16, 0]);
+  const step2Scale = useTransform(p, unpinned ? [0.28, 0.68] : [0.48, 0.73], reduce ? [1, 1] : [0.96, 1]);
 
-  const step3Opacity = useTransform(p, small ? [0.38, 0.78] : [0.56, 0.81], reduce ? [1, 1] : [0, 1]);
-  const step3Y = useTransform(p, small ? [0.38, 0.78] : [0.56, 0.81], reduce ? [0, 0] : [14, 0]);
+  const step3Opacity = useTransform(p, unpinned ? [0.38, 0.78] : [0.56, 0.81], reduce ? [1, 1] : [0, 1]);
+  const step3Y = useTransform(p, unpinned ? [0.38, 0.78] : [0.56, 0.81], reduce ? [0, 0] : [14, 0]);
 
-  const step4Opacity = useTransform(p, small ? [0.48, 0.88] : [0.64, 0.88], reduce ? [1, 1] : [0, 1]);
-  const step4Y = useTransform(p, small ? [0.48, 0.88] : [0.64, 0.88], reduce ? [0, 0] : [10, 0]);
+  const step4Opacity = useTransform(p, unpinned ? [0.48, 0.88] : [0.64, 0.88], reduce ? [1, 1] : [0, 1]);
+  const step4Y = useTransform(p, unpinned ? [0.48, 0.88] : [0.64, 0.88], reduce ? [0, 0] : [10, 0]);
 
   // Seam veil dissolves top boundary smoothly during Phase 2 arrival, then clears for full festive lustre
-  const topSeamOpacity = useTransform(p, small ? [0.15, 0.7] : [0.35, 0.72], reduce ? [0.35, 0.35] : [1, 0.35]);
+  const topSeamOpacity = useTransform(p, unpinned ? [0.15, 0.7] : [0.35, 0.72], reduce ? [0.35, 0.35] : [1, 0.35]);
 
   return (
     <section
       ref={ref}
       id="meet-the-couples"
-      className={`relative -mt-4 bg-[#200105] md:h-[156svh] ${small ? '' : 'cv-auto'}`}
+      className={`relative -mt-4 bg-[#200105] ${unpinned ? '' : 'md:h-[156svh]'}`}
       aria-label={title}
     >
       <div
-        className="relative flex w-full flex-col items-center justify-center overflow-hidden bg-[#200105] px-3 pb-20 pt-14 sm:px-6 md:sticky md:top-0 md:h-[100svh] md:pb-20 md:pt-8"
+        className={`relative flex w-full flex-col items-center justify-center overflow-hidden bg-[#200105] px-3 pb-20 pt-14 sm:px-6 ${
+          unpinned ? '' : 'md:sticky md:top-0 md:h-[100svh] md:pb-14 md:pt-6'
+        }`}
         style={{ perspective: '1400px' }}
       >
         {/* Top atmospheric blend over curtains & pilasters so Phase 2 enters with zero hard horizon seam */}
@@ -297,7 +300,7 @@ export default function MandapPassage({ eyebrow, title, story, storyBy }) {
           {/* Dynamic depth drop shadow behind the monumental arch */}
           <motion.div
             style={{ opacity: panelShadow }}
-            className="pointer-events-none absolute inset-x-[4%] bottom-[-14px] top-[12%] -z-10 rounded-[2rem] bg-black/55 blur-2xl"
+            className="pointer-events-none absolute inset-x-0 bottom-[-26px] top-[10%] -z-10 rounded-[2.5rem] bg-[radial-gradient(ellipse_at_center,rgba(0,0,0,0.68)_0%,rgba(0,0,0,0.28)_55%,rgba(0,0,0,0)_76%)]"
             aria-hidden="true"
           />
 

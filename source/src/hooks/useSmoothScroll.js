@@ -5,7 +5,7 @@ let instance = null;
 let locked = false;
 
 /** Scroll to a y-position (px) using Lenis when active, native scroll otherwise. */
-export function scrollToY(y, duration = 2.6) {
+export function scrollToY(y, duration = 1.0) {
   if (instance) instance.scrollTo(y, { duration });
   else window.scrollTo({ top: y, behavior: 'smooth' });
 }
@@ -35,7 +35,7 @@ export function scrollToSection(id, { immediate = false } = {}) {
   const y = sectionY(id);
   if (y == null) return;
   if (immediate) jumpToY(y);
-  else scrollToY(y, 1.6);
+  else scrollToY(y, 0.9);
 }
 
 /** Freeze page scrolling (used while the opening doors are closed). */
@@ -63,9 +63,9 @@ export function useSmoothScroll() {
     if (reducedMotion || coarsePointer || narrowScreen) return undefined;
 
     const lenis = new Lenis({
-      lerp: 0.085,
+      lerp: 0.16,
       smoothWheel: true,
-      wheelMultiplier: 0.9,
+      wheelMultiplier: 1.25,
       touchMultiplier: 1.4,
     });
     instance = lenis;

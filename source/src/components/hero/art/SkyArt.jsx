@@ -6,7 +6,8 @@ const SUN = { x: 720, y: 300 };
 
 /** Placeholder: warm misty golden-hour sky with sun, rays, clouds and birds. */
 export default function SkyArt({ animate = true }) {
-  const drift = animate && !useIsSmallScreen();
+  const small = useIsSmallScreen();
+  const drift = animate && !small;
   return (
     <ArtBoard>
       <defs>
@@ -27,9 +28,11 @@ export default function SkyArt({ animate = true }) {
           <stop offset="0" stopColor="#FFF6D8" stopOpacity="0.55" />
           <stop offset="1" stopColor="#FFF6D8" stopOpacity="0" />
         </linearGradient>
-        <filter id="cloud-blur" x="-20%" y="-50%" width="140%" height="200%">
-          <feGaussianBlur stdDeviation="16" />
-        </filter>
+        <radialGradient id="cloud-soft" cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" stopColor="#FFF3E0" stopOpacity="0.85" />
+          <stop offset="0.55" stopColor="#FFF3E0" stopOpacity="0.45" />
+          <stop offset="1" stopColor="#FFF3E0" stopOpacity="0" />
+        </radialGradient>
       </defs>
 
       <rect width="1440" height="900" fill="url(#sky-grad)" />
@@ -60,23 +63,23 @@ export default function SkyArt({ animate = true }) {
       <circle cx={SUN.x} cy={SUN.y} r="420" fill="url(#sun-glow)" />
       <circle cx={SUN.x} cy={SUN.y} r="62" fill="#FFF8E6" opacity="0.9" />
 
-      {/* Soft clouds */}
-      <g filter="url(#cloud-blur)" fill="#FFF3E0">
+      {/* Soft clouds (radial gradients instead of feGaussianBlur so parallax scaling stays GPU-fast) */}
+      <g fill="url(#cloud-soft)">
         <motion.g
           animate={drift ? { x: [0, 60, 0] } : undefined}
           transition={{ duration: 60, repeat: Infinity, ease: 'easeInOut' }}
         >
-          <ellipse cx="220" cy="190" rx="220" ry="28" opacity="0.7" />
-          <ellipse cx="330" cy="230" rx="160" ry="20" opacity="0.55" />
-          <ellipse cx="1180" cy="160" rx="240" ry="26" opacity="0.65" />
+          <ellipse cx="220" cy="190" rx="250" ry="44" opacity="0.78" />
+          <ellipse cx="330" cy="230" rx="190" ry="34" opacity="0.62" />
+          <ellipse cx="1180" cy="160" rx="270" ry="42" opacity="0.72" />
         </motion.g>
         <motion.g
           animate={drift ? { x: [0, -50, 0] } : undefined}
           transition={{ duration: 75, repeat: Infinity, ease: 'easeInOut' }}
         >
-          <ellipse cx="1080" cy="250" rx="200" ry="18" opacity="0.6" />
-          <ellipse cx="120" cy="330" rx="200" ry="16" opacity="0.5" />
-          <ellipse cx="1320" cy="340" rx="180" ry="16" opacity="0.5" />
+          <ellipse cx="1080" cy="250" rx="230" ry="32" opacity="0.68" />
+          <ellipse cx="120" cy="330" rx="230" ry="30" opacity="0.58" />
+          <ellipse cx="1320" cy="340" rx="210" ry="30" opacity="0.58" />
         </motion.g>
       </g>
 

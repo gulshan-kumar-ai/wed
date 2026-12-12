@@ -105,7 +105,7 @@ export default function HeroScene({ wedding }) {
 
   const enter = () => {
     const el = ref.current;
-    if (el) scrollToY(el.offsetTop + el.offsetHeight - window.innerHeight);
+    if (el) scrollToY(el.offsetTop + el.offsetHeight - window.innerHeight, 1.1);
   };
 
   const urnRightImage = artwork.urnRight ?? artwork.urnLeft;
@@ -117,7 +117,7 @@ export default function HeroScene({ wedding }) {
       <div ref={stageRef} className="stage sticky top-0 h-[100svh] w-full overflow-hidden bg-ivory">
         {/* 1 · Sky */}
         <ArtLayer image={artwork.sky} style={{ y: skyY, scale: skyScale, transformOrigin: '50% 100%' }}>
-          <SkyArt key={`SkyArt-1-${animateBig}`} animate={animateBig} />
+          <SkyArt animate={animateBig} />
         </ArtLayer>
 
         {/* 2 · Distant horizon */}
@@ -127,7 +127,7 @@ export default function HeroScene({ wedding }) {
 
         {/* 3 · Temple */}
         <ArtLayer image={artwork.temple} style={{ scale: templeScale, transformOrigin: DOOR_ORIGIN }}>
-          <TempleArt key={`TempleArt-2-${animateBig}`} animate={animateBig} />
+          <TempleArt animate={animateBig} />
         </ArtLayer>
 
         {/* 4 · Mist */}
@@ -138,7 +138,7 @@ export default function HeroScene({ wedding }) {
 
         {/* 5 · Courtyard floor, carpet, diya rows */}
         <ArtLayer image={artwork.courtyard} style={{ scale: floorScale, transformOrigin: DOOR_ORIGIN }}>
-          <CourtyardArt key={`CourtyardArt-3-${animateBig}`} animate={animateBig} />
+          <CourtyardArt animate={animateBig} />
         </ArtLayer>
 
         {/* 6 · Foreground urns with brass diyas */}

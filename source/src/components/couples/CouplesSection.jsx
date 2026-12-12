@@ -127,7 +127,7 @@ export default function CouplesSection({ wedding }) {
         >
           <Tilt3D maxTilt={6}>
             {/* the smaller WebP copy where the browser takes it; display: contents keeps the layout as it was */}
-            <picture style={{ display: 'contents' }}>
+            <picture className="block">
               <source srcSet={TWINS_PORTRAIT.webp} type="image/webp" />
               <img
                 src={TWINS_PORTRAIT.fallback}
