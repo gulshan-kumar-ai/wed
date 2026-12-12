@@ -1,13 +1,27 @@
+import { motion } from 'framer-motion';
 import { useLanguage } from '../../i18n';
-import ScallopedFrame from '../ui/ScallopedFrame';
 import SectionHeading from '../ui/SectionHeading';
-import CardCarousel from '../ui/CardCarousel';
+import Tilt3D from '../ui/Tilt3D';
 import { MOTIFS } from '../ui/MotifIcons';
+import { mehrabPath } from '../layout/mehrab';
 import CalendarMenu from './CalendarMenu';
-import { formatDayRange, formatEventDay, formatEventShortDay, formatTime, formatTimeRange, guestDate, toEpochMs } from './calendar';
+import {
+  eventDateParts,
+  formatDayRange,
+  formatEventDay,
+  formatEventShortDay,
+  formatTime,
+  formatTimeRange,
+  guestDate,
+  toEpochMs,
+} from './calendar';
 
-// A small colour chip per colour of the ceremony's dress code (item 15 of the spec):
-// shown next to the dress code text, so a guest sees at a glance what to wear
+/* ─── The ceremonies as a set of small burgundy invitation cards ───
+   Every card shows its ceremony, day, time and venue at a glance; the date sits in a little
+   gold mehrab arch. On a desktop a card lifts, tilts a touch and its gold frame brightens under
+   the mouse. On phones the cards stack. */
+
+// A small colour chip per colour of the ceremony's dress code
 const DRESS_CHIPS = {
   sindoor: 'var(--sindoor)',
   marigold: 'var(--marigold)',
@@ -18,32 +32,25 @@ const DRESS_CHIPS = {
   pink: '#D97090',
 };
 
-function DressDots({ colors, ariaLabel }) {
-  if (!colors?.length) return null;
-  return (
-    <span className="inline-flex items-center gap-1 rounded-full border border-gold/40 bg-white/85 px-2 py-0.5 shadow-sm" aria-label={ariaLabel} role="img">
-      {colors.map((c, i) => (
-        <span
-          key={i}
-          aria-hidden="true"
-          className="inline-block h-2.5 w-2.5 rounded-full border border-gold/60"
-          style={{ backgroundColor: DRESS_CHIPS[c] || c }}
-        />
-      ))}
-    </span>
-  );
-}
+// The date badge: a scalloped mehrab arch with a second, finer arch inside it
+const BADGE_W = 60;
+const BADGE_H = 100;
+const BADGE_OUTER = mehrabPath(BADGE_W - 2, BADGE_H - 2, { x: 1, y: 1, lobes: 3, spring: 0.3 });
+const BADGE_INNER = mehrabPath(BADGE_W - 10, BADGE_H - 10, { x: 5, y: 5, lobes: 3, spring: 0.3 });
+
+const EASE = [0.22, 1, 0.36, 1];
 
 function DetailIcon({ kind }) {
-  const props = { viewBox: '0 0 16 16', className: 'h-3.5 w-3.5 shrink-0 text-gold-dark', fill: 'none', stroke: 'currentColor', strokeWidth: '1.5', strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true };
-  if (kind === 'date') {
-    return (
-      <svg {...props}>
-        <rect x="2" y="3" width="12" height="11" rx="2" />
-        <path d="M5 1.5v2.5M11 1.5v2.5M2 6.5h12" />
-      </svg>
-    );
-  }
+  const props = {
+    viewBox: '0 0 16 16',
+    className: 'mt-[3px] h-3.5 w-3.5 shrink-0 text-gold-light',
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeWidth: '1.4',
+    strokeLinecap: 'round',
+    strokeLinejoin: 'round',
+    'aria-hidden': true,
+  };
   if (kind === 'time') {
     return (
       <svg {...props}>
@@ -68,31 +75,91 @@ function DetailIcon({ kind }) {
       </svg>
     );
   }
+  // dress code: a small paisley
   return (
     <svg {...props}>
-      <path d="M8 1.8l1.4 3.4 3.6.3-2.7 2.4.8 3.5L8 9.6l-3.1 1.8.8-3.5-2.7-2.4 3.6-.3L8 1.8z" />
+      <path d="M9.5 2.5c2.6.6 4 2.9 3.5 5.5-.6 3.2-3.7 5.6-7.2 5.5C3.4 13.4 2 11.9 2.2 10c.2-2 2.4-2.8 3.9-1.8.6-2.3 1.2-4.4 3.4-5.7z" />
+      <circle cx="9" cy="8" r="1.2" />
     </svg>
   );
 }
 
-function Detail({ icon, label, children }) {
+/** One line of the card: a gold icon and its text, with the label kept for screen readers. */
+function Detail({ icon, label, muted = false, children }) {
   return (
-    <div className="flex flex-col gap-y-0.5 py-1.5 text-start first:pt-1.5 last:pb-1.5">
-      <dt className="flex items-center gap-1.5 font-sans text-[10.5px] font-semibold uppercase tracking-[0.16em] text-crimson/80">
-        <DetailIcon kind={icon} />
-        <span>{label}</span>
-      </dt>
-      <dd className="font-sans text-[13.5px] font-medium leading-snug text-charcoal sm:text-[14px]">{children}</dd>
+    <div className="flex items-start gap-2">
+      <dt className="sr-only">{label}</dt>
+      <DetailIcon kind={icon} />
+      <dd
+        className={
+          muted
+            ? 'min-w-0 font-sans text-[12.5px] leading-snug text-ivory/70'
+            : 'min-w-0 font-sans text-[13.5px] font-medium leading-snug text-ivory/95 sm:text-[14px]'
+        }
+      >
+        {children}
+      </dd>
     </div>
+  );
+}
+
+function DressDots({ colors }) {
+  if (!colors?.length) return null;
+  return (
+    <span className="ms-1.5 inline-flex translate-y-[1px] items-center gap-1 align-baseline" aria-hidden="true">
+      {colors.map((c, i) => (
+        <span key={i} className="inline-block h-2 w-2 rounded-full ring-1 ring-gold-light/70" style={{ backgroundColor: DRESS_CHIPS[c] || c }} />
+      ))}
+    </span>
   );
 }
 
 function ProvisionalTag() {
   const { t } = useLanguage();
   return (
-    <span className="ms-2 inline-block rounded-full bg-saffron/15 px-2 py-0.5 align-middle font-sans text-xs font-semibold text-saffron-dark">
+    <span className="ms-2 inline-block rounded-full bg-marigold/20 px-2 py-px align-middle font-sans text-[11px] font-semibold text-marigold">
       {t('provisional')}
     </span>
+  );
+}
+
+/** A fine gold flourish for one corner of the card's inner frame (drawn for the top-left). */
+function Corner({ className }) {
+  return (
+    <svg viewBox="0 0 22 22" className={`pointer-events-none absolute h-[18px] w-[18px] text-gold ${className}`} fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round" aria-hidden="true">
+      <path d="M1.5 12.5V7a5.5 5.5 0 0 1 5.5-5.5h5.5" />
+      <path d="M5 9.5V8a3 3 0 0 1 3-3h1.5" strokeOpacity="0.7" />
+      <path d="M9 9l2.6 2.6" strokeOpacity="0.8" />
+      <path d="M13.2 10.6l1.6 1.6-1.6 1.6-1.6-1.6z" fill="currentColor" stroke="none" />
+      <circle cx="16" cy="1.5" r="0.9" fill="currentColor" stroke="none" />
+      <circle cx="1.5" cy="16" r="0.9" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
+/** The day in a small gold mehrab: weekday, date, month, and the year (or "night" for a ceremony
+ *  that starts after midnight, which guests know as the night before). */
+function DateBadge({ iso, timeZone, language }) {
+  const d = eventDateParts(iso, timeZone, language);
+  return (
+    <div className="relative shrink-0" style={{ width: BADGE_W, height: BADGE_H }}>
+      <svg viewBox={`0 0 ${BADGE_W} ${BADGE_H}`} className="absolute inset-0 h-full w-full" aria-hidden="true">
+        <path d={BADGE_OUTER} fill="rgba(20,4,8,0.28)" stroke="#C9A24B" strokeWidth="1.1" />
+        <path d={BADGE_INNER} fill="none" stroke="#C9A24B" strokeOpacity="0.45" strokeWidth="0.7" />
+        {d.night ? (
+          // a crescent moon in the arch for a night ceremony
+          <path d="M31.4 9.4a4 4 0 1 0 2.5 6.1 3.2 3.2 0 0 1-2.5-6.1z" fill="#E2CA82" />
+        ) : (
+          <path d="M30 10l2.1 2.1-2.1 2.1-2.1-2.1z" fill="#E2CA82" />
+        )}
+      </svg>
+      <div aria-hidden="true" className="absolute inset-x-0 bottom-[11px] flex flex-col items-center leading-none">
+        <span className="font-sans text-[9.5px] font-semibold uppercase tracking-[0.16em] text-gold-light/90 rtl:text-[11px]">{d.weekday}</span>
+        <span className="gold-foil mt-1 font-caps text-[26px] font-semibold leading-none">{d.day}</span>
+        <span className="mt-1 font-caps text-[11px] font-semibold uppercase tracking-[0.12em] text-gold-pale rtl:text-[12px]">{d.month}</span>
+        <span className="mt-1 font-sans text-[9px] font-medium uppercase tracking-[0.2em] text-gold-light/70 rtl:text-[10.5px]">{d.night || d.year}</span>
+      </div>
+    </div>
   );
 }
 
@@ -129,7 +196,7 @@ function toCalendarEvent(event, venue, { t, language, timeZone, confirmed }) {
   };
 }
 
-function EventCard({ event, venue, timeZone, index, confirmed }) {
+function EventCard({ event, venue, timeZone, index, confirmed, flag }) {
   const { t, language } = useLanguage();
   const Icon = MOTIFS[event.motif] ?? MOTIFS.lotus;
   const muhurat = muhuratText(event, timeZone, language);
@@ -145,61 +212,67 @@ function EventCard({ event, venue, timeZone, index, confirmed }) {
     );
 
   return (
-    // Uniform card heights per row with balanced spacing and details anchored to the bottom
-    <ScallopedFrame
-      className="h-full w-full md:transition-transform md:duration-300 md:hover:-translate-y-1"
-      contentClassName="flex h-full flex-col items-center px-7 pb-8 pt-7 text-center sm:px-8"
+    <article
+      className={`event-card group relative flex h-full gap-4 rounded-[14px] border px-4 py-3.5 pe-5 transition-[transform,box-shadow,border-color] duration-500 ease-out motion-reduce:transition-none sm:p-5 sm:pe-6 md:hover:-translate-y-1.5 ${
+        flag ? 'border-gold-light' : 'border-gold/70 md:hover:border-gold-light'
+      }`}
     >
-      <div className="flex items-center gap-2.5">
-        <span className="h-px w-6 bg-gradient-to-r from-transparent to-gold/80" aria-hidden="true" />
-        <span className="font-sans text-[11px] font-semibold uppercase tracking-[0.26em] text-saffron-dark">
-          {t('ceremony')} {String(index + 1).padStart(2, '0')}
+      {/* The inner frame and its corner flourishes */}
+      <span aria-hidden="true" className="pointer-events-none absolute inset-[5px] rounded-[10px] border border-gold/30 transition-colors duration-500 group-hover:border-gold/55" />
+      <Corner className="start-[3px] top-[3px] rtl:-scale-x-100" />
+      <Corner className="end-[3px] top-[3px] -scale-x-100 rtl:scale-x-100" />
+      <Corner className="bottom-[3px] start-[3px] -scale-y-100 rtl:-scale-100" />
+      <Corner className="bottom-[3px] end-[3px] -scale-100 rtl:-scale-y-100" />
+
+      {flag && (
+        <span className="absolute -top-[11px] end-6 z-10 inline-flex items-center gap-1.5 rounded-full border border-gold-light bg-gradient-to-b from-gold-pale to-gold-light px-2.5 py-[3px] font-sans text-[10.5px] font-semibold uppercase tracking-[0.14em] text-crimson-dark rtl:text-[11.5px] shadow-[0_4px_10px_rgba(42,15,20,0.35)]">
+          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-sindoor" aria-hidden="true" />
+          {flag}
         </span>
-        <span className="h-px w-6 bg-gradient-to-l from-transparent to-gold/80" aria-hidden="true" />
-      </div>
+      )}
 
-      <div className="mt-2.5 flex h-11 w-11 items-center justify-center rounded-full border border-gold/55 bg-gradient-to-b from-ivory to-gold-pale/45 shadow-[inset_0_1px_4px_rgba(201,162,75,0.2)]">
-        <Icon className="h-7 w-7 sm:h-8 sm:w-8" />
-      </div>
+      <DateBadge iso={dayOf(event)} timeZone={timeZone} language={language} />
 
-      <h3 className="mt-2 text-balance font-display text-[1.42rem] font-semibold leading-tight text-crimson sm:text-[1.6rem]">{event.title}</h3>
-      {event.subtitle && <p className="mt-0.5 font-display text-base italic text-saffron-dark">({event.subtitle})</p>}
+      <div className="relative flex min-w-0 flex-1 flex-col">
+        <div className="flex items-center justify-between gap-2">
+          <p className="font-sans text-[10px] font-semibold uppercase tracking-[0.24em] text-gold/90 rtl:text-[12px]">
+            {t('ceremony')} {String(index + 1).padStart(2, '0')}
+          </p>
+          <Icon className="-my-1 h-6 w-6 shrink-0 opacity-90" />
+        </div>
 
-      <div className="mt-2 flex items-center gap-2" aria-hidden="true">
-        <span className="h-px w-10 bg-gradient-to-r from-transparent to-gold/70" />
-        <span className="h-1.5 w-1.5 rotate-45 bg-gold" />
-        <span className="h-px w-10 bg-gradient-to-l from-transparent to-gold/70" />
-      </div>
+        <h4 className="mt-1 text-balance font-display text-[1.32rem] font-semibold leading-[1.15] text-gold-pale sm:text-[1.42rem]">
+          {event.title}
+          {event.subtitle && <span className="ms-1.5 font-normal italic text-gold-light/80">({event.subtitle})</span>}
+        </h4>
 
-      <div className="my-auto flex w-full flex-col items-center py-2.5">
-        <p className="max-w-sm font-sans text-[14px] leading-relaxed text-charcoal/85">{event.description}</p>
+        {/* A gold rule whose line draws itself out as the card arrives */}
+        <div aria-hidden="true" className="mb-2 mt-1.5 flex items-center gap-1.5 sm:mb-2.5 sm:mt-2">
+          <span className="h-1.5 w-1.5 shrink-0 rotate-45 bg-gold" />
+          <motion.span
+            className="h-px w-24 origin-left bg-gradient-to-r from-gold via-gold/60 to-transparent rtl:origin-right rtl:bg-gradient-to-l"
+            initial={{ scaleX: 0.2 }}
+            whileInView={{ scaleX: 1 }}
+            viewport={{ once: true }}
+            transition={{ duration: 1, delay: 0.2, ease: EASE }}
+          />
+        </div>
 
-        {event.image && (
-          <div className="mt-3 inline-block rounded-2xl border border-gold/55 bg-gradient-to-b from-ivory to-gold-pale/30 p-1 shadow-[0_6px_16px_rgba(80,30,10,0.08)]">
-            <picture className="block overflow-hidden rounded-xl bg-ivory">
-              <source srcSet={event.image.webp} type="image/webp" />
-              <img
-                src={event.image.fallback}
-                width={event.image.width}
-                height={event.image.height}
-                alt={event.image.alt}
-                loading="lazy"
-                decoding="async"
-                className="mx-auto h-24 w-auto max-w-full object-contain mix-blend-multiply sm:h-28"
-              />
-            </picture>
+        <dl className="mt-auto flex flex-col gap-1 sm:gap-1.5">
+          {/* the full day for screen readers; the badge shows it to everyone else */}
+          <div className="sr-only">
+            <dt>{t('date')}</dt>
+            <dd>{formatEventDay(dayOf(event), timeZone, language)}</dd>
           </div>
-        )}
-      </div>
-
-      <div className="mt-auto w-full max-w-sm pt-2">
-        <dl className="divide-y divide-gold/20 rounded-2xl border border-gold/40 bg-ivory/80 px-3.5 py-1 text-start shadow-[inset_0_1px_0_rgba(255,255,255,0.85)]">
-          <Detail icon="date" label={t('date')}>{formatEventDay(dayOf(event), timeZone, language)}</Detail>
           {event.route ? (
             // A procession: when it leaves and when it arrives, as a drive can take hours
             <>
-              <Detail icon="time" label={t('departs', { place: event.route.from })}>{at(event.start)}</Detail>
-              <Detail icon="venue" label={t('arrives', { place: event.route.to })}>{at(event.end)}</Detail>
+              <Detail icon="time" label={t('time')}>
+                {t('departs', { place: event.route.from })} · {at(event.start)}
+              </Detail>
+              <Detail icon="venue" label={t('venue')}>
+                {t('arrives', { place: event.route.to })} · {at(event.end)}
+              </Detail>
             </>
           ) : (
             <>
@@ -224,34 +297,31 @@ function EventCard({ event, venue, timeZone, index, confirmed }) {
               )}
             </>
           )}
-          {event.hostedBy && <Detail icon="host" label={t('hostedBy')}>{event.hostedBy}</Detail>}
           {muhurat && (
             <Detail icon="time" label={t('muhurat')}>
               {t('phere')} · {muhurat}
               {!confirmed && <ProvisionalTag />}
             </Detail>
           )}
+          {event.hostedBy && (
+            <Detail icon="host" label={t('hostedBy')}>
+              {event.hostedBy}
+            </Detail>
+          )}
           {event.dressCode && (
-            <Detail icon="dress" label={t('dressCode')}>
-              <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
-                <span>{event.dressCode}</span>
-                <DressDots colors={event.dressColors} ariaLabel={t('dressCode') + ': ' + event.dressCode} />
-              </span>
+            <Detail icon="dress" label={t('dressCode')} muted>
+              {event.dressCode}
+              <DressDots colors={event.dressColors} />
             </Detail>
           )}
         </dl>
       </div>
-    </ScallopedFrame>
+    </article>
   );
 }
 
-/**
- * The ceremonies under their wedding (rsvp.weddings in wedding.js), "Grouve & Payal's wedding (16–19 Jan)"
- * and "Gulshan & Prena's wedding (30–31 Jan)": each wedding takes the ceremonies up to its last day.
- * They are numbered from the whole list, and one calendar button below adds them all.
- */
-/** Tells the guest what is happening today, or what is next: a small banner above the carousel.
- *  Returns the event to point at, and the text, or null when nothing is near. */
+/** Tells the guest what is happening today, or what is next: a tag on that ceremony's card and a
+ *  small link to it under the heading. Returns the event and the text, or null when nothing is near. */
 function useTodayPointer(events, timeZone, t) {
   const today = guestDate(new Date().toISOString(), timeZone);
   const items = events.map((e) => ({ e, day: guestDate(dayOf(e), timeZone) }));
@@ -269,6 +339,11 @@ function useTodayPointer(events, timeZone, t) {
   return { event: next.e, text: t('nextUp') + ' · ' + when };
 }
 
+/**
+ * The ceremonies under their wedding (rsvp.weddings in wedding.js), "Grouve & Payal's wedding (16–19 Jan)"
+ * and "Gulshan & Prena's wedding (30–31 Jan)": each wedding takes the ceremonies up to its last day.
+ * They are numbered from the whole list, and one calendar button below adds them all.
+ */
 export default function EventsSection({ wedding }) {
   const { events, venues, timeZone, timingsConfirmed, couples, rsvp } = wedding;
   const { t, language } = useLanguage();
@@ -296,7 +371,7 @@ export default function EventsSection({ wedding }) {
   });
 
   return (
-    <section id="events" className="relative bg-ivory px-5 py-14 sm:px-8 sm:py-24" aria-labelledby="events-heading">
+    <section id="events" className="relative bg-ivory px-5 py-14 sm:px-8 sm:py-20" aria-labelledby="events-heading">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 opacity-[0.35] [background-image:radial-gradient(rgba(212,175,55,0.35)_1px,transparent_1px)] [background-size:22px_22px]"
@@ -304,22 +379,24 @@ export default function EventsSection({ wedding }) {
       <div className="relative mx-auto max-w-6xl">
         <SectionHeading id="events-heading" eyebrow={t('celebrationsEyebrow')} title={t('celebrationsTitle')} />
         {pointer && (
-          <a
-            href={`#event-${pointer.event.id}`}
-            onClick={(e) => {
-              const target = document.getElementById(`event-${pointer.event.id}`);
-              if (!target) return;
-              e.preventDefault();
-              target.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
-            }}
-            className="mx-auto mt-6 flex max-w-xl items-center justify-center gap-2 rounded-full border border-gold bg-sindoor px-5 py-2.5 text-center font-sans text-[14px] font-semibold text-ivory shadow-[0_8px_20px_rgba(158,27,50,0.3)] transition hover:brightness-110"
-          >
-            <span className="inline-block h-2 w-2 animate-pulse rounded-full bg-marigold" aria-hidden="true" />
-            <span>{pointer.text} · {pointer.event.short}</span>
-          </a>
+          <p className="mt-6 text-center">
+            <a
+              href={`#event-${pointer.event.id}`}
+              onClick={(e) => {
+                const target = document.getElementById(`event-${pointer.event.id}`);
+                if (!target) return;
+                e.preventDefault();
+                target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              }}
+              className="inline-flex items-center gap-2 rounded-full border border-gold/60 bg-ivory px-3.5 py-1.5 font-sans text-[12.5px] font-semibold text-crimson transition hover:border-gold hover:bg-gold-pale/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-saffron"
+            >
+              <span className="inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-marigold-deep" aria-hidden="true" />
+              {pointer.text} · {pointer.event.short}
+            </a>
+          </p>
         )}
         {!confirmed && (
-          <p className="mx-auto mt-6 flex max-w-xl items-start justify-center gap-2 rounded-2xl border border-saffron/40 bg-saffron/10 px-5 py-3 text-center font-sans text-[15px] font-medium leading-relaxed text-charcoal">
+          <p className="mx-auto mt-5 flex max-w-xl items-start justify-center gap-2 rounded-2xl border border-saffron/40 bg-saffron/10 px-5 py-3 text-center font-sans text-[15px] font-medium leading-relaxed text-charcoal">
             <svg viewBox="0 0 24 24" className="mt-0.5 h-5 w-5 shrink-0 text-saffron-dark" aria-hidden="true">
               <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeWidth="1.8" />
               <path d="M12 7v5l3 2" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
@@ -331,36 +408,48 @@ export default function EventsSection({ wedding }) {
         {groups
           .filter((g) => g.items.length)
           .map((g) => (
-            <div key={g.id} className="mt-8 sm:mt-14">
-              <h3 id={`events-${g.id}`} className="mb-2 text-center font-display text-[1.6rem] font-semibold leading-tight text-crimson sm:text-[1.9rem]">
-                {g.title}
-              </h3>
+            <div key={g.id} className="mt-9 sm:mt-12">
+              <div className="mb-5 flex items-center justify-center gap-4 sm:mb-6">
+                <span aria-hidden="true" className="hidden h-px w-16 bg-gradient-to-l from-gold/80 to-transparent sm:block rtl:bg-gradient-to-r" />
+                <h3 id={`events-${g.id}`} className="text-balance text-center font-display text-[1.4rem] font-semibold leading-tight text-crimson sm:text-[1.7rem]">
+                  {g.title}
+                </h3>
+                <span aria-hidden="true" className="hidden h-px w-16 bg-gradient-to-r from-gold/80 to-transparent sm:block rtl:bg-gradient-to-l" />
+              </div>
               {g.note && (
-                <p className="mx-auto mb-4 max-w-2xl text-balance text-center font-sans text-[15px] italic leading-relaxed text-charcoal/80">
+                <p className="mx-auto -mt-3 mb-5 max-w-2xl text-balance text-center font-sans text-[14px] italic leading-relaxed text-charcoal/75 sm:-mt-4 sm:mb-6">
                   {g.note}
                 </p>
               )}
-              <CardCarousel
-                labelledBy={`events-${g.id}`}
-                count={g.items.length}
-                itemLabels={g.items.map(({ index }) => `${t('ceremony')} ${String(index + 1).padStart(2, '0')}`)}
-                prevLabel={t('prevCeremony')}
-                nextLabel={t('nextCeremony')}
-              >
-                {g.items.map(({ event, index }) => (
-                  <li
+              <ol aria-labelledby={`events-${g.id}`} className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 lg:gap-5">
+                {g.items.map(({ event, index }, i) => (
+                  <motion.li
                     key={event.id}
                     id={`event-${event.id}`}
-                    className="flex scroll-mt-24 w-[calc(100%-1.75rem)] max-w-[25rem] shrink-0 snap-center md:w-[calc((100%-1.5rem)/2)] md:max-w-none md:snap-start lg:w-[calc((100%-3rem)/3)]"
+                    className="flex scroll-mt-24"
+                    // Cards rise into place as they come into view, a row at a time (never hidden while they do)
+                    initial={{ y: 22, scale: 0.985 }}
+                    whileInView={{ y: 0, scale: 1 }}
+                    viewport={{ once: true, amount: 0.35 }}
+                    transition={{ duration: 0.8, delay: (i % 3) * 0.08, ease: EASE }}
                   >
-                    <EventCard event={event} venue={venueById[event.venueId]} timeZone={timeZone} index={index} confirmed={confirmed} />
-                  </li>
+                    <Tilt3D className="h-full w-full" innerClassName="h-full" maxTilt={3} hoverOnly>
+                      <EventCard
+                        event={event}
+                        venue={venueById[event.venueId]}
+                        timeZone={timeZone}
+                        index={index}
+                        confirmed={confirmed}
+                        flag={pointer?.event.id === event.id ? pointer.text : ''}
+                      />
+                    </Tilt3D>
+                  </motion.li>
                 ))}
-              </CardCarousel>
+              </ol>
             </div>
           ))}
 
-        <div className="mt-8 flex flex-col items-center gap-3 text-center sm:mt-10">
+        <div className="mt-9 flex flex-col items-center gap-3 text-center sm:mt-12">
           <CalendarMenu
             events={calendarEvents}
             label={t('allToCalendar', { n: events.length })}

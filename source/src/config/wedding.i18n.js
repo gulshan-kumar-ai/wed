@@ -16,6 +16,7 @@
 export const weddingTranslations = {
   ur: {
     subtitle: 'دوہرا شاہی ملن',
+    tagline: 'دو جڑواں بھائی، محبت کی دو حسین کہانیاں',
     location: 'کنری، سندھ، پاکستان',
     startLine: 'تقریبات کا آغاز 16 جنوری سے · کنری، سندھ',
     invitation: {
@@ -224,6 +225,7 @@ export const weddingTranslations = {
 
   sd: {
     subtitle: 'ٻٽو شاهي ميلاپ',
+    tagline: 'ٻه جاڙا ڀائر، پيار جون ٻه سهڻيون ڪهاڻيون',
     location: 'ڪنري، سنڌ، پاڪستان',
     startLine: 'تقريبن جي شروعات 16 جنوري کان · ڪنري، سنڌ',
     invitation: {

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { useReducedMotion } from 'framer-motion';
 import { OmMedallion } from '../ui/SacredEmblem';
 import Ornament from '../ui/Ornament';
@@ -13,6 +13,22 @@ import { LanguageSwitcher, useLanguage } from '../../i18n';
 const DOOR_SECONDS = 1.2;
 const FADE_SECONDS = 0.3;
 const EASE_CSS = 'cubic-bezier(0.65, 0, 0.35, 1)';
+
+// The words on the card rise softly into place one group at a time, top to bottom: the invocation,
+// "A Double Royal Union", the line under it, the invitation, each couple, then the button. They are
+// CSS animations (.gate-reveal in index.css), so the doors written into the page play them before the
+// script has loaded; these doors then carry on from the same moment (--gate-elapsed), without a replay.
+const REVEAL_START = 0.1;
+const REVEAL_STEP = 0.34;
+const REVEAL_SECONDS = REVEAL_START + REVEAL_STEP * 6 + 1; // the last group (the button) has risen
+
+/** Seconds since the doors' words began to rise: since the doors in the page were drawn
+ *  (gate-boot.js), or 0 for doors drawn afresh. */
+/** "Two Twin Brothers, Two Beautiful Love Stories" in its phrases, so a line only breaks after a comma. */
+const phrases = (text) => text.replace(/([,،])\s+/g, '$1\n').split('\n');
+
+const revealElapsed = () =>
+  typeof window !== 'undefined' && window.__gateShownAt != null ? Math.max(0, (performance.now() - window.__gateShownAt) / 1000) : 0;
 
 /** Brass studs in a neat grid, like the nail heads on an old haveli door. */
 function Studs({ cols, rows, className = '' }) {
@@ -81,6 +97,25 @@ export default function OpeningGate({ wedding, guest, onOpen, onDone }) {
   const buttonRef = useRef(null);
   const [first, second] = wedding.couples;
 
+  // Fixed when the doors appear (the page behind them re-renders them while it is built, which must
+  // not move the reveal on). Once it has played, words that appear later (another language) show at once.
+  const [elapsed] = useState(revealElapsed);
+  const [revealed, setRevealed] = useState(false);
+  useEffect(() => {
+    const id = window.setTimeout(() => setRevealed(true), Math.max(0, REVEAL_SECONDS - elapsed) * 1000);
+    return () => window.clearTimeout(id);
+  }, [elapsed]);
+  // Each group's delay, in the order they are drawn (so Urdu and Sindhi, with the names before the
+  // invitation's words, reveal top to bottom too). `hold`: the next group rises with this one, as the
+  // "Dear …" lines do with the invitation (the doors in the page always hold them, hidden without a
+  // personal link, so both copies of the doors keep the same timings).
+  let step = 0;
+  const reveal = (className = '', hold = false) => {
+    const d = REVEAL_START + REVEAL_STEP * step;
+    if (!hold) step += 1;
+    return { className: `gate-reveal ${className}`, style: { '--d': `${d.toFixed(2)}s` } };
+  };
+
   const finish = () => {
     if (doneRef.current) return;
     doneRef.current = true;
@@ -106,6 +141,7 @@ export default function OpeningGate({ wedding, guest, onOpen, onDone }) {
     // Until now the doors written into the page answered taps (see index.html's boot script in
     // vite.config.js); from here these doors do, and carry out a tap the guest has already made.
     window.__gateLive = true;
+    window.__gateShownAt = undefined; // a replay of the doors (Welcome back) reveals its words afresh
     const early = window.__gateRequest;
     window.__gateRequest = undefined;
     document.documentElement.removeAttribute('data-boot-pending');
@@ -126,9 +162,11 @@ export default function OpeningGate({ wedding, guest, onOpen, onDone }) {
       role="dialog"
       aria-modal="true"
       aria-labelledby="gate-title"
+      data-revealed={revealed ? '' : undefined}
       className="fixed inset-0 z-[60] overflow-hidden overscroll-none"
       style={{
         perspective: '1600px',
+        '--gate-elapsed': `${elapsed.toFixed(3)}s`,
         ...(opening && {
           opacity: 0,
           transition: `opacity ${FADE_SECONDS}s ease ${phase === 'swing' ? DOOR_SECONDS - 0.15 : 0}s`,
@@ -163,6 +201,7 @@ export default function OpeningGate({ wedding, guest, onOpen, onDone }) {
         </svg>
       </button>
 
+      {/* (short:! — on phones held sideways the sm: sizes would otherwise win, as their CSS comes later) */}
       {/* Greeting. Sizes follow the screen's height, so "Open the Invitation" is on screen
           from a small iPhone to a laptop; phones held sideways get two columns. */}
       {/* Shown at once (it is in the page before the script); it fades as the doors open.
@@ -172,65 +211,96 @@ export default function OpeningGate({ wedding, guest, onOpen, onDone }) {
         className="absolute inset-0 z-20 flex flex-col overflow-y-auto overscroll-contain px-4 pb-[max(2svh,env(safe-area-inset-bottom))] pt-[clamp(56px,10svh,150px)] text-center short:px-6 short:pt-3"
         style={phase === 'swing' ? { opacity: 0, transform: 'scale(1.04)', pointerEvents: 'none', transition: 'opacity 0.35s ease, transform 0.35s ease' } : undefined}
       >
-        <div className="m-auto flex w-full max-w-[min(22rem,calc(100vw-1.5rem))] flex-col items-center rounded-[2rem] border border-gold/50 bg-[rgba(52,12,9,0.88)] px-4 py-[clamp(0.85rem,2.4svh,2.5rem)] shadow-[0_0_0_6px_rgba(52,12,9,0.35),0_30px_80px_rgba(0,0,0,0.5)] sm:max-w-md sm:px-10 md:backdrop-blur-[3px] lg:max-w-xl lg:px-14 short:max-w-[min(42rem,calc(100vw-2rem))] short:flex-row short:items-center short:gap-5 short:px-6 short:py-4">
+        <div className="m-auto flex w-full max-w-[min(22rem,calc(100vw-1.5rem))] flex-col items-center rounded-[2rem] border border-gold/50 bg-[rgba(52,12,9,0.88)] px-4 py-[clamp(0.85rem,2.4svh,2.5rem)] shadow-[0_0_0_6px_rgba(52,12,9,0.35),0_30px_80px_rgba(0,0,0,0.5)] sm:max-w-md sm:px-10 md:backdrop-blur-[3px] lg:max-w-xl lg:px-14 short:!max-w-[min(42rem,calc(100vw-2rem))] short:flex-row short:items-center short:gap-5 short:!px-6 short:py-4">
           <div className="flex min-w-0 flex-col items-center short:flex-1">
             <LanguageSwitcher tone="dark" />
 
-            <OmMedallion className="mt-[1.6svh] h-[clamp(2.25rem,6.5svh,5.5rem)] w-[clamp(2.25rem,6.5svh,5.5rem)] short:hidden" shadow="drop-shadow-[0_4px_14px_rgba(0,0,0,0.45)]" />
-            {wedding.invocation && (
-              <p dir="ltr" className="mt-[1svh] font-display text-[clamp(0.9rem,2.4svh,1.2rem)] font-semibold tracking-[0.12em] text-gold-light short:mt-2 short:whitespace-nowrap short:text-sm">
-                {wedding.invocation}
+            {/* 1 · The invocation, under the Om */}
+            <div {...reveal('flex flex-col items-center')}>
+              <OmMedallion className="mt-[1.8svh] h-[clamp(2.25rem,6svh,5rem)] w-[clamp(2.25rem,6svh,5rem)] short:hidden [@media(max-height:600px)]:hidden" shadow="drop-shadow-[0_4px_14px_rgba(0,0,0,0.45)]" />
+              {/* Latin capitals: spaced in every language (!, past the Urdu and Sindhi reset in index.css) */}
+              {wedding.invocation && (
+                <p dir="ltr" className="mt-[1.2svh] font-caps text-[clamp(0.68rem,1.75svh,0.9rem)] font-semibold uppercase !tracking-[0.24em] text-gold-light/90 short:mt-2 short:whitespace-nowrap short:text-[0.68rem] short:!tracking-[0.14em]">
+                  {wedding.invocation}
+                </p>
+              )}
+            </div>
+
+            {/* 2 · The title and 3 · the line under it */}
+            {wedding.subtitle && (
+              <h2 {...reveal('nastaliq mt-[1.5svh] max-w-full font-display text-[clamp(1.95rem,min(8.6vw,5.6svh),3.6rem)] font-semibold leading-[1.08] tracking-[0.005em] [text-wrap:balance] short:mt-1.5 short:text-[clamp(1.4rem,7.5svh,1.9rem)]')}>
+                <span className="gold-foil">{wedding.subtitle}</span>
+              </h2>
+            )}
+            {wedding.tagline && (
+              <p {...reveal('nastaliq mt-[0.9svh] max-w-full font-display text-[clamp(1rem,min(4.4vw,2.6svh),1.4rem)] font-medium italic leading-snug text-ivory-deep/90 [text-wrap:balance] short:mt-0.5 short:max-w-none short:text-[0.95rem]')}>
+                {phrases(wedding.tagline).map((phrase, i) => (
+                  <Fragment key={i}>
+                    {i > 0 && ' '}
+                    <span className="inline-block">{phrase}</span>
+                  </Fragment>
+                ))}
               </p>
             )}
 
+            <Ornament className="mt-[1.6svh] h-3 w-40 short:hidden [@media(max-height:640px)]:hidden" />
+
+            {/* 4 · The invitation and 5 · the couples (the guest's name first, on a personal link) */}
             <div id="gate-title" className="flex flex-col items-center">
               {/* data-gate-guest, data-guest-name: the doors written into the page fill in the name */}
               {guest && (
                 <div data-gate-guest="" className="contents">
-                  <p className="mt-[1.6svh] font-display text-[clamp(1rem,2.8svh,1.9rem)] italic leading-snug text-gold-light/95 short:mt-1 short:text-base">{t('gateDear')}</p>
-                  <p className="max-w-[min(20ch,100%)] font-display text-[clamp(1.45rem,min(8vw,5.2svh),3.8rem)] font-semibold leading-[1.1] text-ivory [text-wrap:balance] short:text-[clamp(1.15rem,6.5svh,1.7rem)]">
+                  <p {...reveal('nastaliq mt-[1.4svh] font-display text-[clamp(1rem,2.6svh,1.6rem)] italic leading-snug text-ivory/85 short:mt-1 short:text-base', true)}>{t('gateDear')}</p>
+                  <p {...reveal('max-w-[min(20ch,100%)] font-display text-[clamp(1.4rem,min(7.4vw,4.6svh),3.2rem)] font-semibold leading-[1.1] text-ivory [text-wrap:balance] short:text-[clamp(1.1rem,6svh,1.6rem)]', true)}>
                     <bdi data-guest-name="">{guest.to}</bdi>
                     {t('comma').trim()}
                   </p>
                 </div>
               )}
               {t('gateBefore') && (
-                <p className="mt-[1.4svh] max-w-xs font-display text-[clamp(1rem,2.9svh,1.6rem)] leading-snug text-ivory/90 sm:max-w-sm lg:max-w-md short:max-w-md short:text-[0.95rem]">{t('gateBefore')}</p>
+                <p {...reveal('nastaliq mt-[1.2svh] max-w-[30ch] font-display text-[clamp(1.02rem,min(4.3vw,2.6svh),1.45rem)] font-medium leading-[1.4] text-ivory/90 [text-wrap:balance] short:max-w-md short:text-[0.95rem]')}>
+                  {t('gateBefore')}
+                </p>
               )}
 
-              <p dir="ltr" className="mt-[1.4svh] font-display text-[clamp(1.35rem,min(6vw,4.2svh),2.6rem)] font-semibold leading-tight text-gold-light short:text-[clamp(1.05rem,5.6svh,1.4rem)]">
-                {first.groom} <span className="italic text-saffron-light">&amp;</span> {first.bride}
+              <p dir="ltr" {...reveal('mt-[1.2svh] font-display text-[clamp(1.4rem,min(6.4vw,4.3svh),2.7rem)] font-semibold leading-[1.15] tracking-[0.01em] text-gold-pale short:mt-1 short:text-[clamp(1.05rem,5.6svh,1.4rem)]')}>
+                {first.groom} <span className="font-medium italic text-gold-light">&amp;</span> {first.bride}
               </p>
-              <p className="font-display text-[clamp(0.95rem,2.6svh,1.25rem)] italic leading-snug text-gold-light/80 short:text-sm">{t('gateAnd')}</p>
-              <p dir="ltr" className="font-display text-[clamp(1.35rem,min(6vw,4.2svh),2.6rem)] font-semibold leading-tight text-gold-light short:text-[clamp(1.05rem,5.6svh,1.4rem)]">
-                {second.groom} <span className="italic text-saffron-light">&amp;</span> {second.bride}
-              </p>
+              <div {...reveal('flex flex-col items-center')}>
+                <p className="nastaliq font-display text-[clamp(0.95rem,2.4svh,1.2rem)] italic leading-snug text-ivory/70 rtl:text-[clamp(1.1rem,2.8svh,1.4rem)] short:text-sm">{t('gateAnd')}</p>
+                <p dir="ltr" className="font-display text-[clamp(1.4rem,min(6.4vw,4.3svh),2.7rem)] font-semibold leading-[1.15] tracking-[0.01em] text-gold-pale short:text-[clamp(1.05rem,5.6svh,1.4rem)]">
+                  {second.groom} <span className="font-medium italic text-gold-light">&amp;</span> {second.bride}
+                </p>
+              </div>
 
               {t('gateAfter') && (
-                <p className="mt-[1.2svh] max-w-xs font-display text-[clamp(1rem,2.9svh,1.6rem)] leading-snug text-ivory/90 sm:max-w-sm lg:max-w-md short:max-w-md short:text-[0.95rem]">{t('gateAfter')}</p>
+                <p {...reveal('nastaliq mt-[1svh] max-w-[30ch] font-display text-[clamp(1.02rem,min(4.3vw,2.6svh),1.45rem)] font-medium leading-[1.4] text-ivory/90 [text-wrap:balance] short:max-w-md short:text-[0.95rem]')}>
+                  {t('gateAfter')}
+                </p>
               )}
             </div>
-
-            <Ornament className="mt-[1.8svh] h-3 w-44 [@media(max-height:740px)]:hidden" />
           </div>
 
-          <div className="flex min-w-0 flex-col items-center short:shrink-0">
+          {/* 6 · The way in */}
+          <div {...reveal('flex min-w-0 flex-col items-center short:shrink-0')}>
             <button
               ref={buttonRef}
               type="button"
               data-gate-action="open"
               onClick={() => open(true)}
-              className="group relative mt-[2.4svh] inline-flex min-h-[3rem] items-center gap-3 rounded-full bg-ivory px-6 py-[clamp(0.75rem,2svh,1rem)] font-sans text-sm font-semibold uppercase tracking-[0.14em] text-crimson shadow-[0_0_0_3px_rgba(212,175,55,0.75),0_14px_34px_rgba(0,0,0,0.45)] transition hover:bg-gold-pale focus:outline-none focus-visible:ring-4 focus-visible:ring-gold-light sm:px-8 lg:px-10 short:mt-0 short:px-6 short:text-xs"
+              className="group relative mt-[2.4svh] inline-flex min-h-[3rem] items-center gap-3 rounded-full bg-ivory px-6 py-[clamp(0.75rem,2svh,1rem)] font-sans text-[13px] font-semibold uppercase tracking-[0.16em] text-crimson shadow-[0_0_0_3px_rgba(212,175,55,0.75),0_14px_34px_rgba(0,0,0,0.45)] transition hover:bg-gold-pale focus:outline-none focus-visible:ring-4 focus-visible:ring-gold-light rtl:text-[15px] rtl:tracking-normal sm:px-8 sm:text-sm lg:px-10 short:mt-0 short:!px-6 short:!text-xs"
             >
               {!reduce && (
                 <span
                   className="pointer-events-none absolute inset-0 animate-ping rounded-full border-2 border-gold-light/70 [animation-duration:2.4s] [animation-fill-mode:both] [animation-iteration-count:4]"
+                  // the glow begins once the button has risen into place
+                  style={{ animationDelay: 'calc(var(--d, 0s) + 0.7s - var(--gate-elapsed, 0s))' }}
                   aria-hidden="true"
                 />
               )}
               {t('gateOpen')}
             </button>
-            <p className="mt-1 flex flex-wrap items-center justify-center gap-x-1 font-sans text-[13px] text-ivory/80">
+            <p className="mt-1 flex flex-wrap items-center justify-center gap-x-1 font-sans text-[13px] text-ivory/75">
               <span>
                 <span aria-hidden="true">♪ </span>
                 {t('gateMusic')} ·

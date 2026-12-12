@@ -12,7 +12,7 @@ export default function SectionHeading({ id, eyebrow, title, intro }) {
       className="mx-auto max-w-2xl text-center"
     >
       <p className="font-sans text-xs font-semibold uppercase tracking-[0.3em] text-saffron-dark sm:text-[13px]">{eyebrow}</p>
-      <h2 id={id} className="mt-3 font-display text-[clamp(2.4rem,5.5vw,3.8rem)] font-semibold leading-[1.05] text-crimson">
+      <h2 id={id} className="nastaliq mt-3 font-display text-[clamp(2.4rem,5.5vw,3.8rem)] font-semibold leading-[1.05] text-crimson">
         {title}
       </h2>
       <Ornament className="mx-auto mt-5 h-3 w-56" />

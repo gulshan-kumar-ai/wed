@@ -78,6 +78,52 @@
   ::selection {
     background: rgba(212, 175, 55, 0.35);
   }
+
+  /* ─── Type, as on a printed card ───
+     Headings break into even lines, and paragraphs avoid a lone last word. */
+  h1,
+  h2,
+  h3,
+  h4 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  /* Cormorant's figures sit low by default (the 1 reads as an I in "16–19 Jan"): dates and times
+     use its lining figures instead. As a feature setting it adds to tabular-nums rather than replacing it. */
+  .font-display {
+    font-feature-settings: 'lnum' 1;
+  }
+}
+
+/* ─── The opening doors' words: a soft rise, one group after another ───
+   --d is each group's place in the sequence (OpeningGate). --gate-elapsed is how far into it the
+   doors already are: the doors written into the page start it, and the page's own doors take over
+   at the same moment. */
+@keyframes gate-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+.gate-reveal {
+  animation: gate-rise 1s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--d, 0s) - var(--gate-elapsed, 0s));
+}
+
+/* Once the sequence has played, words that appear later (another language chosen) show at once */
+[data-revealed] .gate-reveal {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gate-reveal {
+    animation: none;
+  }
 }
 
 /* ── Urdu and Sindhi (right-to-left, Arabic script) ───────────────────────
@@ -102,6 +148,19 @@ html[dir='rtl'] .leading-snug {
 }
 html[dir='rtl'] .leading-relaxed {
   line-height: 1.9;
+}
+/* Urdu display type is Nastaliq, the hand Urdu wedding cards are written in. It stands much taller
+   than Naskh, so it is used where a line has room to breathe (.nastaliq: titles and the invitation's
+   words), with an open line height; elsewhere Urdu stays in Noto Naskh Arabic. Its fonts lack the
+   Sindhi letters ڪ and ۽, so Sindhi is never set in it. Latin text (the names) keeps Cormorant. */
+html[dir='rtl']:lang(ur) .nastaliq {
+  font-family: 'Cormorant Garamond', 'Noto Nastaliq Urdu', 'Noto Naskh Arabic', Georgia, serif;
+  line-height: 1.9;
+}
+/* Sindhi display type is Amiri, a classical book Naskh that carries every Sindhi letter and sits at
+   the same size as Noto Naskh Arabic, so nothing moves; small text stays in Noto Naskh Arabic. */
+html:lang(sd) .font-display {
+  font-family: 'Cormorant Garamond', 'Amiri', 'Noto Naskh Arabic', Georgia, serif;
 }
 /* Arabic script reads small next to Latin at the same size */
 html[dir='rtl'] .text-xs {
@@ -135,6 +194,47 @@ html.lenis body {
     text-shadow:
       0 0 18px rgba(253, 248, 240, 0.9),
       0 0 2px rgba(253, 248, 240, 0.9);
+  }
+
+  /* The ceremony cards (EventsSection): burgundy with a faint gold jaali, an antique-gold frame
+     (set on the element) and, under a mouse, a warm gold glow and one slow sheen across the card. */
+  .event-card {
+    isolation: isolate;
+    background:
+      radial-gradient(120% 70% at 50% 0%, rgba(232, 163, 61, 0.13), transparent 60%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26'%3E%3Cpath d='M13 7l6 6-6 6-6-6z' fill='none' stroke='%23C9A24B' stroke-opacity='.11' stroke-width='.8'/%3E%3Ccircle cx='0' cy='0' r='1' fill='%23C9A24B' fill-opacity='.16'/%3E%3Ccircle cx='26' cy='0' r='1' fill='%23C9A24B' fill-opacity='.16'/%3E%3Ccircle cx='0' cy='26' r='1' fill='%23C9A24B' fill-opacity='.16'/%3E%3Ccircle cx='26' cy='26' r='1' fill='%23C9A24B' fill-opacity='.16'/%3E%3C/svg%3E"),
+      linear-gradient(155deg, #7c1530 0%, #62102a 48%, #460b1d 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(242, 227, 184, 0.14),
+      0 10px 24px -14px rgba(42, 15, 20, 0.7),
+      0 2px 6px rgba(42, 15, 20, 0.18);
+  }
+
+  .event-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    background: linear-gradient(105deg, transparent 35%, rgba(246, 230, 166, 0.09) 50%, transparent 65%) no-repeat;
+    background-size: 250% 100%;
+    background-position: 130% 0;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .event-card:hover {
+      box-shadow:
+        inset 0 1px 0 rgba(242, 227, 184, 0.2),
+        0 0 0 1px rgba(226, 202, 130, 0.35),
+        0 0 22px -4px rgba(212, 175, 55, 0.35),
+        0 22px 40px -18px rgba(42, 15, 20, 0.8);
+    }
+
+    .event-card:hover::after {
+      background-position: -30% 0;
+      transition: background-position 1.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
   }
 
   .gold-foil {

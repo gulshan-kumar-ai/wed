@@ -8,6 +8,10 @@ html[data-boot-lang='ur'] [data-static-lang='ur'],
 html[data-boot-lang='sd'] [data-static-lang='sd'] {
   display: contents;
 }
+/* After a language switch on these doors, the new words show at once instead of rising in again */
+html[data-boot-switched] [data-static-gate] .gate-reveal {
+  animation: none;
+}
 /* "Dear …" only on a personal link */
 [data-static-gate] [data-gate-guest] {
   display: none;

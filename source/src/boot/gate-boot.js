@@ -71,6 +71,8 @@
   // Run just after the doors in the page: the doors' label in this language
   window.__gateFill = function () {
     setLanguage(lang);
+    // The doors' words begin to rise into place now; the page's own doors carry on from here (OpeningGate)
+    window.__gateShownAt = window.performance && performance.now ? performance.now() : undefined;
   };
 
   document.addEventListener('click', function (event) {
@@ -84,6 +86,8 @@
         /* storage unavailable: the page opens in the language it picked */
       }
       setLanguage(choice.getAttribute('lang'));
+      // The other language's words show at once, without replaying the reveal (gate-boot.css)
+      root.setAttribute('data-boot-switched', '');
       return;
     }
     var action = target.closest('[data-gate-action]');

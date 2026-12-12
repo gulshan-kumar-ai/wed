@@ -8,6 +8,8 @@ export const wedding = {
   invocation: 'Om Shri Ganeshaya Namah', // opening doors and hero line; set to '' to hide
 
   subtitle: 'A Double Royal Union',
+  // The line under it on the opening doors; set to '' to hide
+  tagline: 'Two Twin Brothers, Two Beautiful Love Stories',
 
   location: 'Kunri, Sindh, Pakistan',
   // Under the couples on the hero and the invitation card: where the celebrations begin, then one line

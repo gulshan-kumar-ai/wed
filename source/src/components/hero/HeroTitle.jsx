@@ -81,7 +81,7 @@ export default function HeroTitle({ wedding, style }) {
 
         <motion.p
           variants={rise}
-          className="text-halo mt-[1.6svh] font-sans text-[clamp(0.75rem,1.6svh,0.85rem)] font-semibold uppercase tracking-[0.36em] text-saffron-dark rtl:text-[clamp(1rem,2.2svh,1.2rem)]"
+          className="text-halo mt-[1.6svh] font-caps text-[clamp(0.78rem,1.7svh,0.95rem)] font-semibold uppercase tracking-[0.3em] text-saffron-dark rtl:font-display rtl:text-[clamp(1.1rem,2.5svh,1.35rem)]"
         >
           {subtitle}
         </motion.p>

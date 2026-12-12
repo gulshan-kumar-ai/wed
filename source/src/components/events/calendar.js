@@ -143,6 +143,20 @@ export function formatEventShortDay(iso, timeZone, lang = 'en') {
   return NAMES[lang] ? `${day}، ${NAMES[lang].periods.night}` : `${day}, night`;
 }
 
+/** An event's day in pieces, for the date badge on its card: { weekday: 'Sat', day: 16, month: 'Jan',
+ *  night: '' }, or night: 'night' (رات) for one starting after midnight, dated to the evening before. */
+export function eventDateParts(iso, timeZone, lang = 'en') {
+  const d = parts(guestDate(iso, timeZone));
+  const n = NAMES[lang];
+  return {
+    weekday: n ? n.weekdays[d.weekday] : WEEKDAYS_EN[d.weekday],
+    day: d.day,
+    month: n ? n.months[d.month] : new Intl.DateTimeFormat('en-GB', { month: 'short', timeZone: 'UTC' }).format(new Date(Date.UTC(d.year, d.month, 1))),
+    year: d.year,
+    night: startsAfterMidnight(iso, timeZone) ? (n ? n.periods.night : 'night') : '',
+  };
+}
+
 /** 7:00 PM · Midnight · شام 7:00 · رات 11:30 */
 export function formatTime(iso, timeZone, lang = 'en') {
   const n = NAMES[lang];

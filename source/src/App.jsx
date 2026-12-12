@@ -73,7 +73,7 @@ function AppContent() {
   // so each one is already there when the guest scrolls to it, even on slow mobile data, instead of
   // starting only as the guest gets near it (and then sharing the connection with the music).
   useEffect(() => {
-    const id = whenIdle(() => preloadPhotos([TWINS_PORTRAIT, ...wedding.events.map((e) => e.image)]));
+    const id = whenIdle(() => preloadPhotos([TWINS_PORTRAIT]));
     return () => cancelIdle(id);
   }, []);
 
